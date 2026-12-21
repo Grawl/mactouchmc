@@ -1,12 +1,14 @@
 package com.roockydev.mactouchmc;
 
 import com.roockydev.mactouchmc.input.KeyReleaseManager;
+import com.roockydev.mactouchmc.layout.ActionsLayout;
 import com.roockydev.mactouchmc.layout.CustomLayout;
 import com.roockydev.mactouchmc.layout.DebugLayout;
 import com.roockydev.mactouchmc.layout.InGameLayout;
 import com.roockydev.mactouchmc.layout.LayoutManager;
 import com.roockydev.mactouchmc.layout.MenuLayout;
 import com.thizzer.jtouchbar.JTouchBar;
+import com.thizzer.jtouchbar.common.ImagePosition;
 import com.thizzer.jtouchbar.item.PopoverTouchBarItem;
 import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import java.util.Locale;
@@ -27,6 +29,7 @@ public class MacTouchMC implements ClientModInitializer {
    private Screens activeScreen;
    private int tickCounter = 0;
    private String lastLanguage;
+   private boolean languageReady;
    private static JTouchBar inGameTouchBar;
    private static JTouchBar mainTouchBar;
    private MenuLayout menuLayout;
@@ -60,13 +63,16 @@ public class MacTouchMC implements ClientModInitializer {
                         ClientTickEvents.END_CLIENT_TICK
                            .register(
                               (EndTick)client -> {
-                                 if (!client.getLanguageManager().getLanguage().equals(this.lastLanguage)) {
-                                    this.lastLanguage = client.getLanguageManager().getLanguage();
+                                 String language = client.getLanguageManager().getLanguage();
+                                 if (!this.languageReady) {
+                                    if (Lang.isReady()) {
+                                       this.languageReady = true;
+                                       this.lastLanguage = language;
+                                       this.reload();
+                                    }
+                                 } else if (!language.equals(this.lastLanguage)) {
+                                    this.lastLanguage = language;
                                     this.reload();
-                                 }
-
-                                 if (client.player != null && client.player.age % 40 == 0 && client.currentScreen != null) {
-                                    Logger.log(Level.INFO, "[DEBUG] Screen: " + client.currentScreen.getClass().getName());
                                  }
 
                                  boolean inConfig = isConfigScreen(client.currentScreen);
@@ -143,17 +149,18 @@ public class MacTouchMC implements ClientModInitializer {
 
    private void buildLayouts() {
       this.menuLayout = new MenuLayout();
-      this.inGameLayout = new InGameLayout(this);
       this.debugLayout = new DebugLayout(this);
+      ActionsLayout actionsLayout = new ActionsLayout(this);
+      this.inGameLayout = new InGameLayout(actionsLayout);
       this.customLayout = new CustomLayout(this);
       PopoverTouchBarItem popover = new PopoverTouchBarItem("popover");
       popover.setCollapsedRepresentation(
-         new TBButton(ButtonType.MOMENTARY_PUSH_IN).setTitle(Lang.tr("mactouchmc.button.debug")).setIcon(Icons.DEBUG_SCREEN).build()
+         new TBButton(ButtonType.MOMENTARY_PUSH_IN).setTitle(Lang.tr("mactouchmc.button.debug")).setIcon(Icons.DEBUG_SCREEN).setImagePosition(ImagePosition.LEFT).build()
       );
       popover.setCollapsedRepresentationLabel(Lang.tr("mactouchmc.button.debug"));
       popover.setShowsCloseButton(true);
       popover.setPopoverTouchBar(this.debugLayout.getTouchBar());
-      this.inGameLayout.getTouchBar().addItem(popover);
+      actionsLayout.getTouchBar().addItem(popover);
    }
 
    void show(JTouchBar touchBar) {

@@ -10,7 +10,7 @@ This repository is an updated build of **MACtouchMC 1.0.0-beta** by [ROOCKYdev](
 - jTouchBar is bundled into the mod jar: classes plus a universal `libJTouchBar.dylib` (x86_64 and arm64), rebuilt from the upstream source. A single jar is enough, no separate library mod is needed.
 - Fixed the mod icon size, the Mixin shadow field, the debug layout state and the `fabric.mod.json` metadata (client-only environment, Fabric API dependency, Mod Menu and YACL as recommendations).
 - Custom buttons were broken and undocumented. The default example is valid now, the icon and bezel color are actually applied, the parser is tolerant, `keyId` is checked and assigned to the first free slot (0–12), and the format is explained in the config screen.
-- Hotbar on the Touch Bar: the nine slots mirror the hotbar with item icons and highlight the selected slot; tapping a slot switches to it. Custom buttons show the icon next to the label.
+- Hotbar on the Touch Bar: the nine slots mirror the hotbar with icons rendered from the game's own item models (so fences, logs, observers, sculk shriekers and other 3D block items match the screen), the selected slot is highlighted and tapping a slot switches to it. The shield is a composite of its base texture without banner patterns; shulker boxes use their flat block texture; items drawn by special renderers (chests, beds, banners, heads, copper golem statues, decorated pots) show a neutral placeholder. The in-game bar is nine slots plus a `•••` popover, so everything fits the Touch Bar.
 - Full localization: `en_us` and `ru_ru`; all built-in strings go through the language files, and switching the game language rebuilds the Touch Bar layouts without a restart. Custom button names are user data and stay as written (the default button name is generated in the game language at first run).
 - F3 debug buttons show the vanilla action-bar message (localized by the game) instead of only writing to the log.
 
@@ -23,12 +23,12 @@ This repository is an updated build of **MACtouchMC 1.0.0-beta** by [ROOCKYdev](
 
 ## Install
 
-Download `mactouchmc-1.1.0-1.21.11.jar` from the Releases page and put it into your `mods` folder.
+Download `mactouchmc-1.2.0-1.21.11.jar` from the Releases page and put it into your `mods` folder.
 
 ## What is on the bar
 
 - **Main menu / most screens**: the mod title.
-- **In game**: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), `Custom`, HUD toggle, `Screenshot`, and a `Debug` popover with F3 actions (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
+- **In game**: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted) and a `•••` popover with `Custom`, HUD toggle, `Screenshot`, and the `Debug` popover with F3 actions (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
 - **Custom bar** (the `Custom` button in game): the buttons you define in the config.
 - **Controls and config screens**: your custom buttons are shown automatically so you can bind them.
 
@@ -58,7 +58,7 @@ Up to 13 custom buttons are supported (one per virtual key F13–F25). The defau
 
 ## Localization
 
-The mod ships `en_us` and `ru_ru`. All built-in strings live in `src/main/resources/assets/mactouchmc/lang/<code>.json`; F3 debug messages use the vanilla translation keys, so they follow the game language too. Custom button names come from your config and are not translated. To add a language, copy `en_us.json` to `<code>.json` and translate the `mactouchmc.*` keys. Changing the language in game rebuilds the layouts live.
+The mod ships `en_us` and `ru_ru`. All built-in strings live in `src/main/resources/assets/mactouchmc/lang/<code>.json`; F3 debug messages use the vanilla translation keys, so they follow the game language too. Custom button names come from your config and are not translated. To add a language, copy `en_us.json` to `<code>.json` and translate the `mactouchmc.*` keys. Layouts wait for the game language to load and are rebuilt when the language changes in game.
 
 ## Build
 

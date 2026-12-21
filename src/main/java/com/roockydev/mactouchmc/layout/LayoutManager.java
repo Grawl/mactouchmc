@@ -26,7 +26,6 @@ public class LayoutManager {
    public void setLayout(TouchBarLayout layout) {
       if (layout != null) {
          if (this.currentLayout != layout) {
-            System.out.println("[DEBUG] LayoutManager: Switching layout to " + layout.getClass().getSimpleName());
             this.currentLayout = layout;
             this.show(layout.getTouchBar());
          }

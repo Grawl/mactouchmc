@@ -7,7 +7,7 @@ A context-aware Touch Bar for Minecraft on macOS: the bar changes with the scree
 ## What is on the bar
 
 - Main menu and most screens: the mod title.
-- In game: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), `Custom`, HUD toggle, `Screenshot`, and a `Debug` popover (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
+- In game: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted) and a `•••` popover with `Custom`, HUD toggle, `Screenshot`, and the `Debug` popover (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
 - `Custom`: your own buttons.
 
 ## Custom buttons
@@ -45,11 +45,11 @@ English and Russian (`en_us`, `ru_ru`). Changing the language in game rebuilds t
 
 ## Install
 
-Put `mactouchmc-1.1.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled (universal x86_64 + arm64 native library), no extra library mod is needed.
+Put `mactouchmc-1.2.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled (universal x86_64 + arm64 native library), no extra library mod is needed.
 
 ## Changes from 1.0.0-beta
 
-- Hotbar on the Touch Bar: nine slots with item icons and a highlight on the selected slot, tap to switch. Custom buttons show the icon next to the label.
+- Hotbar on the Touch Bar: nine slots with icons rendered from the game's own item models (fences, logs, observers, sculk shriekers and other 3D block items match the screen), selected slot highlighted, tap to switch. The shield is a composite of its base texture without banner patterns; shulker boxes use their flat block texture; items drawn by special renderers (chests, beds, banners, heads, copper golem statues, decorated pots) show a neutral placeholder. The in-game bar is nine slots plus a `•••` popover with Custom, HUD, Screenshot and Debug, so everything fits the Touch Bar.
 - Ported to Minecraft 1.21.11.
 - jTouchBar bundled into the mod jar; the separate library mod is no longer needed.
 - Custom buttons fixed: the default example was invalid, icon and color were ignored, and the parser failed on extra commas. Icons and bezel colors work now, `keyId` is validated and auto-assigned.

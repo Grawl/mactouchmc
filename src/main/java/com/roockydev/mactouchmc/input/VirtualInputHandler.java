@@ -3,7 +3,6 @@ package com.roockydev.mactouchmc.input;
 import com.roockydev.mactouchmc.Logger;
 import com.roockydev.mactouchmc.config.TouchBarButtonConfig;
 import com.roockydev.mactouchmc.mixin.KeyboardInvoker;
-import net.minecraft.client.Keyboard;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.input.KeyInput;
 import org.apache.logging.log4j.Level;
