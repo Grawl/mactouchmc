@@ -1,0 +1,70 @@
+# MACtouchMC for Minecraft 1.21.11
+
+**Unofficial update of [MACtouchMC](https://modrinth.com/mod/mactouchmc) by ROOCKYdev**, based on [MCTouchBar](https://github.com/MaximumFX/MCTouchBar) by MaximumFX, ported to Minecraft 1.21.11. The original repository is gone, so the source was reconstructed from the published 1.0.0-beta jar and updated to the new API. MIT license, original credits kept.
+
+A context-aware Touch Bar for Minecraft on macOS: the bar changes with the screen you are in, with buttons for common actions, F3 debug tools and your own key-bound buttons.
+
+## What is on the bar
+
+- Main menu and most screens: the mod title.
+- In game: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), `Custom`, HUD toggle, `Screenshot`, and a `Debug` popover (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
+- `Custom`: your own buttons.
+
+## Custom buttons
+
+A custom button presses a virtual key (`F13`–`F25`), so you bind a Minecraft action to it in Controls.
+
+One button per line: `Name,Icon,Color,Type[,keyId]`
+
+| Field | Meaning |
+| --- | --- |
+| `Name` | label on the Touch Bar and the key name in Controls |
+| `Icon` | one of: `GAME_SWAP_HANDS`, `TOGGLE_HUD`, `SCREENSHOT`, `DEBUG_SCREEN`, `F3_HELP`, `F3_RELOAD_CHUNKS`, `F3_SHOW_HITBOXES`, `F3_COPY_LOCATION`, `F3_CLEAR_CHAT`, `F3_CYCLE_RENDER_DISTANCE`, `F3_SHOW_CHUNK_BOUNDARIES`, `F3_ADVANCED_TOOLTIPS`, `F3_COPY_DATA`, `F3_CYCLE_GAMEMODE`, `F3_TOGGLE_AUTO_PAUSE`, `F3_RELOAD_RESOURCE_PACKS`, `F3_PAUSE_WITHOUT_PAUSE_MENU`, `DISABLE_SHADERS`, `CYCLE_CAMERA`, `STREAM_ON_OF`, `PAUSE_STREAM`, `TOGGLE_FULLSCREEN` |
+| `Color` | hex RGB, e.g. `FF0000`, sets the button bezel color |
+| `Type` | `PRESS` or `TOGGLE` |
+| `keyId` | optional 0–12; the button presses `F13 + keyId`; when omitted the first free number is assigned |
+
+Steps:
+
+1. Mod Menu → MACtouchMC → Custom Buttons, add a line such as `Swap Hands,GAME_SWAP_HANDS,FF0000,PRESS,0` (or edit `config/mactouchmc.json`), save.
+2. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there, so the tap binds the action to `F13 + keyId`; the key is listed under the button's name.
+3. In game tap `Custom`, then the button.
+
+Up to 13 custom buttons (virtual keys F13–F25).
+
+## Localization
+
+English and Russian (`en_us`, `ru_ru`). Changing the language in game rebuilds the bar live. F3 messages use vanilla translations.
+
+## Requirements
+
+- macOS with a Touch Bar.
+- Minecraft 1.21.11, Fabric Loader 0.16.5+ (tested with 0.20.1).
+- [Fabric API](https://modrinth.com/mod/fabric-api) 0.141.7+1.21.11.
+- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) and [Yet Another Config Lib](https://modrinth.com/mod/yacl) — both are needed for the in-game config screen; without them edit `config/mactouchmc.json`.
+
+## Install
+
+Put `mactouchmc-1.1.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled (universal x86_64 + arm64 native library), no extra library mod is needed.
+
+## Changes from 1.0.0-beta
+
+- Hotbar on the Touch Bar: nine slots with item icons and a highlight on the selected slot, tap to switch. Custom buttons show the icon next to the label.
+- Ported to Minecraft 1.21.11.
+- jTouchBar bundled into the mod jar; the separate library mod is no longer needed.
+- Custom buttons fixed: the default example was invalid, icon and color were ignored, and the parser failed on extra commas. Icons and bezel colors work now, `keyId` is validated and auto-assigned.
+- Full localization (English, Russian).
+- F3 buttons show the vanilla action-bar message; hitbox and chunk-border buttons read the real state.
+- Malformed config is logged and replaced by defaults instead of breaking startup.
+- Source: https://github.com/Grawl/mactouchmc
+
+## Credits
+
+- ROOCKYdev — MACtouchMC.
+- MaximumFX — MCTouchBar.
+- Thizzer — jTouchBar (MIT).
+- Grawl — 1.21.11 port, fixes, localization.
+
+## License
+
+MIT.

@@ -11,6 +11,7 @@ import com.roockydev.mactouchmc.config.TouchBarButtonConfig;
 import com.roockydev.mactouchmc.input.VirtualInputHandler;
 import com.thizzer.jtouchbar.JTouchBar;
 import com.thizzer.jtouchbar.common.Color;
+import com.thizzer.jtouchbar.common.ImagePosition;
 import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import java.util.List;
 import java.util.Locale;
@@ -43,7 +44,7 @@ public class CustomLayout extends BaseLayout {
          } catch (IllegalArgumentException var10) {
          }
 
-         TBButton builder = new TBButton(type).setTitle(btnConfig.name).setIcon(icon);
+         TBButton builder = new TBButton(type).setTitle(btnConfig.name).setIcon(icon).setImagePosition(ImagePosition.LEFT);
          Color color = ConfigParser.parseColor(btnConfig.color);
          if (color != null) {
             builder.setColor(color);

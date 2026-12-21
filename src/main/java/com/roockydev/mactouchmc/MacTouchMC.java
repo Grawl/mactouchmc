@@ -89,10 +89,10 @@ public class MacTouchMC implements ClientModInitializer {
                                        }
                                     }
 
-                                    if (this.activeScreen != Screens.getActive()) {
-                                    }
-
                                     KeyReleaseManager.tick();
+                                    if (this.inGameLayout != null) {
+                                       this.inGameLayout.updateHotbar();
+                                    }
                                  }
                               }
                            );
