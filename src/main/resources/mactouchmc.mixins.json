@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.roockydev.mactouchmc.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "KeyMixin",
+    "KeyboardInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

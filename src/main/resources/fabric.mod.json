@@ -1,0 +1,45 @@
+{
+	"schemaVersion": 1,
+	"id": "mactouchmc",
+	"version": "${version}",
+
+	"name": "MACtouchMC",
+	"description": "Context-aware Touch Bar integration for Minecraft on macOS.",
+	"authors": [
+		"ROOCKYdev",
+		"MaximumFX",
+		"Grawl"
+	],
+	"contact": {
+		"homepage": "https://github.com/Grawl/mactouchmc",
+		"sources": "https://github.com/Grawl/mactouchmc",
+		"issues": "https://github.com/Grawl/mactouchmc/issues"
+	},
+
+	"license": "MIT",
+	"icon": "assets/mactouchmc/icon.png",
+
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.roockydev.mactouchmc.MacTouchMC"
+		],
+		"modmenu": [
+			"com.roockydev.mactouchmc.config.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		"mactouchmc.mixins.json"
+	],
+
+	"depends": {
+		"fabricloader": ">=0.16.5",
+		"java": ">=21",
+		"minecraft": "~1.21.11",
+		"fabric-api": "*"
+	},
+	"recommends": {
+		"modmenu": "*",
+		"yet_another_config_lib_v3": "*"
+	}
+}
