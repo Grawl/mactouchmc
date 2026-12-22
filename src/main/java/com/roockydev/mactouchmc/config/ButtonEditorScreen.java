@@ -388,17 +388,14 @@ public class ButtonEditorScreen extends Screen {
   }
 
   private Text iconText() {
-    return Text.translatable(
-        "mactouchmc.editor.icon_button", IconCatalog.displayName(this.draftIcon));
+    return Text.literal(IconCatalog.displayName(this.draftIcon));
   }
 
   private Text typeText() {
     return Text.translatable(
-        "mactouchmc.editor.type_button",
-        Text.translatable(
-            this.draftType == TouchBarButtonConfig.ActionType.PRESS
-                ? "mactouchmc.editor.press"
-                : "mactouchmc.editor.toggle"));
+        this.draftType == TouchBarButtonConfig.ActionType.PRESS
+            ? "mactouchmc.editor.press"
+            : "mactouchmc.editor.toggle");
   }
 
   private void drawColorSwatch(DrawContext context, int x, int y, String hex) {

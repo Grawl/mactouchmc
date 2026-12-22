@@ -10,13 +10,17 @@ import java.util.Locale;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.SimpleOption;
 import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.command.DefaultPermissions;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
-/** Quick actions in the "•••" popover: HUD, screenshot and the F3 actions that are useful mid-game. */
+/** Quick actions in the "•••" popover: HUD, screenshot, game mode and the F3 actions useful mid-game. */
 public class ActionsLayout extends BaseLayout {
   private static final int BUTTON_WIDTH = 40;
   private final MacTouchMC mod;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
+  private TBButtonWidget renderDistanceWidget;
+  private boolean renderDistanceDecrease;
 
   public ActionsLayout(MacTouchMC mod) {
     super("actions");
@@ -34,6 +38,8 @@ public class ActionsLayout extends BaseLayout {
               boolean hidden = !this.mcc.options.hudHidden;
               this.mcc.options.hudHidden = hidden;
               TBButton.setActive(hudWidget.getView(), hidden);
+              this.mod.debugWarn(
+                  hidden ? "mactouchmc.message.hud_hidden" : "mactouchmc.message.hud_shown");
             });
     this.addWidget(hudWidget);
 
@@ -46,7 +52,11 @@ public class ActionsLayout extends BaseLayout {
                     this.mcc.runDirectory,
                     this.mcc.getFramebuffer(),
                     text ->
-                        this.mcc.execute(() -> this.mcc.inGameHud.getChatHud().addMessage(text))));
+                        this.mcc.execute(
+                            () -> {
+                              this.mcc.inGameHud.getChatHud().addMessage(text);
+                              this.mcc.inGameHud.setOverlayMessage(text, false);
+                            })));
     this.addWidget(screenshotWidget);
 
     TBButtonWidget copyLocationWidget = this.iconButton("copy_location", "pixel:map-pin");
@@ -70,20 +80,32 @@ public class ActionsLayout extends BaseLayout {
     this.addWidget(copyLocationWidget);
 
     TBButtonWidget clearChatWidget = this.iconButton("clear_chat", "pixel:trash");
-    clearChatWidget.getView().setAction(view -> this.mcc.inGameHud.getChatHud().clear(true));
+    clearChatWidget
+        .getView()
+        .setAction(
+            view -> {
+              this.mcc.inGameHud.getChatHud().clear(true);
+              this.mod.debugWarn("mactouchmc.message.chat_cleared");
+            });
     this.addWidget(clearChatWidget);
 
-    TBButtonWidget renderDistanceWidget = this.iconButton("cycle_render_distance", "pixel:expand");
-    renderDistanceWidget
+    this.renderDistanceWidget = this.iconButton("cycle_render_distance", "pixel:expand");
+    this.renderDistanceWidget
         .getView()
         .setAction(
             view -> {
               SimpleOption<Integer> option = this.mcc.options.getViewDistance();
-              int next = option.getValue() >= 32 ? 2 : option.getValue() + 1;
+              int next;
+              if (this.renderDistanceDecrease) {
+                next = option.getValue() <= 2 ? 32 : option.getValue() - 1;
+              } else {
+                next = option.getValue() >= 32 ? 2 : option.getValue() + 1;
+              }
+
               option.setValue(next);
               this.mod.debugWarn("mactouchmc.message.render_distance", next);
             });
-    this.addWidget(renderDistanceWidget);
+    this.addWidget(this.renderDistanceWidget);
 
     TBButtonWidget tooltipsWidget = this.iconButton("advanced_tooltips", "pixel:info-box");
     TBButton.setActive(tooltipsWidget.getView(), this.mcc.options.advancedItemTooltips);
@@ -111,6 +133,48 @@ public class ActionsLayout extends BaseLayout {
               this.mod.debugWarn(enabled ? "debug.pause_focus.on" : "debug.pause_focus.off");
             });
     this.addWidget(autoPauseWidget);
+
+    TBButtonWidget gameModeWidget = this.iconButton("cycle_gamemode", "pixel:shuffle");
+    gameModeWidget
+        .getView()
+        .setAction(
+            view -> {
+              if (this.mcc.player != null) {
+                if (!this.mcc
+                    .player
+                    .getPermissions()
+                    .hasPermission(DefaultPermissions.GAMEMASTERS)) {
+                  this.mod.debugWarn("debug.creative_spectator.error");
+                } else if (this.mcc.player.isCreative()) {
+                  this.mcc.player.networkHandler.sendChatCommand("gamemode spectator");
+                  this.mod.debugWarn("mactouchmc.message.gamemode", "Spectator");
+                } else {
+                  this.mcc.player.networkHandler.sendChatCommand("gamemode creative");
+                  this.mod.debugWarn("mactouchmc.message.gamemode", "Creative");
+                }
+              }
+            });
+    this.addWidget(gameModeWidget);
+  }
+
+  /** Switches the render-distance button to decrease with the opposite icon while Shift is held. */
+  public void updateModifiers() {
+    long window = this.mcc.getWindow() == null ? 0L : this.mcc.getWindow().getHandle();
+    if (window == 0L || this.renderDistanceWidget == null) {
+      return;
+    }
+
+    boolean shift =
+        GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+            || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+    if (shift == this.renderDistanceDecrease) {
+      return;
+    }
+
+    this.renderDistanceDecrease = shift;
+    this.renderDistanceWidget
+        .getView()
+        .setImage(IconCatalog.image(shift ? "pixel:collapse" : "pixel:expand"));
   }
 
   private TBButtonWidget iconButton(String id, String icon) {

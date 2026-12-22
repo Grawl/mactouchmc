@@ -11,8 +11,8 @@ public final class CustomBarLayout {
   public static final double BACK_WIDTH = 40.0;
   public static final double ICON_WIDTH = 40.0;
   public static final double COMPACT_WIDTH = 36.0;
-  private static final double ICON_PART = 36.0;
-  private static final double CHARACTER_WIDTH = 8.0;
+  private static final double ICON_PART = 44.0;
+  private static final double CHARACTER_WIDTH = 9.5;
 
   public enum Mode {
     FULL,

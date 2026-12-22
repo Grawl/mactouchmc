@@ -15,6 +15,7 @@ import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.client.MinecraftClient;
 
 /** Custom buttons bar: a close button plus the configured buttons, with labels hidden when the bar is tight. */
 public class CustomLayout extends BaseLayout {
@@ -31,7 +32,7 @@ public class CustomLayout extends BaseLayout {
         new TBButtonWidget(
             "back",
             new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-                .setImage(IconCatalog.image("pixel:close"))
+                .setImage(IconCatalog.popoverCloseImage())
                 .setImagePosition(ImagePosition.ONLY)
                 .setPreferredWidth((int) CustomBarLayout.BACK_WIDTH));
     backWidget
@@ -82,6 +83,10 @@ public class CustomLayout extends BaseLayout {
           .getView()
           .setAction(
               view -> {
+                if (MinecraftClient.getInstance().currentScreen == null) {
+                  this.mod.debugWarn("mactouchmc.message.button", config.name);
+                }
+
                 VirtualInputHandler.handleButtonPress(keyId, true);
               });
       this.addWidget(widget);

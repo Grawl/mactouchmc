@@ -12,7 +12,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.command.DefaultPermissions;
 
-/** F3 debug actions in the bug popover: chunks, hitboxes, boundaries, copy data, gamemode and resource reload. */
+/** F3 debug actions in the bug popover: chunks, hitboxes, boundaries, copy data and resource reload. */
 public class DebugLayout extends BaseLayout {
   private static final int BUTTON_WIDTH = 40;
   private final MacTouchMC mod;
@@ -78,27 +78,11 @@ public class DebugLayout extends BaseLayout {
                             .hasPermission(DefaultPermissions.GAMEMASTERS));
                 if (message != null) {
                   this.mod.debugWarn(message);
+                } else {
+                  this.mod.debugWarn("mactouchmc.message.nothing_copied");
                 }
-              }
-            }));
-    this.addWidget(
-        this.createButton(
-            "f3_cycle_gamemode",
-            "pixel:shuffle",
-            ButtonType.SWITCH,
-            view -> {
-              if (this.mcc.player != null) {
-                if (!this.mcc
-                    .player
-                    .getPermissions()
-                    .hasPermission(DefaultPermissions.GAMEMASTERS)) {
-                  this.mod.debugWarn("debug.creative_spectator.error");
-                } else if (this.mcc.player.isCreative()) {
-                  this.mcc.player.networkHandler.sendChatCommand("gamemode spectator");
-                } else if (this.mcc.player.isSpectator()
-                    || !this.mcc.player.isCreative() && !this.mcc.player.isSpectator()) {
-                  this.mcc.player.networkHandler.sendChatCommand("gamemode creative");
-                }
+              } else {
+                this.mod.debugWarn("mactouchmc.message.nothing_copied");
               }
             }));
     this.addWidget(

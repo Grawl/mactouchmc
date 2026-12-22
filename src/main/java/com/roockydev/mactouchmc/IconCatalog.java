@@ -2,6 +2,7 @@ package com.roockydev.mactouchmc;
 
 import com.thizzer.jtouchbar.common.Color;
 import com.thizzer.jtouchbar.common.Image;
+import java.awt.BasicStroke;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -40,6 +41,7 @@ public final class IconCatalog {
 
   private static List<String> pixelNames;
   private static final Map<String, Image> images = new HashMap<>();
+  private static Image popoverClose;
 
   private IconCatalog() {}
 
@@ -186,6 +188,36 @@ public final class IconCatalog {
       return image;
     } catch (IOException error) {
       Logger.log(Level.ERROR, "Unable to load pixel icon " + normalized + ".", error);
+      return new Image(new byte[0]);
+    }
+  }
+
+  /** Native-style circular cross for closing the custom bar, matching the popover close button. */
+  public static Image popoverCloseImage() {
+    if (popoverClose != null) {
+      return popoverClose;
+    }
+
+    int size = ICON_SOURCE_SIZE * TOUCH_BAR_SCALE;
+    BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D graphics = image.createGraphics();
+    graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+    graphics.setColor(new java.awt.Color(0x5A5A5E));
+    graphics.fillOval(3, 3, size - 6, size - 6);
+    graphics.setColor(java.awt.Color.WHITE);
+    graphics.setStroke(new BasicStroke(4.5F, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+    graphics.drawLine(17, 17, 31, 31);
+    graphics.drawLine(31, 17, 17, 31);
+    graphics.dispose();
+    try {
+      ByteArrayOutputStream output = new ByteArrayOutputStream();
+      ImageIO.write(image, "png", output);
+      popoverClose =
+          new Image(new ByteArrayInputStream(PngDpi.withDpi(output.toByteArray(), TOUCH_BAR_DPI)));
+      return popoverClose;
+    } catch (IOException error) {
+      Logger.log(Level.ERROR, "Unable to build the popover close image.", error);
       return new Image(new byte[0]);
     }
   }

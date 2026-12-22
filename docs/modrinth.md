@@ -7,8 +7,8 @@ A context-aware Touch Bar for Minecraft on macOS: the bar changes with the scree
 ## What is on the bar
 
 - Main menu and most screens: `Minecraft <version>`.
-- In game: a gamepad icon and nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a `•••` popover (HUD toggle, screenshot, copy location, clear chat, cycle render distance, advanced tooltips, auto-pause) and a bug icon with debug actions (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources).
-- Gamepad icon: your custom buttons; it sits to the left of the hotbar, and the custom bar closes with a cross.
+- In game: a gamepad icon and nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a `•••` popover (HUD toggle, screenshot, copy location, clear chat, cycle render distance — Shift decreases it and flips the icon — advanced tooltips, auto-pause, game mode) and a bug icon with debug actions (reload chunks, hitboxes, chunk boundaries, copy data, reload resources). Every action and popover button reports what it did in the action bar.
+- Gamepad icon: your custom buttons; it sits to the left of the hotbar, the custom bar closes with a native-style circular cross, and in game a tap shows the button name in the action bar.
 
 ## Custom buttons
 
@@ -16,11 +16,11 @@ A custom button presses a virtual key (`F13`–`F25`), so you bind a Minecraft a
 
 Open **Mod Menu → MACtouchMC → Buttons** and use the form:
 
-- **Button list** on the left — click a name to select it; **Add** creates a button (up to 13), **Delete** removes the selected one; the selected row is highlighted.
+- **Button list** on the left — click a name to select it; **Add** creates a button named `Button` (up to 13), **Delete** removes the selected one; the selected row is highlighted.
 - **Name** — the label on the Touch Bar and the key name shown in Controls.
-- **Icon** — a searchable grid with vertical scrolling and a draggable scrollbar over the bundled [Pixelarticons](https://github.com/halfmage/pixelarticons) pack (1035 crisp 24 px pixel icons, MIT).
+- **Icon** — the button shows the current icon name and opens a searchable grid with vertical scrolling and a draggable scrollbar over the bundled [Pixelarticons](https://github.com/halfmage/pixelarticons) pack (1035 crisp 24 px pixel icons, MIT).
 - **Color** — hex field, a 16-colour palette, and the `Aa` swatch opens an HSV picker (saturation/value square, hue bar, hex field, old/new preview); the swatch shows the auto-contrast text colour.
-- **Type** — `Press` or `Toggle`; active toggles use the blue button background.
+- **Type** — the button shows `Press` or `Toggle`; active toggles use the blue button background.
 - **Key** — a radio row of `F13`–`F25` (keyId 0–12); the selected key is highlighted. The first free key is suggested for a new button; duplicates are reassigned on save; buttons beyond 13 are dropped.
 - **Save** writes the config and stays; **Done** saves and closes; `Esc` closes without saving.
 
@@ -60,7 +60,7 @@ Put `mactouchmc-1.1.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled
 
 ## Changes from 1.0.0-beta
 
-- Button editor: a button list on the left, name field, searchable scrollable icon picker (1035 crisp Pixelarticons, all legacy icons replaced by pack icons with aliases for old configs), colour field with palette and an HSV picker, auto-contrast text and icons on light bezels, Press/Toggle switch and an F13–F25 radio row; Add/Delete/Save/Done; the gamepad icon to the left of the hotbar opens the buttons.
+- Button editor: a button list on the left, name field, searchable scrollable icon picker (1035 crisp Pixelarticons, all legacy icons replaced by pack icons with aliases for old configs), colour field with palette and an HSV picker, auto-contrast text and icons on light bezels, Press/Toggle switch and an F13–F25 radio row; Add/Delete/Save/Done; new buttons are named `Button`; the gamepad icon to the left of the hotbar opens the buttons.
 - Hotbar on the Touch Bar: nine slots with Retina-resolution icons rendered from the game's own item models and special renderers (3D block items, chests, beds, banners with patterns, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, shield, conduit), animated textures use the first frame, selected slot highlighted across the whole button (blue button background), tap to switch. Banner patterns are captured from the banner model as well. A player head without a profile uses the default skin; a custom profile shows the default Steve/Alex skin until its skin is loaded, and the dynamic skin texture is not readable by the icon renderer yet. The in-game bar is a gamepad icon, nine 40pt slots, a `•••` popover and a bug icon for debug actions, so everything fits the Touch Bar. The custom bar hides labels or shrinks icons when names do not fit, and custom buttons pick dark or white text and icon automatically from the bezel brightness.
 - Ported to Minecraft 1.21.11.
 - jTouchBar bundled into the mod jar; the separate library mod is no longer needed.
@@ -68,7 +68,7 @@ Put `mactouchmc-1.1.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled
 - Full localization (English, Russian).
 - F3 buttons show the vanilla action-bar message; hitbox and chunk-border buttons read the real state, Copy data copies the targeted block or entity as a command (with NBT when the player has gamemaster permission) and reports it in the action bar, and toggle buttons keep a white icon in both states; active toggles (hidden HUD, hitboxes, chunk boundaries) get the same blue button background as the selected slot, inactive ones stay dark.
 - Malformed config is logged and replaced by defaults instead of breaking startup.
-- Icons: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT, for all button, editor and popover icons; hotbar icons are rendered from Minecraft item models, and the `•••` dots are drawn in code.
+- Icons: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT, for all button, editor and popover icons; hotbar icons are rendered from Minecraft item models, and the `•••` dots and circular close button are drawn in code.
 - Source: https://github.com/Grawl/mactouchmc
 
 ## Credits

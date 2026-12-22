@@ -19,10 +19,15 @@ class CustomBarLayoutTest {
 
   @Test
   void countsEveryGapOnceAtTheFullBoundary() {
-    List<String> names = List.of("Кнопка 00", "Кнопка 01", "Кнопка 02", "Кнопка 03", "Кнопка 04");
+    List<String> names = List.of("Кнопка 00", "Кнопка 01", "Кнопка 02", "Кнопка 03");
     CustomBarLayout.Fit fit = CustomBarLayout.fit(names);
     assertEquals(CustomBarLayout.Mode.FULL, fit.mode());
-    assertEquals(628.0, fit.totalWidth());
+    assertEquals(
+        CustomBarLayout.BACK_WIDTH
+            + CustomBarLayout.GAP
+            + 4 * (CustomBarLayout.fullWidth("Кнопка 00") + CustomBarLayout.GAP),
+        fit.totalWidth());
+    assertEquals(598.0, fit.totalWidth());
   }
 
   @Test
