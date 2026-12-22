@@ -1,6 +1,6 @@
 package com.roockydev.mactouchmc.layout;
 
-import com.roockydev.mactouchmc.Icons;
+import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.Lang;
 import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
@@ -43,19 +43,10 @@ public class CustomLayout extends BaseLayout {
           btnConfig.type == TouchBarButtonConfig.ActionType.TOGGLE
               ? ButtonType.ON_OFF
               : ButtonType.MOMENTARY_PUSH_IN;
-      Icons icon = Icons.TOGGLE_HUD;
-
-      try {
-        if (btnConfig.icon != null && !btnConfig.icon.isBlank()) {
-          icon = Icons.valueOf(btnConfig.icon.trim().toUpperCase(Locale.ROOT));
-        }
-      } catch (IllegalArgumentException var10) {
-      }
-
       TBButton builder =
           new TBButton(type)
               .setTitle(btnConfig.name)
-              .setIcon(icon)
+              .setImage(IconCatalog.image(btnConfig.icon))
               .setImagePosition(ImagePosition.LEFT);
       Color color = ConfigParser.parseColor(btnConfig.color);
       if (color != null) {

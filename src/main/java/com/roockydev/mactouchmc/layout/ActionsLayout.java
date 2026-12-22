@@ -2,7 +2,6 @@ package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.Icons;
 import com.roockydev.mactouchmc.Lang;
-import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
 import com.thizzer.jtouchbar.common.ImagePosition;
@@ -13,26 +12,13 @@ import net.minecraft.client.util.ScreenshotRecorder;
 /** Buttons shown inside the "•••" popover in game: the buttons panel, HUD toggle and screenshot. */
 public class ActionsLayout extends BaseLayout {
   private final MinecraftClient mcc = MinecraftClient.getInstance();
-  private final MacTouchMC mod;
 
-  public ActionsLayout(MacTouchMC mod) {
+  public ActionsLayout() {
     super("actions");
-    this.mod = mod;
     this.initWidgets();
   }
 
   private void initWidgets() {
-    TBButton customBuilder =
-        new TBButton(ButtonType.MOMENTARY_PUSH_IN).setTitle(Lang.tr("mactouchmc.button.custom"));
-    TBButtonWidget customWidget = new TBButtonWidget("custom_menu", customBuilder);
-    customWidget
-        .getView()
-        .setAction(
-            view -> {
-              this.mod.getCustomLayout().refresh();
-              LayoutManager.getInstance().setLayout(this.mod.getCustomLayout());
-            });
-    this.addWidget(customWidget);
     TBButton hudBuilder =
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
             .setIcon(Icons.TOGGLE_HUD)

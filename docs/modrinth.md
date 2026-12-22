@@ -6,9 +6,9 @@ A context-aware Touch Bar for Minecraft on macOS: the bar changes with the scree
 
 ## What is on the bar
 
-- Main menu and most screens: the mod title.
-- In game: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a `•••` popover with `Buttons`, HUD toggle and `Screenshot`, and a `Debug` button (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
-- `Buttons`: your own buttons.
+- Main menu and most screens: `Minecraft <version>`.
+- In game: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a gamepad icon button that opens your custom buttons, a `•••` popover with HUD toggle and `Screenshot`, and a `Debug` button (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
+- Gamepad icon: your custom buttons, opened by a tap.
 
 ## Custom buttons
 
@@ -41,7 +41,7 @@ English and Russian (`en_us`, `ru_ru`). Changing the language in game rebuilds t
 - macOS with a Touch Bar.
 - Minecraft 1.21.11, Fabric Loader 0.16.5+ (tested with 0.20.1).
 - [Fabric API](https://modrinth.com/mod/fabric-api) 0.141.7+1.21.11.
-- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) and [Yet Another Config Lib](https://modrinth.com/mod/yacl) — both are needed for the in-game config screen; without them edit `config/mactouchmc.json`.
+- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) — opens the in-game button editor; without it edit `config/mactouchmc.json` (the raw format still works).
 
 ## Install
 
@@ -49,13 +49,15 @@ Put `mactouchmc-1.1.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled
 
 ## Changes from 1.0.0-beta
 
-- Hotbar on the Touch Bar: nine slots with Retina-resolution icons rendered from the game's own item models and special renderers (3D block items, chests, beds, banners with patterns, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, shield, conduit), animated textures use the first frame, selected slot highlighted across the whole button (blue button background), tap to switch. Banner patterns are captured from the banner model as well. A player head without a profile uses the default skin; a custom profile shows the default Steve/Alex skin until its skin is loaded, and the dynamic skin texture is not readable by the icon renderer yet. The in-game bar is nine 40pt slots plus a `•••` popover with Buttons, HUD and Screenshot and a separate Debug button, so everything fits the Touch Bar; text buttons use white titles.
+- Button editor: a form with name, searchable icon picker (built-in icons plus 1035 Pixelarticons), colour field with palette, Press/Toggle switch and virtual key selector (F13–F25); Add/Delete/Save/Done; the gamepad icon in the in-game bar opens the buttons, no manual config editing needed.
+- Hotbar on the Touch Bar: nine slots with Retina-resolution icons rendered from the game's own item models and special renderers (3D block items, chests, beds, banners with patterns, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, shield, conduit), animated textures use the first frame, selected slot highlighted across the whole button (blue button background), tap to switch. Banner patterns are captured from the banner model as well. A player head without a profile uses the default skin; a custom profile shows the default Steve/Alex skin until its skin is loaded, and the dynamic skin texture is not readable by the icon renderer yet. The in-game bar is nine 40pt slots plus a gamepad icon button, a `•••` popover with HUD and Screenshot and a separate Debug button, so everything fits the Touch Bar; text buttons use white titles.
 - Ported to Minecraft 1.21.11.
 - jTouchBar bundled into the mod jar; the separate library mod is no longer needed.
 - Custom buttons fixed: the default example was invalid, icon and color were ignored, and the parser failed on extra commas. Icons and bezel colors work now, `keyId` is validated and auto-assigned.
 - Full localization (English, Russian).
 - F3 buttons show the vanilla action-bar message; hitbox and chunk-border buttons read the real state, Copy data copies the targeted block or entity as a command (with NBT when the player has gamemaster permission) and reports it in the action bar, and toggle buttons keep a white icon in both states; active toggles (hidden HUD, hitboxes, chunk boundaries) get the same blue button background as the selected slot, inactive ones stay dark.
 - Malformed config is logged and replaced by defaults instead of breaking startup.
+- Icons in the picker: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT.
 - Source: https://github.com/Grawl/mactouchmc
 
 ## Credits

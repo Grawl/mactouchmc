@@ -1,6 +1,6 @@
 package com.roockydev.mactouchmc.config;
 
-import com.roockydev.mactouchmc.Icons;
+import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.Lang;
 import com.thizzer.jtouchbar.common.Color;
 import java.util.Locale;
@@ -38,12 +38,12 @@ public class ConfigParser {
       }
 
       if (end >= 3 && isIcon(parts[end - 2])) {
-        config.icon = parts[end - 2].trim();
+        config.icon = normalizeIcon(parts[end - 2]);
         config.color = parts[end - 1].trim();
         end -= 2;
       } else if (end >= 4 && isIcon(parts[end - 3]) && parseColor(parts[end - 2]) != null) {
         // A broken type after icon and colour: keep icon and colour, keep PRESS and drop the tail.
-        config.icon = parts[end - 3].trim();
+        config.icon = normalizeIcon(parts[end - 3]);
         config.color = parts[end - 2].trim();
         end -= 3;
       } else {
@@ -61,6 +61,7 @@ public class ConfigParser {
         }
       }
 
+      config.icon = IconCatalog.normalize(config.icon);
       String name = joinName(parts, end);
       if (!name.isEmpty()) {
         config.name = name;
@@ -107,12 +108,21 @@ public class ConfigParser {
   }
 
   private static boolean isIcon(String value) {
-    try {
-      Icons.valueOf(value.trim().toUpperCase(Locale.ROOT));
-      return true;
-    } catch (IllegalArgumentException error) {
-      return false;
+    return IconCatalog.isIcon(normalizeIcon(value));
+  }
+
+  /**
+   * Stores built-in icon names uppercase and pixel icons lowercase after the {@code pixel:} prefix.
+   */
+  private static String normalizeIcon(String value) {
+    String candidate = value.trim();
+    if (candidate.regionMatches(
+        true, 0, IconCatalog.PIXEL_PREFIX, 0, IconCatalog.PIXEL_PREFIX.length())) {
+      return IconCatalog.PIXEL_PREFIX
+          + candidate.substring(IconCatalog.PIXEL_PREFIX.length()).toLowerCase(Locale.ROOT);
     }
+
+    return candidate.toUpperCase(Locale.ROOT);
   }
 
   /**
@@ -138,6 +148,22 @@ public class ConfigParser {
     int rgb = Integer.parseInt(hex, 16);
     return new Color(
         ((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F);
+  }
+
+  /** Returns a bare uppercase six-digit RGB colour, or FFFFFF when the value is not a colour. */
+  public static String normalizeColor(String value) {
+    if (parseColor(value) == null) {
+      return "FFFFFF";
+    }
+
+    String hex = value.trim();
+    if (hex.startsWith("#")) {
+      hex = hex.substring(1);
+    } else if (hex.startsWith("0x") || hex.startsWith("0X")) {
+      hex = hex.substring(2);
+    }
+
+    return hex.toUpperCase(Locale.ROOT);
   }
 
   public static String serialize(TouchBarButtonConfig config) {

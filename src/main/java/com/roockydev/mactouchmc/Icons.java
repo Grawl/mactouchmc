@@ -19,6 +19,7 @@ import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.Level;
 
 public enum Icons {
+  CUSTOM_BUTTONS,
   TOGGLE_HUD,
   GAME_SWAP_HANDS,
   SCREENSHOT,
@@ -71,14 +72,14 @@ public enum Icons {
       return cached;
     }
 
-    String fileName = "icons/" + this.name().toLowerCase(Locale.ROOT) + ".png";
+    String fileName = "textures/gui/icons/" + this.name().toLowerCase(Locale.ROOT) + ".png";
     if (fromResources) {
       Identifier identifier = Identifier.of("mactouchmc", fileName);
       Optional<Resource> resource =
           MinecraftClient.getInstance().getResourceManager().getResource(identifier);
       if (resource.isPresent()) {
         try (InputStream stream = resource.get().getInputStream()) {
-          Image image = this.getScaledImage(stream);
+          Image image = scaleIcon(stream);
           icons.put(this, image);
           return image;
         } catch (IOException error) {
@@ -98,7 +99,7 @@ public enum Icons {
     }
 
     try (InputStream input = stream) {
-      Image image = this.getScaledImage(input);
+      Image image = scaleIcon(input);
       icons.put(this, image);
       return image;
     } catch (IOException error) {
@@ -107,7 +108,8 @@ public enum Icons {
     }
   }
 
-  public Image getScaledImage(InputStream inputStream) throws IOException {
+  /** Scales a 16-32 px icon to 32 px content inside the 44 px Touch Bar button canvas. */
+  public static Image scaleIcon(InputStream inputStream) throws IOException {
     ByteArrayOutputStream buffer = new ByteArrayOutputStream();
     byte[] data = new byte[16384];
 

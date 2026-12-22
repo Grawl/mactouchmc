@@ -1,6 +1,7 @@
 package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.HotbarIconRenderer;
+import com.roockydev.mactouchmc.Icons;
 import com.roockydev.mactouchmc.Lang;
 import com.roockydev.mactouchmc.Logger;
 import com.roockydev.mactouchmc.PngDpi;
@@ -40,9 +41,11 @@ public class InGameLayout extends BaseLayout {
   private final Map<String, Image> iconCache = new HashMap<>();
   private final Map<String, BufferedImage> itemIcons = new HashMap<>();
 
-  public InGameLayout(ActionsLayout actionsLayout, DebugLayout debugLayout) {
+  public InGameLayout(
+      ActionsLayout actionsLayout, DebugLayout debugLayout, CustomLayout customLayout) {
     super("inGame");
     this.initHotbar();
+    this.initCustomButton(customLayout);
     this.initActionsPopover(actionsLayout);
     this.initDebugPopover(debugLayout);
   }
@@ -59,6 +62,27 @@ public class InGameLayout extends BaseLayout {
       this.hotbarWidgets[slotIndex] = widget;
       this.addWidget(widget);
     }
+  }
+
+  /**
+   * The buttons editor entry: an icon-only button next to the hotbar so the ellipsis popover stays
+   * small.
+   */
+  private void initCustomButton(CustomLayout customLayout) {
+    TBButton builder =
+        new TBButton(ButtonType.MOMENTARY_PUSH_IN)
+            .setIcon(Icons.CUSTOM_BUTTONS)
+            .setImagePosition(ImagePosition.ONLY)
+            .setPreferredWidth(SLOT_WIDTH);
+    TBButtonWidget widget = new TBButtonWidget("custom_menu", builder);
+    widget
+        .getView()
+        .setAction(
+            view -> {
+              customLayout.refresh();
+              LayoutManager.getInstance().setLayout(customLayout);
+            });
+    this.addWidget(widget);
   }
 
   private void initActionsPopover(ActionsLayout actionsLayout) {

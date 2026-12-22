@@ -90,6 +90,21 @@ class ConfigParserTest {
   }
 
   @Test
+  void acceptsPixelIcons() {
+    TouchBarButtonConfig config = ConfigParser.parse("Home,pixel:home,FF0000,PRESS,3");
+    assertEquals("Home", config.name);
+    assertEquals("pixel:home", config.icon);
+    assertEquals("FF0000", config.color);
+    assertEquals(3, config.keyId);
+  }
+
+  @Test
+  void normalizesIconCase() {
+    assertEquals("pixel:home", ConfigParser.parse("Home,PIXEL:Home,FF0000,PRESS").icon);
+    assertEquals("TOGGLE_HUD", ConfigParser.parse("Home,toggle_hud,FF0000,PRESS").icon);
+  }
+
+  @Test
   void serializesBackToTheSameDefinition() {
     String definition = "Swap Hands,GAME_SWAP_HANDS,FF0000,TOGGLE,3";
     assertEquals(definition, ConfigParser.serialize(ConfigParser.parse(definition)));

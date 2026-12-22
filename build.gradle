@@ -13,7 +13,6 @@ base {
 repositories {
 	mavenCentral()
 	maven { url = 'https://maven.terraformersmc.com/releases/'; content { includeGroup 'com.terraformersmc' } }
-	maven { url = 'https://maven.isxander.dev/releases'; content { includeGroup 'dev.isxander' } }
 	maven { url = 'https://maven.quiltmc.org/repository/release/' }
 }
 
@@ -23,7 +22,6 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
-	modImplementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
 	compileOnly files('libs/jtouchbar-1.0.0.jar')
 	testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

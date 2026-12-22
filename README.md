@@ -6,11 +6,11 @@ This repository is an updated build of **MACtouchMC 1.0.0-beta** by [ROOCKYdev](
 
 ## What changed in this update
 
-- Ported to Minecraft 1.21.11 (Yarn `1.21.11+build.6`, Fabric Loader `0.20.1`): debug toggles, permission checks, entity NBT, virtual key injection and the YACL list option were moved to their new APIs.
+- Ported to Minecraft 1.21.11 (Yarn `1.21.11+build.6`, Fabric Loader `0.20.1`): debug toggles, permission checks, entity NBT and virtual key injection were moved to their new APIs.
 - jTouchBar is bundled into the mod jar: classes plus a universal `libJTouchBar.dylib` (x86_64 and arm64), rebuilt from the upstream source with a small patch (`scripts/patches/jtouchbar-button-tweaks.patch`) that adds `TouchBarButton.setPreferredWidth` for compact hotbar buttons, white titles on text buttons and clearing the button bezel when no colour is set. A single jar is enough, no separate library mod is needed.
-- Fixed the mod icon size, the Mixin shadow field, the debug layout state and the `fabric.mod.json` metadata (client-only environment, Fabric API dependency, Mod Menu and YACL as recommendations).
+- Fixed the mod icon size, the Mixin shadow field, the debug layout state and the `fabric.mod.json` metadata (client-only environment, Fabric API dependency, Mod Menu as a recommendation).
 - Custom buttons were broken and undocumented. The default example is valid now, the icon and bezel color are actually applied, the parser is tolerant, `keyId` is checked and assigned to the first free slot (0–12), and the format is explained in the config screen.
-- Hotbar on the Touch Bar: the nine slots mirror the hotbar with icons rendered at Retina resolution from the game's own item models and special renderers: fences, logs, observers, sculk shriekers and other 3D block items, plus chests, beds, banners (with patterns), shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, the shield and the conduit match the hotbar on screen. Animated textures use the first frame; if a model fails to render, the slot shows a neutral placeholder instead of a flat texture. The selected slot is highlighted across the whole button (blue button background under the item icon) and tapping a slot switches to it. Banner patterns are captured from the banner model as well. A player head without a profile uses the default skin; a custom profile shows the default Steve/Alex skin until its skin is loaded, and the dynamic skin texture is not readable by the icon renderer yet. The in-game bar is nine 40pt slots plus a `•••` popover with `Buttons`, HUD and Screenshot and a separate `Debug` button for the F3 actions, so everything fits the Touch Bar; text buttons use white titles.
+- Hotbar on the Touch Bar: the nine slots mirror the hotbar with icons rendered at Retina resolution from the game's own item models and special renderers: fences, logs, observers, sculk shriekers and other 3D block items, plus chests, beds, banners (with patterns), shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, the shield and the conduit match the hotbar on screen. Animated textures use the first frame; if a model fails to render, the slot shows a neutral placeholder instead of a flat texture. The selected slot is highlighted across the whole button (blue button background under the item icon) and tapping a slot switches to it. Banner patterns are captured from the banner model as well. A player head without a profile uses the default skin; a custom profile shows the default Steve/Alex skin until its skin is loaded, and the dynamic skin texture is not readable by the icon renderer yet. The in-game bar is nine 40pt slots plus a gamepad icon button, a `•••` popover with HUD and Screenshot and a separate `Debug` button for the F3 actions, so everything fits the Touch Bar; text buttons use white titles. The button editor is a form with a searchable icon picker over the built-in icons and 1035 Pixelarticons, a colour field with a palette, a Press/Toggle switch and a key selector.
 - Full localization: `en_us` and `ru_ru`; all built-in strings go through the language files, and switching the game language rebuilds the Touch Bar layouts without a restart. Custom button names are user data and stay as written (the default button name is generated in the game language at first run).
 - F3 debug buttons show the vanilla action-bar message (localized by the game) instead of only writing to the log; `Copy data` copies the targeted block or entity as a command (with NBT when the player has gamemaster permission) and reports it in the action bar. Toggle buttons keep a white icon in both states; active toggles (hidden HUD, hitboxes, chunk boundaries) get the same blue button background as the selected slot, and inactive ones keep the default dark button.
 
@@ -19,7 +19,7 @@ This repository is an updated build of **MACtouchMC 1.0.0-beta** by [ROOCKYdev](
 - macOS with a Touch Bar (MacBook Pro 2016–2019, or any Mac with a Touch Bar).
 - Minecraft 1.21.11, Fabric Loader 0.16.5 or newer (tested with 0.20.1).
 - [Fabric API](https://modrinth.com/mod/fabric-api) 0.141.7+1.21.11.
-- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) and [Yet Another Config Lib](https://modrinth.com/mod/yacl) — both are needed to edit custom buttons in game; without them edit `config/mactouchmc.json` by hand.
+- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) — opens the in-game button editor; without it edit `config/mactouchmc.json` by hand (the raw format still works).
 
 ## Install
 
@@ -28,33 +28,44 @@ Download `mactouchmc-1.1.0-1.21.11.jar` from the Releases page and put it into y
 ## What is on the bar
 
 - **Main menu / most screens**: the mod title.
-- **In game**: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted) and a `•••` popover with `Buttons`, HUD toggle and `Screenshot`, and a separate `Debug` button with F3 actions (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
-- **Custom bar** (the `Buttons` button in game): the buttons you define in the config.
+- **In game**: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a gamepad icon button that opens your custom buttons, a `•••` popover with HUD toggle and `Screenshot`, and a separate `Debug` button with F3 actions (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
+- **Custom bar** (the gamepad icon button in game): the buttons you define in the editor.
 - **Controls and config screens**: your custom buttons are shown automatically so you can bind them.
 
 ## Custom buttons
 
 A custom button sends a virtual key press (F13, F14, … F25) and shows a label and icon on the Touch Bar. To make it do something, bind a Minecraft action to that virtual key.
 
-Format, one button per line:
+### Editor
 
-```
-Name,Icon,Color,Type[,keyId]
-```
+Open **Mod Menu → MACtouchMC → Buttons** and use the form:
 
+- **Button selector** (`Button 2/4: ПКМ (F25)`) — click to cycle through the buttons; **Add** creates a button, **Delete** removes the selected one.
 - **Name** — the label on the Touch Bar and the key name shown in Controls.
-- **Icon** — one of: `GAME_SWAP_HANDS`, `TOGGLE_HUD`, `SCREENSHOT`, `DEBUG_SCREEN`, `F3_HELP`, `F3_RELOAD_CHUNKS`, `F3_SHOW_HITBOXES`, `F3_COPY_LOCATION`, `F3_CLEAR_CHAT`, `F3_CYCLE_RENDER_DISTANCE`, `F3_SHOW_CHUNK_BOUNDARIES`, `F3_ADVANCED_TOOLTIPS`, `F3_COPY_DATA`, `F3_CYCLE_GAMEMODE`, `F3_TOGGLE_AUTO_PAUSE`, `F3_RELOAD_RESOURCE_PACKS`, `F3_PAUSE_WITHOUT_PAUSE_MENU`, `DISABLE_SHADERS`, `CYCLE_CAMERA`, `STREAM_ON_OF`, `PAUSE_STREAM`, `TOGGLE_FULLSCREEN`. Unknown values fall back to `TOGGLE_HUD`. Case does not matter.
-- **Color** — hex RGB such as `FF0000` (also `#FF0000` or `0xFF0000`); sets the button bezel color.
-- **Type** — `PRESS` (momentary) or `TOGGLE` (on/off).
-- **keyId** — optional, 0–12, and it is **not** the F-key number: the button presses the virtual key `F13 + keyId` (`0 → F13`, `1 → F14`, …, `12 → F25`; F12 is never used). When omitted, the mod assigns the first free number on save.
+- **Icon** — opens a paged, searchable grid of the built-in icons and the bundled [Pixelarticons](https://github.com/halfmage/pixelarticons) pack (1035 pixel icons, MIT).
+- **Color** — hex field plus a 16-colour palette; the swatch previews the bezel colour.
+- **Type** — `Press` (momentary) or `Toggle` (on/off); active toggles use the blue button background.
+- **Key** — the virtual key `F13`–`F25` (keyId 0–12) the button presses. The first free key is suggested for a new button; duplicates are reassigned to free keys on save.
+- **Save** writes the config and stays in the editor; **Done** saves and closes. `Esc` closes without saving.
 
-Steps:
+The game shows `Minecraft <version>` on menu screens, and the gamepad icon in the in-game bar opens your buttons.
 
-1. Open **Mod Menu → MACtouchMC → Buttons** (or edit `config/mactouchmc.json` in your instance folder), add a line, for example `Swap Hands,GAME_SWAP_HANDS,FF0000,PRESS,0`, and save.
-2. Open **Options → Controls → Key Binds**, click the action you want (for example `Use`/`Place`), and **tap the custom button on the Touch Bar** while the Controls screen is open. The Touch Bar switches to your custom buttons on that screen (you see `Back` and your buttons instead of the menu title), so the tap presses the button's virtual key and binds the action to it. The key list shows the button's name instead of the key. Do not press F12 on the keyboard: a button with `keyId 12` sends F25, so the Touch Bar button will not trigger a binding made with F12.
-3. In game, tap `Buttons` and then the button — it presses the bound key.
+### Binding a button
 
-Up to 13 custom buttons are supported (one per virtual key F13–F25). The default config contains one button, `Swap Hands`, bound to `F13`. Example: `ПКМ,STREAM_ON_OF,000000,PRESS,12` sends F25 — bind it by tapping `ПКМ` on the Touch Bar in Controls.
+1. Open **Options → Controls → Key Binds**, click the action you want (for example `Use`/`Place`), and **tap the custom button on the Touch Bar** while the Controls screen is open. The Touch Bar switches to your custom buttons on that screen (you see `Back` and your buttons instead of the menu title), so the tap presses the button's virtual key and binds the action to it. The key list shows the button's name instead of the key. Do not press F12 on the keyboard: a button on `F25` will not trigger a binding made with F12.
+2. In game, tap the gamepad icon and then the button — it presses the bound key.
+
+Up to 13 custom buttons (one per virtual key F13–F25). For example, `ПКМ,STREAM_ON_OF,000000,PRESS,12` sends F25 — bind it by tapping `ПКМ` on the Touch Bar in Controls.
+
+### Raw format
+
+`config/mactouchmc.json` still stores one definition per button: `Name,Icon,Color,Type[,keyId]`.
+
+- **Name** — label on the Touch Bar and key name in Controls.
+- **Icon** — a built-in name (`GAME_SWAP_HANDS`, `TOGGLE_HUD`, `SCREENSHOT`, `DEBUG_SCREEN`, `F3_*`, `DISABLE_SHADERS`, `CYCLE_CAMERA`, `STREAM_ON_OF`, `PAUSE_STREAM`, `TOGGLE_FULLSCREEN`, `CUSTOM_BUTTONS`) or `pixel:<name>` from the Pixelarticons pack (for example `pixel:gamepad`). Unknown values fall back to `TOGGLE_HUD`.
+- **Color** — hex RGB such as `FF0000` (also `#FF0000` or `0xFF0000`).
+- **Type** — `PRESS` or `TOGGLE`.
+- **keyId** — optional 0–12, **not** the F-key number: the button presses `F13 + keyId` (`0 → F13` … `12 → F25`; F12 is never used).
 
 ## Localization
 
@@ -75,6 +86,7 @@ The jar appears in `build/libs/`. `./gradlew build` also runs Spotless (`spotles
 - **ROOCKYdev** — MACtouchMC.
 - **MaximumFX** — the original MCTouchBar.
 - **Thizzer** — [jTouchBar](https://github.com/Thizzer/jtouchbar), used under the MIT License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Halfmage** — [Pixelarticons](https://github.com/halfmage/pixelarticons), used under the MIT License for the button editor icon picker; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Grawl** — port to Minecraft 1.21.11, fixes and localization.
 
 ## License

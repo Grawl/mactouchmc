@@ -167,9 +167,9 @@ public class MacTouchMC implements ClientModInitializer {
   private void buildLayouts() {
     this.menuLayout = new MenuLayout();
     this.debugLayout = new DebugLayout(this);
-    ActionsLayout actionsLayout = new ActionsLayout(this);
-    this.inGameLayout = new InGameLayout(actionsLayout, this.debugLayout);
     this.customLayout = new CustomLayout(this);
+    ActionsLayout actionsLayout = new ActionsLayout();
+    this.inGameLayout = new InGameLayout(actionsLayout, this.debugLayout, this.customLayout);
   }
 
   void show(JTouchBar touchBar) {

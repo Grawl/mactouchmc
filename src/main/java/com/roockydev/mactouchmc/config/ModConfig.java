@@ -60,6 +60,19 @@ public class ModConfig {
     validateIds();
   }
 
+  /**
+   * Replaces the button list with normalised definitions, writes the config and refreshes the
+   * in-memory list.
+   */
+  public static void applyDefinitions(List<String> definitions) {
+    if (INSTANCE == null) {
+      load();
+    }
+
+    INSTANCE.buttonDefinitions = normalizeDefinitions(definitions);
+    save();
+  }
+
   public static void save() {
     validateIds();
 
