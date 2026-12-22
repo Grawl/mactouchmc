@@ -198,28 +198,42 @@ public final class IconCatalog {
       return popoverClose;
     }
 
-    int size = ICON_SOURCE_SIZE * TOUCH_BAR_SCALE;
-    BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-    Graphics2D graphics = image.createGraphics();
-    graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-    graphics.setColor(new java.awt.Color(0x5A5A5E));
-    graphics.fillOval(3, 3, size - 6, size - 6);
-    graphics.setColor(java.awt.Color.WHITE);
-    graphics.setStroke(new BasicStroke(4.5F, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-    graphics.drawLine(17, 17, 31, 31);
-    graphics.drawLine(31, 17, 17, 31);
-    graphics.dispose();
     try {
-      ByteArrayOutputStream output = new ByteArrayOutputStream();
-      ImageIO.write(image, "png", output);
-      popoverClose =
-          new Image(new ByteArrayInputStream(PngDpi.withDpi(output.toByteArray(), TOUCH_BAR_DPI)));
+      popoverClose = new Image(new ByteArrayInputStream(popoverClosePng()));
       return popoverClose;
     } catch (IOException error) {
       Logger.log(Level.ERROR, "Unable to build the popover close image.", error);
       return new Image(new byte[0]);
     }
+  }
+
+  /** PNG bytes of the circular close image: a smooth dark circle with a white cross, sized from the icon constants. */
+  static byte[] popoverClosePng() throws IOException {
+    int size = ICON_SOURCE_SIZE * TOUCH_BAR_SCALE;
+    float circleInset = size * 0.0625F;
+    float crossInset = size * 0.3542F;
+    float crossEnd = size - crossInset;
+    BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D graphics = image.createGraphics();
+    graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+    graphics.setColor(new java.awt.Color(0x5A5A5E));
+    graphics.fillOval(
+        Math.round(circleInset),
+        Math.round(circleInset),
+        Math.round(size - 2.0F * circleInset),
+        Math.round(size - 2.0F * circleInset));
+    graphics.setColor(java.awt.Color.WHITE);
+    graphics.setStroke(
+        new BasicStroke(size * 0.09375F, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+    graphics.drawLine(
+        Math.round(crossInset), Math.round(crossInset), Math.round(crossEnd), Math.round(crossEnd));
+    graphics.drawLine(
+        Math.round(crossEnd), Math.round(crossInset), Math.round(crossInset), Math.round(crossEnd));
+    graphics.dispose();
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    ImageIO.write(image, "png", output);
+    return PngDpi.withDpi(output.toByteArray(), TOUCH_BAR_DPI);
   }
 
   /** True when a bright bezel colour needs dark text and dark icons. */

@@ -95,13 +95,7 @@ public class ActionsLayout extends BaseLayout {
         .setAction(
             view -> {
               SimpleOption<Integer> option = this.mcc.options.getViewDistance();
-              int next;
-              if (this.renderDistanceDecrease) {
-                next = option.getValue() <= 2 ? 32 : option.getValue() - 1;
-              } else {
-                next = option.getValue() >= 32 ? 2 : option.getValue() + 1;
-              }
-
+              int next = nextRenderDistance(option.getValue(), this.renderDistanceDecrease);
               option.setValue(next);
               this.mod.debugWarn("mactouchmc.message.render_distance", next);
             });
@@ -145,12 +139,11 @@ public class ActionsLayout extends BaseLayout {
                     .getPermissions()
                     .hasPermission(DefaultPermissions.GAMEMASTERS)) {
                   this.mod.debugWarn("debug.creative_spectator.error");
-                } else if (this.mcc.player.isCreative()) {
-                  this.mcc.player.networkHandler.sendChatCommand("gamemode spectator");
-                  this.mod.debugWarn("mactouchmc.message.gamemode", "Spectator");
                 } else {
-                  this.mcc.player.networkHandler.sendChatCommand("gamemode creative");
-                  this.mod.debugWarn("mactouchmc.message.gamemode", "Creative");
+                  String target = nextGamemode(this.mcc.player.isCreative());
+                  this.mcc.player.networkHandler.sendChatCommand("gamemode " + target);
+                  this.mod.debugWarn(
+                      "mactouchmc.message.gamemode", Text.translatable("gameMode." + target));
                 }
               }
             });
@@ -172,9 +165,26 @@ public class ActionsLayout extends BaseLayout {
     }
 
     this.renderDistanceDecrease = shift;
-    this.renderDistanceWidget
-        .getView()
-        .setImage(IconCatalog.image(shift ? "pixel:collapse" : "pixel:expand"));
+    this.renderDistanceWidget.getView().setImage(IconCatalog.image(renderDistanceIcon(shift)));
+  }
+
+  /** Next render distance for a tap: +1 normally, -1 with Shift; wraps between 2 and 32. */
+  static int nextRenderDistance(int current, boolean decrease) {
+    if (decrease) {
+      return current <= 2 ? 32 : current - 1;
+    }
+
+    return current >= 32 ? 2 : current + 1;
+  }
+
+  /** Gamemode to switch to: creative and spectator alternate. */
+  static String nextGamemode(boolean creative) {
+    return creative ? "spectator" : "creative";
+  }
+
+  /** Icon that matches the current render-distance action. */
+  static String renderDistanceIcon(boolean decrease) {
+    return decrease ? "pixel:collapse" : "pixel:expand";
   }
 
   private TBButtonWidget iconButton(String id, String icon) {

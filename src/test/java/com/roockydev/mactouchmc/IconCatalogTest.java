@@ -4,7 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import javax.imageio.ImageIO;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.Test;
 
@@ -60,6 +64,24 @@ class IconCatalogTest {
     assertEquals(
         Identifier.of("mactouchmc", "textures/gui/icons/pixel/arrows-horizontal.png"),
         IconCatalog.texture("GAME_SWAP_HANDS"));
+  }
+
+  @Test
+  void buildsThePopoverCloseImageFromTheIconSize() throws Exception {
+    byte[] png = IconCatalog.popoverClosePng();
+    String raw = new String(png, StandardCharsets.ISO_8859_1);
+    assertTrue(raw.contains("pHYs"));
+    BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
+    assertEquals(48, image.getWidth());
+    assertEquals(48, image.getHeight());
+    int darkCircle = image.getRGB(9, 24);
+    assertEquals(0xFF, darkCircle >>> 24);
+    assertEquals(0x5A5A5E, darkCircle & 0xFFFFFF);
+    int whiteCross = image.getRGB(24, 24);
+    assertEquals(0xFF, whiteCross >>> 24);
+    assertEquals(0xFFFFFF, whiteCross & 0xFFFFFF);
+    int transparentCorner = image.getRGB(0, 0);
+    assertEquals(0, transparentCorner >>> 24);
   }
 
   @Test

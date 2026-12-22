@@ -7,7 +7,6 @@ import com.roockydev.mactouchmc.layout.DebugLayout;
 import com.roockydev.mactouchmc.layout.InGameLayout;
 import com.roockydev.mactouchmc.layout.LayoutManager;
 import com.roockydev.mactouchmc.layout.MenuLayout;
-import com.thizzer.jtouchbar.JTouchBar;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -29,11 +28,8 @@ public class MacTouchMC implements ClientModInitializer {
   private boolean configLayoutShown;
   private String lastLanguage;
   private boolean languageReady;
-  private static JTouchBar inGameTouchBar;
-  private static JTouchBar mainTouchBar;
   private MenuLayout menuLayout;
   private InGameLayout inGameLayout;
-  private DebugLayout debugLayout;
   private CustomLayout customLayout;
   private ActionsLayout actionsLayout;
   public static boolean IS_MAC = System.getProperty("os.name").toLowerCase().contains("mac");
@@ -79,10 +75,12 @@ public class MacTouchMC implements ClientModInitializer {
                               if (inConfig) {
                                 if (!this.configLayoutShown) {
                                   this.customLayout.refresh();
-                                  layoutManager.forceShow();
                                 }
 
                                 layoutManager.setLayout(this.customLayout);
+                                if (!this.configLayoutShown) {
+                                  layoutManager.forceShow();
+                                }
                               } else {
                                 Screens active = Screens.getActive();
                                 if (this.activeScreen != active || this.configLayoutShown) {
@@ -150,11 +148,6 @@ public class MacTouchMC implements ClientModInitializer {
       return false;
     }
 
-    if (screen instanceof com.roockydev.mactouchmc.config.ButtonEditorScreen
-        || screen instanceof com.roockydev.mactouchmc.config.IconPickerScreen) {
-      return false;
-    }
-
     if (screen instanceof KeybindsScreen || screen instanceof ControlsOptionsScreen) {
       return true;
     }
@@ -167,16 +160,10 @@ public class MacTouchMC implements ClientModInitializer {
 
   private void buildLayouts() {
     this.menuLayout = new MenuLayout();
-    this.debugLayout = new DebugLayout(this);
+    DebugLayout debugLayout = new DebugLayout(this);
     this.customLayout = new CustomLayout(this);
     this.actionsLayout = new ActionsLayout(this);
-    this.inGameLayout = new InGameLayout(this.actionsLayout, this.debugLayout, this.customLayout);
-  }
-
-  void show(JTouchBar touchBar) {
-    if (IS_MAC && windowHandle != 0L) {
-      touchBar.show(windowHandle);
-    }
+    this.inGameLayout = new InGameLayout(this.actionsLayout, debugLayout, this.customLayout);
   }
 
   public void debugWarn(String string, Object... arr) {

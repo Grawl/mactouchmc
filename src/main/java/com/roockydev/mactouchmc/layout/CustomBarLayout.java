@@ -11,6 +11,10 @@ public final class CustomBarLayout {
   public static final double BACK_WIDTH = 40.0;
   public static final double ICON_WIDTH = 40.0;
   public static final double COMPACT_WIDTH = 36.0;
+  // Conservative estimate of an AppKit icon+title button: 44 pt for icon, padding and spacing, 9.5
+  // pt per character.
+  // The real widths were not measured, so labels may hide earlier than strictly needed instead of
+  // clipping buttons.
   private static final double ICON_PART = 44.0;
   private static final double CHARACTER_WIDTH = 9.5;
 

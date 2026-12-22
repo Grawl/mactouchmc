@@ -83,14 +83,22 @@ public class CustomLayout extends BaseLayout {
           .getView()
           .setAction(
               view -> {
-                if (MinecraftClient.getInstance().currentScreen == null) {
-                  this.mod.debugWarn("mactouchmc.message.button", config.name);
+                String feedback =
+                    customButtonFeedback(
+                        config.name, MinecraftClient.getInstance().currentScreen != null);
+                if (feedback != null) {
+                  this.mod.debugWarn("mactouchmc.message.button", feedback);
                 }
 
                 VirtualInputHandler.handleButtonPress(keyId, true);
               });
       this.addWidget(widget);
     }
+  }
+
+  /** Action-bar note shown for a custom button in game; silent while a screen such as Controls is open. */
+  static String customButtonFeedback(String name, boolean screenOpen) {
+    return screenOpen ? null : name;
   }
 
   public void refresh() {

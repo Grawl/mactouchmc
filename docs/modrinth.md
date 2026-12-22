@@ -7,7 +7,7 @@ A context-aware Touch Bar for Minecraft on macOS: the bar changes with the scree
 ## What is on the bar
 
 - Main menu and most screens: `Minecraft <version>`.
-- In game: a gamepad icon and nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a `•••` popover (HUD toggle, screenshot, copy location, clear chat, cycle render distance — Shift decreases it and flips the icon — advanced tooltips, auto-pause, game mode) and a bug icon with debug actions (reload chunks, hitboxes, chunk boundaries, copy data, reload resources). Every action and popover button reports what it did in the action bar.
+- In game: a gamepad icon and nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a `•••` popover (HUD toggle, screenshot, copy location, clear chat, cycle render distance — Shift decreases it and flips the icon — advanced tooltips, auto-pause, game mode) and a bug icon with debug actions (reload chunks, hitboxes, chunk boundaries, copy data, reload resources). Every button inside the popovers and every custom button reports what it did in the action bar; hiding the HUD hides the bar itself, so the `HUD hidden` note shows when the HUD returns.
 - Gamepad icon: your custom buttons; it sits to the left of the hotbar, the custom bar closes with a native-style circular cross, and in game a tap shows the button name in the action bar.
 
 ## Custom buttons
@@ -41,7 +41,7 @@ Binding:
 1. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there (a cross and your buttons instead of the menu title), so the tap binds the action to `F13 + keyId`; the list shows the button's name instead of the key. Do not press F12 on the keyboard: `keyId 12` sends F25, so the Touch Bar button will not trigger a binding made with F12.
 2. In game tap the gamepad icon, then the button.
 
-Up to 13 custom buttons (virtual keys F13–F25); labels are hidden or icons shrunk when the names do not fit, so all 13 stay reachable. Icons: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT, for all button, editor and popover icons; hotbar icons are rendered from Minecraft item models, and the `•••` dots are drawn in code.
+Up to 13 custom buttons (virtual keys F13–F25); labels are hidden or icons shrunk when the names do not fit, so all 13 stay reachable. Icons: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT, for all button, editor and popover icons; hotbar icons are rendered from Minecraft item models, and the `•••` dots and circular close button are drawn in code.
 
 ## Localization
 

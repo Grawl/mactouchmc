@@ -31,6 +31,16 @@ class CustomBarLayoutTest {
   }
 
   @Test
+  void keepsFiveShortButtonsWithLabelsAndTurnsSixIntoIcons() {
+    List<String> five = List.of("Кнопка", "Кнопка", "Кнопка", "Кнопка", "Кнопка");
+    CustomBarLayout.Fit full = CustomBarLayout.fit(five);
+    assertEquals(CustomBarLayout.Mode.FULL, full.mode());
+    assertEquals(593.0, full.totalWidth());
+    List<String> six = List.of("Кнопка", "Кнопка", "Кнопка", "Кнопка", "Кнопка", "Кнопка");
+    assertEquals(CustomBarLayout.Mode.ICON_ONLY, CustomBarLayout.fit(six).mode());
+  }
+
+  @Test
   void hidesLabelsWhenFullWidthsDoNotFit() {
     List<String> names = new ArrayList<>();
     for (int index = 0; index < 6; index++) {
