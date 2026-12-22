@@ -20,10 +20,7 @@ public class ButtonEditorScreen extends Screen {
   private static final int LIST_ROW_STEP = 18;
   private static final int LABEL_X_OFFSET = 128;
   private static final int CONTROL_X_OFFSET = 192;
-  private static final int KEY_COLUMNS = 7;
-  private static final int KEY_BUTTON_WIDTH = 36;
   private static final int KEY_BUTTON_HEIGHT = 18;
-  private static final int KEY_COLUMN_STEP = 38;
   private static final int PALETTE_TOP = 118;
   private static final String[] PALETTE = {
     "000000", "FFFFFF", "808080", "C0C0C0", "FF0000", "FF8000", "FFFF00", "80FF00",
@@ -80,8 +77,40 @@ public class ButtonEditorScreen extends Screen {
         Math.max(13, (this.bottomY() - LIST_TOP - 2) / Math.max(1, this.model.size())));
   }
 
+  private boolean narrow() {
+    return this.panelWidth() < 380;
+  }
+
   private int paletteStep() {
     return this.panelWidth() >= 436 ? 18 : 17;
+  }
+
+  private int paletteColumns() {
+    return Math.max(
+        4, Math.min(PALETTE.length, (this.panelWidth() - LABEL_X_OFFSET - 6) / this.paletteStep()));
+  }
+
+  private boolean showPalette() {
+    int rows = (PALETTE.length + this.paletteColumns() - 1) / this.paletteColumns();
+    return rows == 1 || this.height >= 270;
+  }
+
+  private int paletteRows() {
+    return this.showPalette()
+        ? (PALETTE.length + this.paletteColumns() - 1) / this.paletteColumns()
+        : 0;
+  }
+
+  private int keyStep() {
+    return this.narrow() ? 32 : 38;
+  }
+
+  private int keyButtonWidth() {
+    return this.keyStep() - 2;
+  }
+
+  private int keyColumns() {
+    return Math.max(2, Math.min(7, (this.panelWidth() - LABEL_X_OFFSET - 6) / this.keyStep()));
   }
 
   private int yName() {
@@ -101,15 +130,15 @@ public class ButtonEditorScreen extends Screen {
   }
 
   private int yType() {
-    return this.compact() ? 128 : 142;
+    return this.yPalette() + (this.paletteRows() > 0 ? this.paletteRows() * 18 + 6 : 6);
   }
 
   private int yKeyLabel() {
-    return this.compact() ? 150 : 170;
+    return this.yType() + (this.compact() ? 20 : 28);
   }
 
   private int yKeyRow() {
-    return this.compact() ? 162 : 182;
+    return this.yKeyLabel() + (this.compact() ? 10 : 12);
   }
 
   private int keyRowStep() {
@@ -142,31 +171,34 @@ public class ButtonEditorScreen extends Screen {
       this.addDrawableChild(row);
     }
 
+    int actionWidth = panelWidth >= 400 ? 70 : 60;
+    int saveWidth = panelWidth >= 400 ? 80 : 70;
     ButtonWidget addButton =
         ButtonWidget.builder(Text.translatable("mactouchmc.editor.add"), button -> this.addButton())
             .position(left, bottom)
-            .size(70, 20)
+            .size(actionWidth, 20)
             .build();
     addButton.active = this.model.size() <= TouchBarButtonConfig.MAX_KEY_ID;
     this.addDrawableChild(addButton);
     ButtonWidget deleteButton =
         ButtonWidget.builder(
                 Text.translatable("mactouchmc.editor.delete"), button -> this.removeButton())
-            .position(left + 74, bottom)
-            .size(70, 20)
+            .position(left + actionWidth + 4, bottom)
+            .size(actionWidth, 20)
             .build();
     deleteButton.active = hasSelection;
     this.addDrawableChild(deleteButton);
+    int doneX = left + panelWidth - saveWidth;
     this.addDrawableChild(
         ButtonWidget.builder(
                 Text.translatable("mactouchmc.editor.save"), button -> this.save(false))
-            .position(left + panelWidth - 168, bottom)
-            .size(80, 20)
+            .position(doneX - 4 - saveWidth, bottom)
+            .size(saveWidth, 20)
             .build());
     this.addDrawableChild(
         ButtonWidget.builder(Text.translatable("mactouchmc.editor.done"), button -> this.save(true))
-            .position(left + panelWidth - 84, bottom)
-            .size(80, 20)
+            .position(doneX, bottom)
+            .size(saveWidth, 20)
             .build());
 
     if (hasSelection) {
@@ -199,13 +231,18 @@ public class ButtonEditorScreen extends Screen {
               .size(20, 20)
               .build());
 
-      for (int index = 0; index < PALETTE.length; index++) {
-        String hex = PALETTE[index];
-        this.addDrawableChild(
-            ButtonWidget.builder(Text.empty(), button -> this.setColor(hex))
-                .position(left + LABEL_X_OFFSET + index * this.paletteStep(), this.yPalette())
-                .size(16, 16)
-                .build());
+      if (this.showPalette()) {
+        int paletteColumns = this.paletteColumns();
+        for (int index = 0; index < PALETTE.length; index++) {
+          String hex = PALETTE[index];
+          this.addDrawableChild(
+              ButtonWidget.builder(Text.empty(), button -> this.setColor(hex))
+                  .position(
+                      left + LABEL_X_OFFSET + (index % paletteColumns) * this.paletteStep(),
+                      this.yPalette() + (index / paletteColumns) * 18)
+                  .size(16, 16)
+                  .build());
+        }
       }
 
       ButtonWidget typeButton =
@@ -223,14 +260,15 @@ public class ButtonEditorScreen extends Screen {
               .build();
       this.addDrawableChild(typeButton);
 
+      int keyColumns = this.keyColumns();
       for (int keyId = 0; keyId <= TouchBarButtonConfig.MAX_KEY_ID; keyId++) {
         int key = keyId;
         ButtonWidget keyButton =
             ButtonWidget.builder(Text.literal("F" + (13 + key)), button -> this.draftKeyId = key)
                 .position(
-                    left + LABEL_X_OFFSET + (keyId % KEY_COLUMNS) * KEY_COLUMN_STEP,
-                    this.yKeyRow() + (keyId / KEY_COLUMNS) * this.keyRowStep())
-                .size(KEY_BUTTON_WIDTH, KEY_BUTTON_HEIGHT)
+                    left + LABEL_X_OFFSET + (keyId % keyColumns) * this.keyStep(),
+                    this.yKeyRow() + (keyId / keyColumns) * this.keyRowStep())
+                .size(this.keyButtonWidth(), KEY_BUTTON_HEIGHT)
                 .build();
         this.keyButtons.add(keyButton);
         this.addDrawableChild(keyButton);
@@ -363,16 +401,9 @@ public class ButtonEditorScreen extends Screen {
                 : "mactouchmc.editor.toggle"));
   }
 
-  private static void drawOutline(DrawContext context, int x, int y, int width, int height) {
-    context.fill(x, y, x + width, y + 2, 0xFFFFFFFF);
-    context.fill(x, y + height - 2, x + width, y + height, 0xFFFFFFFF);
-    context.fill(x, y, x + 2, y + height, 0xFFFFFFFF);
-    context.fill(x + width - 2, y, x + width, y + height, 0xFFFFFFFF);
-  }
-
   private void drawColorSwatch(DrawContext context, int x, int y, String hex) {
     context.fill(x, y, x + 20, y + 20, ConfigParser.colorArgb(hex));
-    drawOutline(context, x - 1, y - 1, 22, 22);
+    UiDraw.outline(context, x - 1, y - 1, 22, 22, 2);
     context.drawText(this.textRenderer, "Aa", x + 4, y + 6, ConfigParser.contrastArgb(hex), false);
   }
 
@@ -431,17 +462,16 @@ public class ButtonEditorScreen extends Screen {
           gray,
           false);
 
-      String selectedColor = ConfigParser.normalizeColor(this.draftColor);
-      for (int index = 0; index < PALETTE.length; index++) {
-        int x = labelX + index * this.paletteStep();
-        context.fill(
-            x + 1,
-            this.yPalette() + 1,
-            x + 15,
-            this.yPalette() + 15,
-            ConfigParser.colorArgb(PALETTE[index]));
-        if (PALETTE[index].equals(selectedColor)) {
-          drawOutline(context, x, this.yPalette(), 16, 16);
+      if (this.showPalette()) {
+        String selectedColor = ConfigParser.normalizeColor(this.draftColor);
+        int paletteColumns = this.paletteColumns();
+        for (int index = 0; index < PALETTE.length; index++) {
+          int x = labelX + (index % paletteColumns) * this.paletteStep();
+          int y = this.yPalette() + (index / paletteColumns) * 18;
+          context.fill(x + 1, y + 1, x + 15, y + 15, ConfigParser.colorArgb(PALETTE[index]));
+          if (PALETTE[index].equals(selectedColor)) {
+            UiDraw.outline(context, x, y, 16, 16, 1);
+          }
         }
       }
 
@@ -453,12 +483,13 @@ public class ButtonEditorScreen extends Screen {
             keyButton.getX() + keyButton.getWidth() - 2,
             keyButton.getY() + keyButton.getHeight() - 2,
             0x800A84FF);
-        drawOutline(
+        UiDraw.outline(
             context,
             keyButton.getX(),
             keyButton.getY(),
             keyButton.getWidth(),
-            keyButton.getHeight());
+            keyButton.getHeight(),
+            2);
       }
     } else {
       int lineY = 36;
@@ -472,7 +503,7 @@ public class ButtonEditorScreen extends Screen {
 
     if (this.model.selectedIndex() >= 0 && this.model.selectedIndex() < this.listButtons.size()) {
       ButtonWidget row = this.listButtons.get(this.model.selectedIndex());
-      drawOutline(context, row.getX(), row.getY(), row.getWidth(), row.getHeight());
+      UiDraw.outline(context, row.getX(), row.getY(), row.getWidth(), row.getHeight(), 2);
       context.fill(
           row.getX() + 2,
           row.getY() + 2,

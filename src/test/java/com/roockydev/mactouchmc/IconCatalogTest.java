@@ -46,6 +46,13 @@ class IconCatalogTest {
   }
 
   @Test
+  void everyLegacyAliasPointsToABundledIcon() {
+    for (String target : IconCatalog.legacyAliases().values()) {
+      assertTrue(IconCatalog.pixelNames().contains(target), "missing alias target: " + target);
+    }
+  }
+
+  @Test
   void resolvesTexturePaths() {
     assertEquals(
         Identifier.of("mactouchmc", "textures/gui/icons/pixel/home.png"),

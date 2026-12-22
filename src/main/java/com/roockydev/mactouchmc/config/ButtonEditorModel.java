@@ -26,10 +26,6 @@ public class ButtonEditorModel {
     return this.buttons.size();
   }
 
-  public boolean isEmpty() {
-    return this.buttons.isEmpty();
-  }
-
   public int selectedIndex() {
     return this.selectedIndex;
   }

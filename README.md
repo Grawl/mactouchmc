@@ -28,7 +28,7 @@ Download `mactouchmc-1.1.0-1.21.11.jar` from the Releases page and put it into y
 ## What is on the bar
 
 - **Main menu / most screens**: `Minecraft <version>`.
-- **In game**: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a gamepad icon button that opens your custom buttons, a `•••` popover with HUD toggle and `Screenshot`, and a separate `Debug` button with F3 actions (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
+- **In game**: a gamepad icon that opens your custom buttons, nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a `•••` popover (HUD toggle, screenshot, copy location, clear chat, cycle render distance, advanced tooltips, auto-pause) and a bug icon with F3 debug actions (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources).
 - **Custom bar** (the gamepad icon button in game): the buttons you define in the editor.
 - **Controls and config screens**: your custom buttons are shown automatically so you can bind them.
 
@@ -52,7 +52,7 @@ The gamepad icon to the left of the hotbar opens your buttons; the custom bar cl
 
 ### Binding a button
 
-1. Open **Options → Controls → Key Binds**, click the action you want (for example `Use`/`Place`), and **tap the custom button on the Touch Bar** while the Controls screen is open. The Touch Bar switches to your custom buttons on that screen (you see `Back` and your buttons instead of the menu title), so the tap presses the button's virtual key and binds the action to it. The key list shows the button's name instead of the key. Do not press F12 on the keyboard: a button on `F25` will not trigger a binding made with F12.
+1. Open **Options → Controls → Key Binds**, click the action you want (for example `Use`/`Place`), and **tap the custom button on the Touch Bar** while the Controls screen is open. The Touch Bar switches to your custom buttons on that screen (you see a cross and your buttons instead of the menu title), so the tap presses the button's virtual key and binds the action to it. The key list shows the button's name instead of the key. Do not press F12 on the keyboard: a button on `F25` will not trigger a binding made with F12.
 2. In game, tap the gamepad icon and then the button — it presses the bound key.
 
 Up to 13 custom buttons (one per virtual key F13–F25). On the Touch Bar their labels stay while all names fit; when space runs out the bar switches to icon-only buttons and then to 36 pt icons, so all 13 still fit. For example, `ПКМ,STREAM_ON_OF,000000,PRESS,12` sends F25 — bind it by tapping `ПКМ` on the Touch Bar in Controls.
@@ -86,7 +86,7 @@ The jar appears in `build/libs/`. `./gradlew build` also runs Spotless (`spotles
 - **ROOCKYdev** — MACtouchMC.
 - **MaximumFX** — the original MCTouchBar.
 - **Thizzer** — [jTouchBar](https://github.com/Thizzer/jtouchbar), used under the MIT License; the bundled build adds `setPreferredWidth`, per-button title colour and bezel clearing; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- **Halfmage** — [Pixelarticons](https://github.com/halfmage/pixelarticons), used under the MIT License for the button editor icon picker; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Halfmage** — [Pixelarticons](https://github.com/halfmage/pixelarticons), used under the MIT License for all button, editor and popover icons (the hotbar icons are rendered from Minecraft item models, and the `•••` dots are drawn in code); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Grawl** — port to Minecraft 1.21.11, fixes and localization.
 
 ## License

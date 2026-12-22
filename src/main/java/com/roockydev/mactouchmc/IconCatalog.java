@@ -36,14 +36,14 @@ public final class IconCatalog {
   private static final int TOUCH_BAR_SCALE = 2;
   private static final int TOUCH_BAR_DPI = 144;
   private static final float DARK_FOREGROUND_THRESHOLD = 0.55F;
-  private static final Map<String, String> LEGACY_ALIASES = legacyAliases();
+  private static final Map<String, String> LEGACY_ALIASES = buildLegacyAliases();
 
   private static List<String> pixelNames;
   private static final Map<String, Image> images = new HashMap<>();
 
   private IconCatalog() {}
 
-  private static Map<String, String> legacyAliases() {
+  private static Map<String, String> buildLegacyAliases() {
     Map<String, String> aliases = new HashMap<>();
     aliases.put("GAME_SWAP_HANDS", "arrows-horizontal");
     aliases.put("TOGGLE_HUD", "eye");
@@ -69,6 +69,11 @@ public final class IconCatalog {
     aliases.put("PAUSE_STREAM", "pause");
     aliases.put("TOGGLE_FULLSCREEN", "expand");
     return Collections.unmodifiableMap(aliases);
+  }
+
+  /** Legacy config icon names mapped to their Pixelarticons targets. */
+  public static Map<String, String> legacyAliases() {
+    return LEGACY_ALIASES;
   }
 
   /** Names of the bundled pixel icons, without the {@code pixel:} prefix. */

@@ -114,6 +114,23 @@ class ConfigParserTest {
   }
 
   @Test
+  void dropsUnknownTokensAfterTheFields() {
+    TouchBarButtonConfig typeTail = ConfigParser.parse("Name,pixel:gamepad,FF0000,PRESSX,abc");
+    assertEquals("Name", typeTail.name);
+    assertEquals("pixel:gamepad", typeTail.icon);
+    assertEquals("FF0000", typeTail.color);
+    assertEquals(TouchBarButtonConfig.ActionType.PRESS, typeTail.type);
+    assertEquals(-1, typeTail.keyId);
+
+    TouchBarButtonConfig extraTail = ConfigParser.parse("Name,pixel:gamepad,FF0000,PRESS,3,extra");
+    assertEquals("Name", extraTail.name);
+    assertEquals("pixel:gamepad", extraTail.icon);
+    assertEquals("FF0000", extraTail.color);
+    assertEquals(TouchBarButtonConfig.ActionType.PRESS, extraTail.type);
+    assertEquals(3, extraTail.keyId);
+  }
+
+  @Test
   void mapsLegacyIconsToPackIcons() {
     TouchBarButtonConfig swap = ConfigParser.parse("Name,GAME_SWAP_HANDS,FF0000,PRESS");
     assertEquals("pixel:arrows-horizontal", swap.icon);

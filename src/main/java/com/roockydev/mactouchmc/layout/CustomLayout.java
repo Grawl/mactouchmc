@@ -14,6 +14,7 @@ import com.thizzer.jtouchbar.common.ImagePosition;
 import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Custom buttons bar: a close button plus the configured buttons, with labels hidden when the bar is tight. */
 public class CustomLayout extends BaseLayout {
@@ -75,7 +76,8 @@ public class CustomLayout extends BaseLayout {
       int keyId = config.keyId;
       TBButtonWidget widget =
           new TBButtonWidget(
-              "custom_" + index + "_" + config.name.toLowerCase().replace(" ", "_"), builder);
+              "custom_" + index + "_" + config.name.toLowerCase(Locale.ROOT).replace(" ", "_"),
+              builder);
       widget
           .getView()
           .setAction(

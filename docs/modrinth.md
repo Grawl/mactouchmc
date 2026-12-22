@@ -38,10 +38,10 @@ The raw file format is still supported: one button per line, `Name,Icon,Color,Ty
 
 Binding:
 
-1. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there (`Back` and your buttons instead of the menu title), so the tap binds the action to `F13 + keyId`; the list shows the button's name instead of the key. Do not press F12 on the keyboard: `keyId 12` sends F25, so the Touch Bar button will not trigger a binding made with F12.
+1. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there (a cross and your buttons instead of the menu title), so the tap binds the action to `F13 + keyId`; the list shows the button's name instead of the key. Do not press F12 on the keyboard: `keyId 12` sends F25, so the Touch Bar button will not trigger a binding made with F12.
 2. In game tap the gamepad icon, then the button.
 
-Up to 13 custom buttons (virtual keys F13–F25). Icons in the picker: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT.
+Up to 13 custom buttons (virtual keys F13–F25); labels are hidden or icons shrunk when the names do not fit, so all 13 stay reachable. Icons: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT, for all button, editor and popover icons; hotbar icons are rendered from Minecraft item models, and the `•••` dots are drawn in code.
 
 ## Localization
 
@@ -68,7 +68,7 @@ Put `mactouchmc-1.1.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled
 - Full localization (English, Russian).
 - F3 buttons show the vanilla action-bar message; hitbox and chunk-border buttons read the real state, Copy data copies the targeted block or entity as a command (with NBT when the player has gamemaster permission) and reports it in the action bar, and toggle buttons keep a white icon in both states; active toggles (hidden HUD, hitboxes, chunk boundaries) get the same blue button background as the selected slot, inactive ones stay dark.
 - Malformed config is logged and replaced by defaults instead of breaking startup.
-- Icons in the picker: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT.
+- Icons: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT, for all button, editor and popover icons; hotbar icons are rendered from Minecraft item models, and the `•••` dots are drawn in code.
 - Source: https://github.com/Grawl/mactouchmc
 
 ## Credits

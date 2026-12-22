@@ -2,7 +2,6 @@ package com.roockydev.mactouchmc.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -39,7 +38,7 @@ class ButtonEditorModelTest {
   @Test
   void addsAButtonWithDefaults() {
     ButtonEditorModel model = model();
-    assertTrue(model.isEmpty());
+    assertEquals(0, model.size());
     model.addButton();
     assertEquals(1, model.size());
     assertEquals("New Button", model.selected().name);
@@ -76,7 +75,7 @@ class ButtonEditorModelTest {
     assertEquals(1, model.size());
     assertEquals("A", model.selected().name);
     model.removeSelected();
-    assertTrue(model.isEmpty());
+    assertEquals(0, model.size());
     assertNull(model.selected());
   }
 

@@ -18,6 +18,14 @@ class CustomBarLayoutTest {
   }
 
   @Test
+  void countsEveryGapOnceAtTheFullBoundary() {
+    List<String> names = List.of("Кнопка 00", "Кнопка 01", "Кнопка 02", "Кнопка 03", "Кнопка 04");
+    CustomBarLayout.Fit fit = CustomBarLayout.fit(names);
+    assertEquals(CustomBarLayout.Mode.FULL, fit.mode());
+    assertEquals(628.0, fit.totalWidth());
+  }
+
+  @Test
   void hidesLabelsWhenFullWidthsDoNotFit() {
     List<String> names = new ArrayList<>();
     for (int index = 0; index < 6; index++) {

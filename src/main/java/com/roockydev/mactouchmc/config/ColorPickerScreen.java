@@ -119,6 +119,7 @@ public class ColorPickerScreen extends Screen {
   }
 
   private void apply() {
+    this.syncHexField();
     this.parent.pickColor(this.chooser.hex());
   }
 
@@ -166,13 +167,6 @@ public class ColorPickerScreen extends Screen {
     return super.mouseReleased(click);
   }
 
-  private static void drawOutline(DrawContext context, int x, int y, int width, int height) {
-    context.fill(x, y, x + width, y + 1, 0xFFFFFFFF);
-    context.fill(x, y + height - 1, x + width, y + height, 0xFFFFFFFF);
-    context.fill(x, y, x + 1, y + height, 0xFFFFFFFF);
-    context.fill(x + width - 1, y, x + width, y + height, 0xFFFFFFFF);
-  }
-
   @Override
   public void render(DrawContext context, int mouseX, int mouseY, float delta) {
     context.fill(0, 0, this.width, this.height, 0xC0101014);
@@ -193,14 +187,14 @@ public class ColorPickerScreen extends Screen {
       context.fill(left, TOP + y, left + size, TOP + y + 1, alpha << 24);
     }
 
-    drawOutline(context, left - 1, TOP - 1, size + 2, size + 2);
+    UiDraw.outline(context, left - 1, TOP - 1, size + 2, size + 2, 1);
     int hueLeft = this.hueLeft();
     for (int y = 0; y < size; y++) {
       int argb = 0xFF000000 | ColorChooser.hsvToRgb((float) y / (size - 1) * 360.0F, 1.0F, 1.0F);
       context.fill(hueLeft, TOP + y, hueLeft + HUE_WIDTH, TOP + y + 1, argb);
     }
 
-    drawOutline(context, hueLeft - 1, TOP - 1, HUE_WIDTH + 2, size + 2);
+    UiDraw.outline(context, hueLeft - 1, TOP - 1, HUE_WIDTH + 2, size + 2, 1);
 
     int markerX = left + Math.round(this.chooser.saturation() * (size - 1));
     int markerY = TOP + Math.round((1.0F - this.chooser.value()) * (size - 1));
@@ -222,14 +216,14 @@ public class ColorPickerScreen extends Screen {
         left + SWATCH_WIDTH,
         previewTop + SWATCH_HEIGHT,
         0xFF000000 | originalRgb);
-    drawOutline(context, left - 1, previewTop - 1, SWATCH_WIDTH + 2, SWATCH_HEIGHT + 2);
+    UiDraw.outline(context, left - 1, previewTop - 1, SWATCH_WIDTH + 2, SWATCH_HEIGHT + 2, 1);
     context.fill(
         left + 28,
         previewTop,
         left + 28 + SWATCH_WIDTH,
         previewTop + SWATCH_HEIGHT,
         0xFF000000 | currentRgb);
-    drawOutline(context, left + 27, previewTop - 1, SWATCH_WIDTH + 2, SWATCH_HEIGHT + 2);
+    UiDraw.outline(context, left + 27, previewTop - 1, SWATCH_WIDTH + 2, SWATCH_HEIGHT + 2, 1);
     context.drawText(this.textRenderer, "HEX", left + 62, previewTop + 6, 0xFFA0A0A0, false);
   }
 }

@@ -25,24 +25,9 @@ public class TBButton {
     this.buttonType = buttonType;
   }
 
-  public TBButton setButtonType(@NotNull ButtonType buttonType) {
-    this.buttonType = buttonType;
-    return this;
-  }
-
-  @NotNull
-  public ButtonType getButtonType() {
-    return this.buttonType;
-  }
-
   public TBButton setTitle(@Nullable String title) {
     this.title = title;
     return this;
-  }
-
-  @Nullable
-  public String getTitle() {
-    return this.title;
   }
 
   /** Colours the whole button with the active blue background when active, or returns it to the default dark button. */
@@ -55,19 +40,9 @@ public class TBButton {
     return this;
   }
 
-  @Nullable
-  public Color getColor() {
-    return this.color;
-  }
-
   public TBButton setImage(@Nullable Image image) {
     this.image = image;
     return this;
-  }
-
-  @Nullable
-  public Image getImage() {
-    return this.image;
   }
 
   public TBButton setTitleColor(@Nullable Color titleColor) {
@@ -75,18 +50,9 @@ public class TBButton {
     return this;
   }
 
-  @Nullable
-  public Color getTitleColor() {
-    return this.titleColor;
-  }
-
   public TBButton setImagePosition(int imagePosition) {
     this.imagePosition = imagePosition;
     return this;
-  }
-
-  public int getImagePosition() {
-    return this.imagePosition;
   }
 
   public TBButton setPreferredWidth(int preferredWidth) {
@@ -97,11 +63,6 @@ public class TBButton {
   public TBButton setAction(@Nullable TouchBarViewAction action) {
     this.action = action;
     return this;
-  }
-
-  @Nullable
-  public TouchBarViewAction getAction() {
-    return this.action;
   }
 
   public TouchBarButton build() {

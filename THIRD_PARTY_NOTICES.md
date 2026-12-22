@@ -28,7 +28,7 @@ SOFTWARE.
 
 ## Pixelarticons
 
-All Touch Bar and editor icons come from [Pixelarticons](https://github.com/halfmage/pixelarticons) (`pixel_icons.txt` and `assets/mactouchmc/textures/gui/icons/pixel/*.png`); the old built-in icons were removed and their config names are mapped to pack icons. Used under the MIT License:
+All button, editor and popover icons come from [Pixelarticons](https://github.com/halfmage/pixelarticons); the hotbar icons are rendered from Minecraft item models, and the `•••` dots are drawn in code (`pixel_icons.txt` and `assets/mactouchmc/textures/gui/icons/pixel/*.png`); the old built-in icons were removed and their config names are mapped to pack icons. Used under the MIT License:
 
 ```
 MIT License

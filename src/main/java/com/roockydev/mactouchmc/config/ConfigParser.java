@@ -5,90 +5,124 @@ import com.roockydev.mactouchmc.Lang;
 import com.thizzer.jtouchbar.common.Color;
 import java.util.Locale;
 
-public class ConfigParser {
-  /** Parses a single button definition: Name,Icon,Color,Type[,keyId]. Commas inside the name are joined back together. */
+/** Parses and serialises the raw {@code Name,Icon,Color,Type[,keyId]} button definitions. */
+public final class ConfigParser {
+  private ConfigParser() {}
+
   public static TouchBarButtonConfig parse(String definition) {
     TouchBarButtonConfig config = new TouchBarButtonConfig();
+    if (definition == null || definition.isBlank()) {
+      config.name = Lang.tr("mactouchmc.button.default_name");
+      return config;
+    }
 
     try {
       String[] parts = definition.split(",", -1);
-      int end = parts.length;
-
-      if (end >= 2 && isInteger(parts[end - 1]) && isActionType(parts[end - 2])) {
-        int keyId = Integer.parseInt(parts[end - 1].trim());
-        if (keyId >= 0 && keyId <= TouchBarButtonConfig.MAX_KEY_ID) {
-          config.keyId = keyId;
-        }
-
-        end--;
-      }
-
-      if (end >= 2 && isActionType(parts[end - 1])) {
-        config.type =
-            TouchBarButtonConfig.ActionType.valueOf(parts[end - 1].trim().toUpperCase(Locale.ROOT));
-        end--;
-      } else if (end >= 3 && isActionType(parts[end - 2])) {
-        // A valid type followed by a non-numeric token: keep the type and drop the broken keyId.
-        config.type =
-            TouchBarButtonConfig.ActionType.valueOf(parts[end - 2].trim().toUpperCase(Locale.ROOT));
-        end -= 2;
-      }
-
-      if (end >= 5
-          && isInteger(parts[end - 1])
-          && isIcon(parts[end - 4])
-          && parseColor(parts[end - 3]) != null) {
-        // A broken type between icon+colour and the numeric keyId: keep icon, colour and the keyId.
-        config.icon = IconCatalog.normalize(parts[end - 4]);
-        config.color = normalizeColor(parts[end - 3]);
-        int keyId = Integer.parseInt(parts[end - 1].trim());
-        if (keyId >= 0 && keyId <= TouchBarButtonConfig.MAX_KEY_ID) {
-          config.keyId = keyId;
-        }
-
-        end -= 4;
-      } else if (end >= 3 && isIcon(parts[end - 2])) {
-        config.icon = IconCatalog.normalize(parts[end - 2]);
-        config.color = normalizeColor(parts[end - 1]);
-        end -= 2;
-      } else if (end >= 4 && isIcon(parts[end - 3]) && parseColor(parts[end - 2]) != null) {
-        // A broken type after icon and colour: keep icon and colour, keep PRESS and drop the tail.
-        config.icon = IconCatalog.normalize(parts[end - 3]);
-        config.color = normalizeColor(parts[end - 2]);
-        end -= 3;
+      int iconIndex = findIconAndColor(parts);
+      int nameEnd;
+      if (iconIndex >= 0) {
+        config.icon = IconCatalog.normalize(parts[iconIndex]);
+        config.color = normalizeColor(parts[iconIndex + 1]);
+        nameEnd = iconIndex;
+        parseSuffix(config, parts, iconIndex + 2);
       } else {
-        if (end >= 2 && parseColor(parts[end - 1]) != null) {
-          config.color = normalizeColor(parts[end - 1]);
-          end--;
-        }
-
-        if (end >= 2) {
-          if (!parts[end - 1].isBlank()) {
-            config.icon = parts[end - 1].trim();
-          }
-
-          end--;
-        }
+        nameEnd = parseWithoutIconAndColor(config, parts);
       }
 
       config.icon = IconCatalog.normalize(config.icon);
       config.color = normalizeColor(config.color);
-      String name = joinName(parts, end);
-      if (!name.isEmpty()) {
-        config.name = name;
-      } else {
-        config.name = Lang.tr("mactouchmc.button.default_name");
-      }
-    } catch (Exception error) {
+      String name = joinName(parts, nameEnd);
+      config.name = name.isEmpty() ? Lang.tr("mactouchmc.button.default_name") : name;
+    } catch (RuntimeException error) {
       System.err.println("Failed to parse button definition: " + definition);
     }
 
     return config;
   }
 
+  /** Index of the rightmost icon+colour pair; anything after it is a type, key id or ignored tail. */
+  private static int findIconAndColor(String[] parts) {
+    for (int index = parts.length - 2; index >= 0; index--) {
+      if (isIcon(parts[index]) && parseColor(parts[index + 1]) != null) {
+        return index;
+      }
+    }
+
+    return -1;
+  }
+
+  /** Reads type and key id from the tokens after icon+colour; unknown tokens are dropped as a broken tail. */
+  private static void parseSuffix(TouchBarButtonConfig config, String[] parts, int start) {
+    boolean hasType = false;
+    for (int index = start; index < parts.length; index++) {
+      String token = parts[index].trim();
+      if (!hasType && isActionType(token)) {
+        config.type = actionType(token);
+        hasType = true;
+      } else if (config.keyId == -1 && isInteger(token)) {
+        applyKeyId(config, token);
+      }
+    }
+  }
+
+  /** Fallback for definitions without a valid icon+colour pair: icon only, colour only or type/key id only. */
+  private static int parseWithoutIconAndColor(TouchBarButtonConfig config, String[] parts) {
+    int end = parts.length;
+    if (end >= 2 && isInteger(parts[end - 1]) && isActionType(parts[end - 2])) {
+      applyKeyId(config, parts[end - 1]);
+      end--;
+    }
+
+    if (end >= 2 && isActionType(parts[end - 1])) {
+      config.type = actionType(parts[end - 1]);
+      end--;
+    } else if (end >= 3 && isActionType(parts[end - 2])) {
+      config.type = actionType(parts[end - 2]);
+      end -= 2;
+    }
+
+    if (end >= 3 && isIcon(parts[end - 2])) {
+      config.icon = IconCatalog.normalize(parts[end - 2]);
+      config.color = normalizeColor(parts[end - 1]);
+      end -= 2;
+    } else if (end >= 2 && isIcon(parts[end - 1])) {
+      config.icon = IconCatalog.normalize(parts[end - 1]);
+      end--;
+    } else if (end >= 2 && parseColor(parts[end - 1]) != null) {
+      config.color = normalizeColor(parts[end - 1]);
+      end--;
+      if (end >= 2 && isIcon(parts[end - 1])) {
+        config.icon = IconCatalog.normalize(parts[end - 1]);
+        end--;
+      }
+    }
+
+    return end;
+  }
+
+  private static void applyKeyId(TouchBarButtonConfig config, String value) {
+    int keyId = Integer.parseInt(value.trim());
+    if (keyId >= 0 && keyId <= TouchBarButtonConfig.MAX_KEY_ID) {
+      config.keyId = keyId;
+    }
+  }
+
+  private static TouchBarButtonConfig.ActionType actionType(String value) {
+    return TouchBarButtonConfig.ActionType.valueOf(value.trim().toUpperCase(Locale.ROOT));
+  }
+
+  private static boolean isActionType(String value) {
+    String candidate = value.trim().toUpperCase(Locale.ROOT);
+    return candidate.equals(TouchBarButtonConfig.ActionType.PRESS.name())
+        || candidate.equals(TouchBarButtonConfig.ActionType.TOGGLE.name());
+  }
+
+  private static boolean isIcon(String value) {
+    return IconCatalog.isIcon(value);
+  }
+
   private static String joinName(String[] parts, int count) {
     StringBuilder name = new StringBuilder();
-
     for (int partIndex = 0; partIndex < count; partIndex++) {
       String part = parts[partIndex].trim();
       if (!part.isEmpty()) {
@@ -110,16 +144,6 @@ public class ConfigParser {
     } catch (NumberFormatException error) {
       return false;
     }
-  }
-
-  private static boolean isActionType(String value) {
-    String candidate = value.trim().toUpperCase(Locale.ROOT);
-    return candidate.equals(TouchBarButtonConfig.ActionType.PRESS.name())
-        || candidate.equals(TouchBarButtonConfig.ActionType.TOGGLE.name());
-  }
-
-  private static boolean isIcon(String value) {
-    return IconCatalog.isIcon(value);
   }
 
   /** Parses an RGB hex color such as FF0000, #FF0000 or 0xFF0000; returns null when the value is not a color. */

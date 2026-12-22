@@ -31,7 +31,7 @@ public final class CustomBarLayout {
 
   public static Fit fit(List<String> names) {
     double available = BAR_WIDTH - INSET;
-    double fullTotal = iconTotal(names, 0.0);
+    double fullTotal = BACK_WIDTH + GAP;
     List<Double> fullWidths = new ArrayList<>();
     for (String name : names) {
       double width = fullWidth(name);

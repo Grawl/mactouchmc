@@ -29,6 +29,7 @@ public class IconPickerScreen extends Screen {
   private String query = "";
   private int firstRow;
   private boolean draggingScrollbar;
+  private double scrollGrabOffset;
 
   public IconPickerScreen(ButtonEditorScreen parent, String currentIcon) {
     super(Text.translatable("mactouchmc.editor.icon_picker"));
@@ -118,9 +119,32 @@ public class IconPickerScreen extends Screen {
         && mouseY < GRID_TOP + this.gridHeight();
   }
 
+  private int thumbHeight() {
+    return Math.max(24, this.gridHeight() * this.visibleRows() / Math.max(1, this.totalRows()));
+  }
+
+  private int thumbTop() {
+    int maxFirst = this.maxFirstRow();
+    if (maxFirst <= 0) {
+      return GRID_TOP;
+    }
+
+    return GRID_TOP
+        + (int)
+            Math.round(
+                (double) (this.gridHeight() - this.thumbHeight()) * this.firstRow / maxFirst);
+  }
+
   private void scrollTo(double mouseY) {
     int maxFirst = this.maxFirstRow();
-    double fraction = Math.max(0.0, Math.min(1.0, (mouseY - GRID_TOP) / this.gridHeight()));
+    double usable = this.gridHeight() - this.thumbHeight();
+    if (maxFirst <= 0 || usable <= 0.0) {
+      this.firstRow = 0;
+      return;
+    }
+
+    double fraction =
+        Math.max(0.0, Math.min(1.0, (mouseY - GRID_TOP - this.scrollGrabOffset) / usable));
     this.firstRow = (int) Math.round(fraction * maxFirst);
   }
 
@@ -139,6 +163,10 @@ public class IconPickerScreen extends Screen {
   @Override
   public boolean mouseClicked(Click click, boolean doubled) {
     if (click.button() == 0 && this.insideScrollbar(click.x(), click.y())) {
+      int thumbTop = this.thumbTop();
+      int thumbHeight = this.thumbHeight();
+      boolean onThumb = click.y() >= thumbTop && click.y() < thumbTop + thumbHeight;
+      this.scrollGrabOffset = onThumb ? click.y() - thumbTop : thumbHeight / 2.0;
       this.draggingScrollbar = true;
       this.scrollTo(click.y());
       return true;

@@ -35,6 +35,7 @@ test {
 spotless {
 	java {
 		target 'src/main/java/**/*.java', 'src/test/java/**/*.java'
+		// google-java-format wraps javadoc at 100 columns; the project keeps each javadoc paragraph on one line.
 		googleJavaFormat('1.25.2').skipJavadocFormatting()
 		removeUnusedImports()
 		trimTrailingWhitespace()
