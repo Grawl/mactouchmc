@@ -1,6 +1,6 @@
 # Third-party notices
 
-This jar bundles [jTouchBar](https://github.com/Thizzer/jtouchbar) 1.0.0 (`libs/jtouchbar-1.0.0.jar`): the Java classes from Maven Central and the native `libJTouchBar.dylib` library, rebuilt for both x86_64 and arm64 from upstream commit `ee71253df2b49c50dc76b5330dd86648f774c4e6`. `scripts/build-jtouchbar.sh` reproduces the library jar. Upstream publishes the library under the MIT License:
+This jar bundles [jTouchBar](https://github.com/Thizzer/jtouchbar) 1.0.0 (`libs/jtouchbar-1.0.0.jar`): the Java classes from Maven Central and the native `libJTouchBar.dylib` library, rebuilt for both x86_64 and arm64 from upstream commit `ee71253df2b49c50dc76b5330dd86648f774c4e6` with `scripts/patches/jtouchbar-preferred-width.patch` (adds `TouchBarButton.setPreferredWidth`, applied to the Java class and the native button layout). `scripts/build-jtouchbar.sh` reproduces the library jar. Upstream publishes the library under the MIT License:
 
 ```
 MIT License

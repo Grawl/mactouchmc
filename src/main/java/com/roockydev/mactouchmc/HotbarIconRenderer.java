@@ -2,7 +2,10 @@ package com.roockydev.mactouchmc;
 
 import com.roockydev.mactouchmc.mixin.ItemRenderStateAccessor;
 import com.roockydev.mactouchmc.mixin.LayerRenderStateAccessor;
+import com.roockydev.mactouchmc.mixin.RenderLayerAccessor;
+import com.roockydev.mactouchmc.mixin.RenderSetupAccessor;
 import com.roockydev.mactouchmc.mixin.SpriteContentsAccessor;
+import com.roockydev.mactouchmc.mixin.TextureSpecAccessor;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -12,13 +15,30 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import javax.imageio.ImageIO;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderSetup;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.block.MovingBlockRenderState;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.command.RenderCommandQueue;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.model.BakedQuad;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.render.model.json.Transformation;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
@@ -26,8 +46,12 @@ import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.resource.Resource;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Quaternionf;
 import org.apache.logging.log4j.Level;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -67,6 +91,7 @@ public final class HotbarIconRenderer {
       }
 
       List<Quad> quads = new ArrayList<>();
+      Map<Identifier, NativeImage> textures = new HashMap<>();
       float minX = Float.MAX_VALUE;
       float maxX = -Float.MAX_VALUE;
       float minY = Float.MAX_VALUE;
@@ -80,23 +105,31 @@ public final class HotbarIconRenderer {
          }
 
          LayerRenderStateAccessor accessor = (LayerRenderStateAccessor) layer;
-         if (accessor.getSpecialModelType() != null) {
-            continue;
-         }
-
-         List<BakedQuad> layerQuads = accessor.getQuads();
-         if (layerQuads == null || layerQuads.isEmpty()) {
-            continue;
-         }
-
          Transformation transform = accessor.getTransform();
-         int[] tints = accessor.getTints();
          MatrixStack matrices = new MatrixStack();
          matrices.push();
          if (transform != null) {
             transform.apply(false, matrices.peek());
          }
 
+         if (accessor.getSpecialModelType() != null) {
+            Identifier specialId = Registries.ITEM.getId(stack.getItem());
+            SpecialModelRenderer<Object> renderer = "minecraft:conduit".equals(specialId.toString()) ? null : asObjectRenderer(accessor.getSpecialModelType());
+            if (renderer != null) {
+               renderer.render(renderer.getData(stack), ItemDisplayContext.GUI, matrices, new CaptureQueue(quads, textures), 15728880, 0, false, 0);
+            }
+
+            matrices.pop();
+            continue;
+         }
+
+         List<BakedQuad> layerQuads = accessor.getQuads();
+         if (layerQuads == null || layerQuads.isEmpty()) {
+            matrices.pop();
+            continue;
+         }
+
+         int[] tints = accessor.getTints();
          Matrix4f matrix = new Matrix4f(matrices.peek().getPositionMatrix());
          matrices.pop();
 
@@ -140,6 +173,19 @@ public final class HotbarIconRenderer {
             }
 
             quads.add(out);
+         }
+      }
+
+      for (Quad quad : quads) {
+         if (quad.sprite == null) {
+            for (int corner = 0; corner < 4; corner++) {
+               minX = Math.min(minX, quad.x[corner]);
+               maxX = Math.max(maxX, quad.x[corner]);
+               minY = Math.min(minY, quad.y[corner]);
+               maxY = Math.max(maxY, quad.y[corner]);
+               minZ = Math.min(minZ, quad.z[corner]);
+               maxZ = Math.max(maxZ, quad.z[corner]);
+            }
          }
       }
 
@@ -333,7 +379,7 @@ public final class HotbarIconRenderer {
    }
 
    private static BufferedImage fitTexture(BufferedImage texture, int size) {
-      return drawFitted(texture, size, 0.82F, false);
+      return drawFitted(texture, size, 1.0F, false);
    }
 
    private static BufferedImage renderShield(int size) {
@@ -396,6 +442,262 @@ public final class HotbarIconRenderer {
       graphics.drawImage(source, (size - width) / 2, (size - height) / 2, width, height, null);
       graphics.dispose();
       return canvas;
+   }
+
+   @SuppressWarnings("unchecked")
+   private static SpecialModelRenderer<Object> asObjectRenderer(SpecialModelRenderer<?> renderer) {
+      return (SpecialModelRenderer<Object>) renderer;
+   }
+
+   private static void finishQuad(List<Quad> target, float[][] vertices, int[] colors, NativeImage image, int imageWidth, int imageHeight) {
+      float maxU = 0.0F;
+      float maxV = 0.0F;
+      for (int corner = 0; corner < 4; corner++) {
+         maxU = Math.max(maxU, Math.abs(vertices[corner][3]));
+         maxV = Math.max(maxV, Math.abs(vertices[corner][4]));
+      }
+
+      boolean pixelUv = maxU > 1.5F || maxV > 1.5F;
+      Quad quad = new Quad();
+      quad.image = image;
+      quad.imageWidth = imageWidth;
+      quad.imageHeight = imageHeight;
+      quad.tint = (colors[0] & 0xFFFFFF) == 0 ? 0xFFFFFFFF : colors[0] | 0xFF000000;
+      for (int corner = 0; corner < 4; corner++) {
+         quad.x[corner] = vertices[corner][0];
+         quad.y[corner] = vertices[corner][1];
+         quad.z[corner] = vertices[corner][2];
+         quad.u[corner] = pixelUv ? vertices[corner][3] / imageWidth : vertices[corner][3];
+         quad.v[corner] = pixelUv ? vertices[corner][4] / imageHeight : vertices[corner][4];
+      }
+
+      target.add(quad);
+   }
+
+   private static NativeImage spriteImage(Sprite sprite) {
+      return sprite == null ? null : ((SpriteContentsAccessor)sprite.getContents()).getImage();
+   }
+
+   private static NativeImage layerTexture(RenderLayer layer, Map<Identifier, NativeImage> cache) {
+      try {
+         RenderSetup setup = ((RenderLayerAccessor)layer).getRenderSetup();
+         for (Object spec : ((RenderSetupAccessor)(Object)setup).getTextures().values()) {
+            Identifier location = ((TextureSpecAccessor)spec).location();
+            if (cache.containsKey(location)) {
+               return cache.get(location);
+            }
+
+            String path = location.getPath();
+            if (!path.startsWith("textures/") || path.startsWith("textures/atlas/")) {
+               cache.put(location, null);
+               continue;
+            }
+
+            if (!path.endsWith(".png")) {
+               path = path + ".png";
+            }
+
+            Identifier sprite = Identifier.of(location.getNamespace(), path);
+            NativeImage image = null;
+            Optional<Resource> resource = MinecraftClient.getInstance().getResourceManager().getResource(sprite);
+            if (resource.isPresent()) {
+               try (InputStream stream = resource.get().getInputStream()) {
+                  image = NativeImage.read(stream);
+               } catch (IOException error) {
+                  Logger.log(Level.WARN, "Unable to read icon texture " + sprite, error);
+               }
+            }
+
+            cache.put(location, image);
+            if (image != null) {
+               return image;
+            }
+         }
+      } catch (RuntimeException | LinkageError error) {
+         Logger.log(Level.WARN, "Unable to resolve texture for " + layer, error);
+      }
+
+      return null;
+   }
+
+   /** Captures model and model-part submissions from special item renderers so entity-model icons can be rasterized too. */
+   private static final class CaptureQueue implements OrderedRenderCommandQueue {
+      private final List<Quad> quads;
+      private final Map<Identifier, NativeImage> textures;
+
+      private CaptureQueue(List<Quad> quads, Map<Identifier, NativeImage> textures) {
+         this.quads = quads;
+         this.textures = textures;
+      }
+
+      @Override
+      public RenderCommandQueue getBatchingQueue(int order) {
+         return this;
+      }
+
+      @Override
+      public void submitShadowPieces(MatrixStack matrices, float opacity, List<EntityRenderState.ShadowPiece> pieces) {
+      }
+
+      @Override
+      public void submitLabel(MatrixStack matrices, Vec3d pos, int y, Text text, boolean shadow, int light, double distance, CameraRenderState state) {
+      }
+
+      @Override
+      public void submitText(MatrixStack matrices, float x, float y, OrderedText text, boolean shadow, TextRenderer.TextLayerType layerType, int color, int light, int outlineColor, int outlineColor2) {
+      }
+
+      @Override
+      public void submitFire(MatrixStack matrices, EntityRenderState state, Quaternionf rotation) {
+      }
+
+      @Override
+      public void submitLeash(MatrixStack matrices, EntityRenderState.LeashData data) {
+      }
+
+      @Override
+      @SuppressWarnings({"unchecked", "rawtypes"})
+      public <S> void submitModel(Model<? super S> model, S state, MatrixStack matrices, RenderLayer layer, int light, int overlay, int outlineColor, Sprite sprite, int extra, ModelCommandRenderer.CrumblingOverlayCommand crumbling) {
+         NativeImage image = spriteImage(sprite);
+         if (image == null) {
+            image = layerTexture(layer, this.textures);
+         }
+
+         if (image == null) {
+            return;
+         }
+
+         CaptureVertexConsumer consumer = new CaptureVertexConsumer(this.quads, image);
+         Model raw = model;
+         raw.setAngles(state);
+         raw.render(matrices, consumer, light, overlay, outlineColor);
+         consumer.finish();
+      }
+
+      @Override
+      public void submitModelPart(ModelPart part, MatrixStack matrices, RenderLayer layer, int light, int overlay, Sprite sprite, boolean crumble, boolean bl, int i, ModelCommandRenderer.CrumblingOverlayCommand crumbling, int j) {
+         NativeImage image = spriteImage(sprite);
+         if (image == null) {
+            image = layerTexture(layer, this.textures);
+         }
+
+         if (image == null) {
+            return;
+         }
+
+         CaptureVertexConsumer consumer = new CaptureVertexConsumer(this.quads, image);
+         part.render(matrices, consumer, light, overlay);
+         consumer.finish();
+      }
+
+      @Override
+      public void submitBlock(MatrixStack matrices, BlockState state, int light, int overlay, int outlineColor) {
+      }
+
+      @Override
+      public void submitMovingBlock(MatrixStack matrices, MovingBlockRenderState state) {
+      }
+
+      @Override
+      public void submitBlockStateModel(MatrixStack matrices, RenderLayer layer, BlockStateModel model, float red, float green, float blue, int light, int overlay, int outlineColor) {
+      }
+
+      @Override
+      public void submitItem(MatrixStack matrices, ItemDisplayContext context, int light, int overlay, int outlineColor, int[] tints, List<BakedQuad> quads, RenderLayer layer, ItemRenderState.Glint glint) {
+      }
+
+      @Override
+      public void submitCustom(MatrixStack matrices, RenderLayer layer, OrderedRenderCommandQueue.Custom custom) {
+      }
+
+      @Override
+      public void submitCustom(OrderedRenderCommandQueue.LayeredCustom custom) {
+      }
+   }
+
+   private static final class CaptureVertexConsumer implements VertexConsumer {
+      private final List<Quad> target;
+      private final NativeImage image;
+      private final float[][] vertices = new float[4][5];
+      private final int[] colors = new int[4];
+      private int pending;
+
+      private CaptureVertexConsumer(List<Quad> target, NativeImage image) {
+         this.target = target;
+         this.image = image;
+      }
+
+      @Override
+      public VertexConsumer vertex(float x, float y, float z) {
+         if (this.pending == 4) {
+            this.flush();
+         }
+
+         this.vertices[this.pending][0] = x;
+         this.vertices[this.pending][1] = y;
+         this.vertices[this.pending][2] = z;
+         this.vertices[this.pending][3] = 0.0F;
+         this.vertices[this.pending][4] = 0.0F;
+         this.colors[this.pending] = 0xFFFFFFFF;
+         this.pending++;
+         return this;
+      }
+
+      @Override
+      public VertexConsumer color(int red, int green, int blue, int alpha) {
+         return this.color((alpha << 24) | (red << 16) | (green << 8) | blue);
+      }
+
+      @Override
+      public VertexConsumer color(int argb) {
+         if (this.pending > 0) {
+            this.colors[this.pending - 1] = argb;
+         }
+
+         return this;
+      }
+
+      @Override
+      public VertexConsumer texture(float u, float v) {
+         if (this.pending > 0) {
+            this.vertices[this.pending - 1][3] = u;
+            this.vertices[this.pending - 1][4] = v;
+         }
+
+         return this;
+      }
+
+      @Override
+      public VertexConsumer overlay(int u, int v) {
+         return this;
+      }
+
+      @Override
+      public VertexConsumer light(int u, int v) {
+         return this;
+      }
+
+      @Override
+      public VertexConsumer normal(float x, float y, float z) {
+         return this;
+      }
+
+      @Override
+      public VertexConsumer lineWidth(float width) {
+         return this;
+      }
+
+      private void flush() {
+         if (this.pending == 4) {
+            finishQuad(this.target, this.vertices, this.colors, this.image, this.image.getWidth(), this.image.getHeight());
+         }
+
+         this.pending = 0;
+      }
+
+      private void finish() {
+         this.flush();
+      }
    }
 
    private static final class Quad {

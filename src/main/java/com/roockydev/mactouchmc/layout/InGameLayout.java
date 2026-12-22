@@ -1,6 +1,7 @@
 package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.HotbarIconRenderer;
+import com.roockydev.mactouchmc.PngDpi;
 import com.roockydev.mactouchmc.Logger;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
@@ -28,8 +29,9 @@ import org.apache.logging.log4j.Level;
 
 public class InGameLayout extends BaseLayout {
    private static final int HOTBAR_SLOTS = 9;
-   private static final int ICON_SIZE = 28;
-   private static final int ITEM_SIZE = 24;
+   private static final int SLOT_WIDTH = 44;
+   private static final int ICON_SIZE = 56;
+   private static final int ITEM_SIZE = 48;
    private final MinecraftClient mcc = MinecraftClient.getInstance();
    private final TBButtonWidget[] hotbarWidgets = new TBButtonWidget[HOTBAR_SLOTS];
    private final String[] hotbarSignatures = new String[HOTBAR_SLOTS];
@@ -45,7 +47,7 @@ public class InGameLayout extends BaseLayout {
    private void initHotbar() {
       for (int slotIndex = 0; slotIndex < HOTBAR_SLOTS; slotIndex++) {
          int slot = slotIndex;
-         TBButton builder = new TBButton(ButtonType.MOMENTARY_PUSH_IN).setImagePosition(ImagePosition.ONLY);
+         TBButton builder = new TBButton(ButtonType.MOMENTARY_PUSH_IN).setImagePosition(ImagePosition.ONLY).setPreferredWidth(SLOT_WIDTH);
          TBButtonWidget widget = new TBButtonWidget("hotbar_slot_" + slotIndex, builder);
          widget.getView().setAction(view -> this.selectSlot(slot));
          this.hotbarWidgets[slotIndex] = widget;
@@ -56,7 +58,7 @@ public class InGameLayout extends BaseLayout {
    private void initActionsPopover(ActionsLayout actionsLayout) {
       PopoverTouchBarItem popover = new PopoverTouchBarItem("more");
       popover.setCollapsedRepresentation(
-         new TBButton(ButtonType.MOMENTARY_PUSH_IN).setImage(toImage(this.moreIcon())).setImagePosition(ImagePosition.ONLY).build()
+         new TBButton(ButtonType.MOMENTARY_PUSH_IN).setImage(toImage(this.moreIcon())).setImagePosition(ImagePosition.ONLY).setPreferredWidth(SLOT_WIDTH).build()
       );
       popover.setShowsCloseButton(true);
       popover.setPopoverTouchBar(actionsLayout.getTouchBar());
@@ -126,16 +128,16 @@ public class InGameLayout extends BaseLayout {
       graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
       if (selected) {
-         RoundRectangle2D tile = new RoundRectangle2D.Float(1.5F, 1.5F, ICON_SIZE - 3.0F, ICON_SIZE - 3.0F, 8.0F, 8.0F);
-         graphics.setColor(new Color(245, 247, 250, 235));
+         RoundRectangle2D tile = new RoundRectangle2D.Float(2.0F, 2.0F, ICON_SIZE - 4.0F, ICON_SIZE - 4.0F, 14.0F, 14.0F);
+         graphics.setColor(new Color(245, 247, 250, 240));
          graphics.fill(tile);
          graphics.setColor(new Color(10, 132, 255, 255));
-         graphics.setStroke(new BasicStroke(1.5F));
+         graphics.setStroke(new BasicStroke(3.0F));
          graphics.draw(tile);
       } else if (itemId.isEmpty()) {
-         RoundRectangle2D tile = new RoundRectangle2D.Float(4.0F, 4.0F, ICON_SIZE - 8.0F, ICON_SIZE - 8.0F, 6.0F, 6.0F);
+         RoundRectangle2D tile = new RoundRectangle2D.Float(8.0F, 8.0F, ICON_SIZE - 16.0F, ICON_SIZE - 16.0F, 10.0F, 10.0F);
          graphics.setColor(new Color(255, 255, 255, 70));
-         graphics.setStroke(new BasicStroke(1.0F));
+         graphics.setStroke(new BasicStroke(2.0F));
          graphics.draw(tile);
       }
 
@@ -164,7 +166,7 @@ public class InGameLayout extends BaseLayout {
       try {
          ByteArrayOutputStream output = new ByteArrayOutputStream();
          ImageIO.write(image, "png", output);
-         return new Image(output.toByteArray());
+         return new Image(PngDpi.withDpi(output.toByteArray(), 144));
       } catch (IOException error) {
          Logger.log(Level.ERROR, "Unable to encode Touch Bar icon: " + error.getMessage());
          return new Image(new byte[0]);

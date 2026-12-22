@@ -49,7 +49,7 @@ Put `mactouchmc-1.2.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled
 
 ## Changes from 1.0.0-beta
 
-- Hotbar on the Touch Bar: nine slots with icons rendered from the game's own item models (fences, logs, observers, sculk shriekers and other 3D block items match the screen), selected slot highlighted, tap to switch. The shield is a composite of its base texture without banner patterns; shulker boxes use their flat block texture; items drawn by special renderers (chests, beds, banners, heads, copper golem statues, decorated pots) show a neutral placeholder. The in-game bar is nine slots plus a `•••` popover with Custom, HUD, Screenshot and Debug, so everything fits the Touch Bar.
+- Hotbar on the Touch Bar: nine slots with Retina-resolution icons rendered from the game's own item models and special renderers (3D block items, chests, beds, banners, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents), selected slot highlighted, tap to switch. The shield is a composite of its base texture without banner patterns, the conduit keeps its flat block texture, and a player head with a custom skin falls back to a neutral placeholder. The in-game bar is nine 44pt slots plus a `•••` popover with Custom, HUD, Screenshot and Debug, so everything fits the Touch Bar.
 - Ported to Minecraft 1.21.11.
 - jTouchBar bundled into the mod jar; the separate library mod is no longer needed.
 - Custom buttons fixed: the default example was invalid, icon and color were ignored, and the parser failed on extra commas. Icons and bezel colors work now, `keyId` is validated and auto-assigned.

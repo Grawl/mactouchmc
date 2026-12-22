@@ -7,7 +7,10 @@
     "KeyMixin",
     "KeyboardInvoker",
     "LayerRenderStateAccessor",
-    "SpriteContentsAccessor"
+    "RenderLayerAccessor",
+    "RenderSetupAccessor",
+    "SpriteContentsAccessor",
+    "TextureSpecAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

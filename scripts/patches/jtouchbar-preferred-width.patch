@@ -1,0 +1,62 @@
+diff --git a/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java b/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java
+index ee1af16..242c1df 100644
+--- a/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java
++++ b/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java
+@@ -54,6 +54,17 @@ public class TouchBarButton extends TouchBarView {
+ 	
+ 	private boolean _allowsMixedState;
+ 	
++	private float _preferredWidth;
++	
++	public float getPreferredWidth() {
++		return _preferredWidth;
++	}
++	
++	public void setPreferredWidth(float preferredWidth) {
++		_preferredWidth = preferredWidth;
++		update();
++	}
++	
+ 	public String getTitle() {
+ 		return _title;
+ 	}
+diff --git a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
+index 0975bd5..626a271 100644
+--- a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
++++ b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
+@@ -9,6 +9,9 @@
+  * @author  	M. ten Veldhuis
+  */
+ #import "JavaTouchBarItem.h"
++#import <objc/runtime.h>
++
++static char kJTouchBarPreferredWidthKey;
+ 
+ #include <Cocoa/Cocoa.h>
+ 
+@@ -199,6 +202,7 @@
+     image_t alternateImage = JNIContext::CallImageMethod(env, jTouchBarView, "getAlternateImage");
+     
+     int imagePosition = JNIContext::CallIntMethod(env, jTouchBarView, "getImagePosition");
++    float preferredWidth = JNIContext::CallFloatMethod(env, jTouchBarView, "getPreferredWidth");
+     
+     NSImage *nsImage = [JTouchBarUtils getNSImage:image];
+     NSImage *nsAlternateImage = [JTouchBarUtils getNSImage:alternateImage];
+@@ -232,6 +236,17 @@
+         [button setButtonType:(NSButtonType)buttonType];
+         [button setAllowsMixedState:allowsMixedState];
+         [button setEnabled:enabled];
++        if(preferredWidth > 0.0f) {
++            NSLayoutConstraint *widthConstraint = objc_getAssociatedObject(button, &kJTouchBarPreferredWidthKey);
++            if(widthConstraint == nil) {
++                widthConstraint = [button.widthAnchor constraintEqualToConstant:preferredWidth];
++                widthConstraint.active = YES;
++                objc_setAssociatedObject(button, &kJTouchBarPreferredWidthKey, widthConstraint, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++            }
++            else {
++                widthConstraint.constant = preferredWidth;
++            }
++        }
+     });
+ }
+ 

@@ -16,6 +16,7 @@ public class TBButton {
    private Image image;
    private Icons icon;
    private int imagePosition = 0;
+   private int preferredWidth;
    private TouchBarViewAction action;
 
    public TBButton(@NotNull ButtonType buttonType) {
@@ -99,6 +100,11 @@ public class TBButton {
       return this.imagePosition;
    }
 
+   public TBButton setPreferredWidth(int preferredWidth) {
+      this.preferredWidth = preferredWidth;
+      return this;
+   }
+
    public TBButton setAction(@Nullable TouchBarViewAction action) {
       this.action = action;
       return this;
@@ -128,6 +134,10 @@ public class TBButton {
       }
 
       btn.setImagePosition(this.imagePosition);
+      if (this.preferredWidth > 0) {
+         btn.setPreferredWidth(this.preferredWidth);
+      }
+
       if (this.action != null) {
          btn.setAction(this.action);
       }
