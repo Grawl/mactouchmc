@@ -42,6 +42,16 @@ public class ButtonEditorModel {
     return this.buttons.get(this.selectedIndex);
   }
 
+  public TouchBarButtonConfig button(int index) {
+    return this.buttons.get(index);
+  }
+
+  public void select(int index) {
+    if (index >= 0 && index < this.buttons.size()) {
+      this.selectedIndex = index;
+    }
+  }
+
   public void selectNext() {
     if (!this.buttons.isEmpty()) {
       this.selectedIndex = (this.selectedIndex + 1) % this.buttons.size();

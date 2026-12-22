@@ -26,6 +26,17 @@ class ButtonEditorModelTest {
   }
 
   @Test
+  void selectsByIndex() {
+    ButtonEditorModel model =
+        model("A,GAME_SWAP_HANDS,FF0000,PRESS,0", "B,GAME_SWAP_HANDS,FFFFFF,PRESS,1");
+    model.select(1);
+    assertEquals(1, model.selectedIndex());
+    assertEquals("B", model.button(1).name);
+    model.select(5);
+    assertEquals(1, model.selectedIndex());
+  }
+
+  @Test
   void wrapsTheSelector() {
     ButtonEditorModel model =
         model("A,GAME_SWAP_HANDS,FF0000,PRESS,0", "B,GAME_SWAP_HANDS,FFFFFF,PRESS,1");

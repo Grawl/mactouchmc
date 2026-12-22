@@ -12,6 +12,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.Level;
 
@@ -118,6 +120,41 @@ public final class IconCatalog {
   /** Texture identifier for drawing the icon on a Minecraft screen. */
   public static Identifier texture(String key) {
     return Identifier.of("mactouchmc", texturePath(normalize(key)));
+  }
+
+  /**
+   * Pixel size of the icon texture: 24 for Pixelarticons and CUSTOM_BUTTONS, 16 for the other
+   * built-ins.
+   */
+  public static int textureSize(String key) {
+    String normalized = normalize(key);
+    if (normalized.startsWith(PIXEL_PREFIX) || "CUSTOM_BUTTONS".equals(normalized)) {
+      return 24;
+    }
+
+    return 16;
+  }
+
+  /**
+   * Draws the whole icon at {@code size}x{@code size} screen pixels, scaling the texture without
+   * cropping.
+   */
+  public static void draw(DrawContext context, String key, int x, int y, int size) {
+    String normalized = normalize(key);
+    int source = textureSize(normalized);
+    context.drawTexture(
+        RenderPipelines.GUI_TEXTURED,
+        texture(normalized),
+        x,
+        y,
+        0.0F,
+        0.0F,
+        size,
+        size,
+        source,
+        source,
+        source,
+        source);
   }
 
   private static String texturePath(String key) {

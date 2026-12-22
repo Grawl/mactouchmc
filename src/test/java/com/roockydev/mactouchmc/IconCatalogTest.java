@@ -40,6 +40,13 @@ class IconCatalogTest {
   }
 
   @Test
+  void reportsTextureSizes() {
+    assertEquals(24, IconCatalog.textureSize("pixel:home"));
+    assertEquals(24, IconCatalog.textureSize("CUSTOM_BUTTONS"));
+    assertEquals(16, IconCatalog.textureSize("TOGGLE_HUD"));
+  }
+
+  @Test
   void resolvesTexturePaths() {
     assertEquals(
         Identifier.of("mactouchmc", "textures/gui/icons/pixel/home.png"),

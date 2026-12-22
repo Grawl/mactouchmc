@@ -14,23 +14,32 @@ A context-aware Touch Bar for Minecraft on macOS: the bar changes with the scree
 
 A custom button presses a virtual key (`F13`–`F25`), so you bind a Minecraft action to it in Controls.
 
-One button per line: `Name,Icon,Color,Type[,keyId]`
+Open **Mod Menu → MACtouchMC → Buttons** and use the form:
+
+- **Button list** on the left — click a name to select it; **Add** creates a button (up to 13), **Delete** removes the selected one; the selected row is highlighted.
+- **Name** — the label on the Touch Bar and the key name shown in Controls.
+- **Icon** — a searchable grid with vertical scrolling over the built-in icons and the bundled [Pixelarticons](https://github.com/halfmage/pixelarticons) pack (1035 crisp 24 px pixel icons, MIT).
+- **Color** — hex field plus a 16-colour palette with a swatch preview.
+- **Type** — `Press` or `Toggle`; active toggles use the blue button background.
+- **Key** — a radio row of `F13`–`F25` (keyId 0–12); the selected key is highlighted. The first free key is suggested for a new button; duplicates are reassigned on save.
+- **Save** writes the config and stays; **Done** saves and closes; `Esc` closes without saving.
+
+The raw file format is still supported: one button per line, `Name,Icon,Color,Type[,keyId]`:
 
 | Field | Meaning |
 | --- | --- |
 | `Name` | label on the Touch Bar and the key name in Controls |
-| `Icon` | one of: `GAME_SWAP_HANDS`, `TOGGLE_HUD`, `SCREENSHOT`, `DEBUG_SCREEN`, `F3_HELP`, `F3_RELOAD_CHUNKS`, `F3_SHOW_HITBOXES`, `F3_COPY_LOCATION`, `F3_CLEAR_CHAT`, `F3_CYCLE_RENDER_DISTANCE`, `F3_SHOW_CHUNK_BOUNDARIES`, `F3_ADVANCED_TOOLTIPS`, `F3_COPY_DATA`, `F3_CYCLE_GAMEMODE`, `F3_TOGGLE_AUTO_PAUSE`, `F3_RELOAD_RESOURCE_PACKS`, `F3_PAUSE_WITHOUT_PAUSE_MENU`, `DISABLE_SHADERS`, `CYCLE_CAMERA`, `STREAM_ON_OF`, `PAUSE_STREAM`, `TOGGLE_FULLSCREEN` |
+| `Icon` | a built-in name (`GAME_SWAP_HANDS`, `TOGGLE_HUD`, `SCREENSHOT`, `DEBUG_SCREEN`, `F3_*`, `DISABLE_SHADERS`, `CYCLE_CAMERA`, `STREAM_ON_OF`, `PAUSE_STREAM`, `TOGGLE_FULLSCREEN`, `CUSTOM_BUTTONS`) or `pixel:<name>` from Pixelarticons (e.g. `pixel:gamepad`) |
 | `Color` | hex RGB, e.g. `FF0000`, sets the button bezel color |
 | `Type` | `PRESS` or `TOGGLE` |
 | `keyId` | optional 0–12, **not** the F-key number; the button presses `F13 + keyId` (`0 → F13` … `12 → F25`; F12 is never used); when omitted the first free number is assigned |
 
-Steps:
+Binding:
 
-1. Mod Menu → MACtouchMC → Buttons, add a line such as `Swap Hands,GAME_SWAP_HANDS,FF0000,PRESS,0` (or edit `config/mactouchmc.json`), save.
-2. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there (`Back` and your buttons instead of the menu title), so the tap binds the action to `F13 + keyId`; the list shows the button's name instead of the key. Do not press F12 on the keyboard: `keyId 12` sends F25, so the Touch Bar button will not trigger a binding made with F12.
-3. In game tap `Buttons`, then the button.
+1. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there (`Back` and your buttons instead of the menu title), so the tap binds the action to `F13 + keyId`; the list shows the button's name instead of the key. Do not press F12 on the keyboard: `keyId 12` sends F25, so the Touch Bar button will not trigger a binding made with F12.
+2. In game tap the gamepad icon, then the button.
 
-Up to 13 custom buttons (virtual keys F13–F25).
+Up to 13 custom buttons (virtual keys F13–F25). Icons in the picker: [Pixelarticons](https://github.com/halfmage/pixelarticons) by Halfmage, MIT.
 
 ## Localization
 
@@ -49,7 +58,7 @@ Put `mactouchmc-1.1.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled
 
 ## Changes from 1.0.0-beta
 
-- Button editor: a form with name, searchable icon picker (built-in icons plus 1035 Pixelarticons), colour field with palette, Press/Toggle switch and virtual key selector (F13–F25); Add/Delete/Save/Done; the gamepad icon in the in-game bar opens the buttons, no manual config editing needed.
+- Button editor: a button list on the left, name field, searchable scrollable icon picker (built-in icons plus 1035 crisp Pixelarticons), colour field with palette, Press/Toggle switch and an F13–F25 radio row; Add/Delete/Save/Done; the gamepad icon in the in-game bar opens the buttons, no manual config editing needed.
 - Hotbar on the Touch Bar: nine slots with Retina-resolution icons rendered from the game's own item models and special renderers (3D block items, chests, beds, banners with patterns, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, shield, conduit), animated textures use the first frame, selected slot highlighted across the whole button (blue button background), tap to switch. Banner patterns are captured from the banner model as well. A player head without a profile uses the default skin; a custom profile shows the default Steve/Alex skin until its skin is loaded, and the dynamic skin texture is not readable by the icon renderer yet. The in-game bar is nine 40pt slots plus a gamepad icon button, a `•••` popover with HUD and Screenshot and a separate Debug button, so everything fits the Touch Bar; text buttons use white titles.
 - Ported to Minecraft 1.21.11.
 - jTouchBar bundled into the mod jar; the separate library mod is no longer needed.

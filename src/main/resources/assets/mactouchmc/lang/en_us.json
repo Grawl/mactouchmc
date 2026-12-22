@@ -7,8 +7,6 @@
 	"mactouchmc.config.default_button_name": "Swap Hands",
 	"mactouchmc.editor.title": "Buttons",
 	"mactouchmc.editor.new_button": "New Button",
-	"mactouchmc.editor.no_buttons": "No buttons",
-	"mactouchmc.editor.selector": "Button %s/%s: %s (%s)",
 	"mactouchmc.editor.add": "Add",
 	"mactouchmc.editor.delete": "Delete",
 	"mactouchmc.editor.name": "Name",
@@ -20,12 +18,12 @@
 	"mactouchmc.editor.press": "Press",
 	"mactouchmc.editor.toggle": "Toggle",
 	"mactouchmc.editor.key": "Key",
-	"mactouchmc.editor.key_button": "Key: %s",
+	"mactouchmc.editor.empty_list": "No buttons yet. Press Add.",
 	"mactouchmc.editor.save": "Save",
 	"mactouchmc.editor.done": "Done",
 	"mactouchmc.editor.saved": "Saved",
-	"mactouchmc.editor.empty": "No buttons yet. Press Add.",
 	"mactouchmc.editor.icon_picker": "Choose an icon",
-	"mactouchmc.editor.page": "%s / %s",
-	"mactouchmc.editor.cancel": "Cancel"
+	"mactouchmc.editor.cancel": "Cancel",
+	"mactouchmc.editor.search": "Search",
+	"mactouchmc.editor.empty_icons": "No icons found"
 }
