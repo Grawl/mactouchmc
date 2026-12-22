@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Rebuilds libs/jtouchbar-1.0.0.jar: the upstream jTouchBar Java classes plus a universal
 # (x86_64 + arm64) libJTouchBar.dylib compiled from pinned Thizzer/jtouchbar source.
-# scripts/patches/jtouchbar-preferred-width.patch adds TouchBarButton.setPreferredWidth.
+# scripts/patches/jtouchbar-button-tweaks.patch adds TouchBarButton.setPreferredWidth and white titles for text buttons.
 set -euo pipefail
 
 JT_REPO="https://github.com/Thizzer/jtouchbar.git"
 JT_COMMIT="ee71253df2b49c50dc76b5330dd86648f774c4e6"
 JT_MAVEN="https://repo1.maven.org/maven2/com/thizzer/jtouchbar/jtouchbar/1.0.0/jtouchbar-1.0.0.jar"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PATCH="$ROOT/scripts/patches/jtouchbar-preferred-width.patch"
+PATCH="$ROOT/scripts/patches/jtouchbar-button-tweaks.patch"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 

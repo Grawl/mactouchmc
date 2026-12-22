@@ -10,7 +10,7 @@ import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
 
-/** Buttons shown inside the "•••" popover in game: custom buttons, HUD toggle and screenshot. */
+/** Buttons shown inside the "•••" popover in game: the buttons panel, HUD toggle and screenshot. */
 public class ActionsLayout extends BaseLayout {
    private final MinecraftClient mcc = MinecraftClient.getInstance();
    private final MacTouchMC mod;

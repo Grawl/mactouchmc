@@ -113,8 +113,7 @@ public final class HotbarIconRenderer {
          }
 
          if (accessor.getSpecialModelType() != null) {
-            Identifier specialId = Registries.ITEM.getId(stack.getItem());
-            SpecialModelRenderer<Object> renderer = "minecraft:conduit".equals(specialId.toString()) ? null : asObjectRenderer(accessor.getSpecialModelType());
+            SpecialModelRenderer<Object> renderer = asObjectRenderer(accessor.getSpecialModelType());
             if (renderer != null) {
                renderer.render(renderer.getData(stack), ItemDisplayContext.GUI, matrices, new CaptureQueue(quads, textures), 15728880, 0, false, 0);
             }
@@ -271,7 +270,7 @@ public final class HotbarIconRenderer {
                float u = w0 * quad.u[i0] + w1 * quad.u[i1] + w2 * quad.u[i2];
                float v = w0 * quad.v[i0] + w1 * quad.v[i1] + w2 * quad.v[i2];
                int texX = Math.max(0, Math.min(quad.imageWidth - 1, (int)(u * quad.imageWidth)));
-               int texY = Math.max(0, Math.min(quad.imageHeight - 1, (int)(v * quad.imageWidth)));
+               int texY = Math.max(0, Math.min(quad.imageHeight - 1, (int)(v * quad.imageHeight)));
                int argb = quad.image.getColorArgb(texX, texY);
                int alpha = argb >>> 24;
                if (alpha < 16) {

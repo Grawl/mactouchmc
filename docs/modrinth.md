@@ -7,8 +7,8 @@ A context-aware Touch Bar for Minecraft on macOS: the bar changes with the scree
 ## What is on the bar
 
 - Main menu and most screens: the mod title.
-- In game: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted) and a `•••` popover with `Custom`, HUD toggle, `Screenshot`, and the `Debug` popover (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
-- `Custom`: your own buttons.
+- In game: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted), a `•••` popover with `Buttons`, HUD toggle and `Screenshot`, and a `Debug` button (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
+- `Buttons`: your own buttons.
 
 ## Custom buttons
 
@@ -26,9 +26,9 @@ One button per line: `Name,Icon,Color,Type[,keyId]`
 
 Steps:
 
-1. Mod Menu → MACtouchMC → Custom Buttons, add a line such as `Swap Hands,GAME_SWAP_HANDS,FF0000,PRESS,0` (or edit `config/mactouchmc.json`), save.
+1. Mod Menu → MACtouchMC → Buttons, add a line such as `Swap Hands,GAME_SWAP_HANDS,FF0000,PRESS,0` (or edit `config/mactouchmc.json`), save.
 2. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there, so the tap binds the action to `F13 + keyId`; the key is listed under the button's name.
-3. In game tap `Custom`, then the button.
+3. In game tap `Buttons`, then the button.
 
 Up to 13 custom buttons (virtual keys F13–F25).
 
@@ -49,7 +49,7 @@ Put `mactouchmc-1.2.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled
 
 ## Changes from 1.0.0-beta
 
-- Hotbar on the Touch Bar: nine slots with Retina-resolution icons rendered from the game's own item models and special renderers (3D block items, chests, beds, banners, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents), selected slot highlighted, tap to switch. The shield is a composite of its base texture without banner patterns, the conduit keeps its flat block texture, and a player head with a custom skin falls back to a neutral placeholder. The in-game bar is nine 44pt slots plus a `•••` popover with Custom, HUD, Screenshot and Debug, so everything fits the Touch Bar.
+- Hotbar on the Touch Bar: nine slots with Retina-resolution icons rendered from the game's own item models and special renderers (3D block items, chests, beds, banners, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, conduit), selected slot highlighted across the whole button, tap to switch. The shield is a composite of its base texture without banner patterns; a player head with a custom skin is not rendered yet and shows a neutral placeholder. The in-game bar is nine 40pt slots plus a `•••` popover with Buttons, HUD and Screenshot and a separate Debug button, so everything fits the Touch Bar; text buttons use white titles.
 - Ported to Minecraft 1.21.11.
 - jTouchBar bundled into the mod jar; the separate library mod is no longer needed.
 - Custom buttons fixed: the default example was invalid, icon and color were ignored, and the parser failed on extra commas. Icons and bezel colors work now, `keyId` is validated and auto-assigned.

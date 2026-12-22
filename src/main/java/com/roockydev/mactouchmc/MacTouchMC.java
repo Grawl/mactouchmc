@@ -8,9 +8,6 @@ import com.roockydev.mactouchmc.layout.InGameLayout;
 import com.roockydev.mactouchmc.layout.LayoutManager;
 import com.roockydev.mactouchmc.layout.MenuLayout;
 import com.thizzer.jtouchbar.JTouchBar;
-import com.thizzer.jtouchbar.common.ImagePosition;
-import com.thizzer.jtouchbar.item.PopoverTouchBarItem;
-import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -151,16 +148,8 @@ public class MacTouchMC implements ClientModInitializer {
       this.menuLayout = new MenuLayout();
       this.debugLayout = new DebugLayout(this);
       ActionsLayout actionsLayout = new ActionsLayout(this);
-      this.inGameLayout = new InGameLayout(actionsLayout);
+      this.inGameLayout = new InGameLayout(actionsLayout, this.debugLayout);
       this.customLayout = new CustomLayout(this);
-      PopoverTouchBarItem popover = new PopoverTouchBarItem("popover");
-      popover.setCollapsedRepresentation(
-         new TBButton(ButtonType.MOMENTARY_PUSH_IN).setTitle(Lang.tr("mactouchmc.button.debug")).setIcon(Icons.DEBUG_SCREEN).setImagePosition(ImagePosition.LEFT).build()
-      );
-      popover.setCollapsedRepresentationLabel(Lang.tr("mactouchmc.button.debug"));
-      popover.setShowsCloseButton(true);
-      popover.setPopoverTouchBar(this.debugLayout.getTouchBar());
-      actionsLayout.getTouchBar().addItem(popover);
    }
 
    void show(JTouchBar touchBar) {

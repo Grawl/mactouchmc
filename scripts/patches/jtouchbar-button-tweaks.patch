@@ -21,7 +21,7 @@ index ee1af16..242c1df 100644
  		return _title;
  	}
 diff --git a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
-index 0975bd5..626a271 100644
+index 0975bd5..9579616 100644
 --- a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
 +++ b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
 @@ -9,6 +9,9 @@
@@ -42,7 +42,20 @@ index 0975bd5..626a271 100644
      
      NSImage *nsImage = [JTouchBarUtils getNSImage:image];
      NSImage *nsAlternateImage = [JTouchBarUtils getNSImage:alternateImage];
-@@ -232,6 +236,17 @@
+@@ -211,6 +215,12 @@
+     dispatch_async(dispatch_get_main_queue(), ^{
+         if(!title.empty()) {
+             [button setTitle:[NSString stringWithUTF8String:title.c_str()]];
++            NSMutableAttributedString *attributedTitle = [button.attributedTitle mutableCopy];
++            if(attributedTitle != nil) {
++                [attributedTitle addAttribute:NSForegroundColorAttributeName value:[NSColor whiteColor] range:NSMakeRange(0, [attributedTitle length])];
++                [button setAttributedTitle:attributedTitle];
++                [attributedTitle release];
++            }
+         }
+         
+         if(!alternateTitle.empty()) {
+@@ -232,6 +242,17 @@
          [button setButtonType:(NSButtonType)buttonType];
          [button setAllowsMixedState:allowsMixedState];
          [button setEnabled:enabled];

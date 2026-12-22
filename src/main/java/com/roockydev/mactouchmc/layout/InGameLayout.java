@@ -1,6 +1,7 @@
 package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.HotbarIconRenderer;
+import com.roockydev.mactouchmc.Lang;
 import com.roockydev.mactouchmc.PngDpi;
 import com.roockydev.mactouchmc.Logger;
 import com.roockydev.mactouchmc.TBButton;
@@ -29,19 +30,22 @@ import org.apache.logging.log4j.Level;
 
 public class InGameLayout extends BaseLayout {
    private static final int HOTBAR_SLOTS = 9;
-   private static final int SLOT_WIDTH = 44;
-   private static final int ICON_SIZE = 56;
+   private static final int SLOT_WIDTH = 40;
+   private static final int SLOT_CANVAS_WIDTH = 80;
+   private static final int SLOT_CANVAS_HEIGHT = 60;
    private static final int ITEM_SIZE = 48;
+   private static final int MORE_ICON_SIZE = 56;
    private final MinecraftClient mcc = MinecraftClient.getInstance();
    private final TBButtonWidget[] hotbarWidgets = new TBButtonWidget[HOTBAR_SLOTS];
    private final String[] hotbarSignatures = new String[HOTBAR_SLOTS];
    private final Map<String, Image> iconCache = new HashMap<>();
    private final Map<String, BufferedImage> itemIcons = new HashMap<>();
 
-   public InGameLayout(ActionsLayout actionsLayout) {
+   public InGameLayout(ActionsLayout actionsLayout, DebugLayout debugLayout) {
       super("inGame");
       this.initHotbar();
       this.initActionsPopover(actionsLayout);
+      this.initDebugPopover(debugLayout);
    }
 
    private void initHotbar() {
@@ -65,15 +69,24 @@ public class InGameLayout extends BaseLayout {
       this.touchBar.addItem(popover);
    }
 
+   /** Opens the F3 debug actions; a top-level popover because AppKit closes a popover nested in another popover right away. */
+   private void initDebugPopover(DebugLayout debugLayout) {
+      PopoverTouchBarItem popover = new PopoverTouchBarItem("debug_popover");
+      popover.setCollapsedRepresentation(new TBButton(ButtonType.MOMENTARY_PUSH_IN).setTitle(Lang.tr("mactouchmc.button.debug")).build());
+      popover.setShowsCloseButton(true);
+      popover.setPopoverTouchBar(debugLayout.getTouchBar());
+      this.touchBar.addItem(popover);
+   }
+
    private BufferedImage moreIcon() {
-      BufferedImage canvas = new BufferedImage(ICON_SIZE, ICON_SIZE, BufferedImage.TYPE_INT_ARGB);
+      BufferedImage canvas = new BufferedImage(MORE_ICON_SIZE, MORE_ICON_SIZE, BufferedImage.TYPE_INT_ARGB);
       Graphics2D graphics = canvas.createGraphics();
       graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
       graphics.setColor(new Color(240, 242, 245, 255));
       for (int dotIndex = 0; dotIndex < 3; dotIndex++) {
-         float centerX = ICON_SIZE * 0.25F + dotIndex * ICON_SIZE * 0.25F;
-         float radius = ICON_SIZE * 0.09F;
-         graphics.fill(new Ellipse2D.Float(centerX - radius, ICON_SIZE * 0.5F - radius, radius * 2.0F, radius * 2.0F));
+         float centerX = MORE_ICON_SIZE * 0.25F + dotIndex * MORE_ICON_SIZE * 0.25F;
+         float radius = MORE_ICON_SIZE * 0.09F;
+         graphics.fill(new Ellipse2D.Float(centerX - radius, MORE_ICON_SIZE * 0.5F - radius, radius * 2.0F, radius * 2.0F));
       }
       graphics.dispose();
       return canvas;
@@ -122,21 +135,21 @@ public class InGameLayout extends BaseLayout {
          }
       }
 
-      BufferedImage canvas = new BufferedImage(ICON_SIZE, ICON_SIZE, BufferedImage.TYPE_INT_ARGB);
+      BufferedImage canvas = new BufferedImage(SLOT_CANVAS_WIDTH, SLOT_CANVAS_HEIGHT, BufferedImage.TYPE_INT_ARGB);
       Graphics2D graphics = canvas.createGraphics();
       graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
       graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
       if (selected) {
-         RoundRectangle2D tile = new RoundRectangle2D.Float(2.0F, 2.0F, ICON_SIZE - 4.0F, ICON_SIZE - 4.0F, 14.0F, 14.0F);
+         RoundRectangle2D tile = new RoundRectangle2D.Float(2.0F, 2.0F, SLOT_CANVAS_WIDTH - 4.0F, SLOT_CANVAS_HEIGHT - 4.0F, 18.0F, 18.0F);
          graphics.setColor(new Color(245, 247, 250, 240));
          graphics.fill(tile);
          graphics.setColor(new Color(10, 132, 255, 255));
-         graphics.setStroke(new BasicStroke(3.0F));
+         graphics.setStroke(new BasicStroke(4.0F));
          graphics.draw(tile);
       } else if (itemId.isEmpty()) {
-         RoundRectangle2D tile = new RoundRectangle2D.Float(8.0F, 8.0F, ICON_SIZE - 16.0F, ICON_SIZE - 16.0F, 10.0F, 10.0F);
-         graphics.setColor(new Color(255, 255, 255, 70));
+         RoundRectangle2D tile = new RoundRectangle2D.Float(4.0F, 4.0F, SLOT_CANVAS_WIDTH - 8.0F, SLOT_CANVAS_HEIGHT - 8.0F, 16.0F, 16.0F);
+         graphics.setColor(new Color(255, 255, 255, 55));
          graphics.setStroke(new BasicStroke(2.0F));
          graphics.draw(tile);
       }
@@ -149,8 +162,9 @@ public class InGameLayout extends BaseLayout {
             icon = this.itemIcons.computeIfAbsent(stateKey, ignored -> HotbarIconRenderer.render(stack, ITEM_SIZE));
          }
 
-         int offset = (ICON_SIZE - ITEM_SIZE) / 2;
-         graphics.drawImage(icon, offset, offset, null);
+         int offsetX = (SLOT_CANVAS_WIDTH - ITEM_SIZE) / 2;
+         int offsetY = (SLOT_CANVAS_HEIGHT - ITEM_SIZE) / 2;
+         graphics.drawImage(icon, offsetX, offsetY, null);
       }
 
       graphics.dispose();
