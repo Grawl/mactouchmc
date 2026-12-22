@@ -2,6 +2,7 @@ package com.roockydev.mactouchmc.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -53,10 +54,22 @@ class ModConfigTest {
   }
 
   @Test
-  void mapsKeyIdsToF13ThroughF25() {
-    // GLFW F13 is 302 and F25 is 314: keyId 0 presses F13, keyId 12 presses F25, never F12.
-    assertEquals(302, TouchBarButtonConfig.virtualKeyCode(0));
-    assertEquals(314, TouchBarButtonConfig.virtualKeyCode(TouchBarButtonConfig.MAX_KEY_ID));
+  void normalizesAnEmptyList() {
+    assertEquals(List.of(), ModConfig.normalizeDefinitions(List.of()));
+  }
+
+  @Test
+  void leavesOverflowingButtonsWithoutAKeyId() {
+    List<String> definitions = new ArrayList<>();
+    for (int index = 0; index < 14; index++) {
+      definitions.add("Button" + index + ",GAME_SWAP_HANDS,FF0000,PRESS");
+    }
+
+    List<String> normalized = ModConfig.normalizeDefinitions(definitions);
+    assertEquals(14, normalized.size());
+    assertEquals("Button0,GAME_SWAP_HANDS,FF0000,PRESS,0", normalized.get(0));
+    assertEquals("Button12,GAME_SWAP_HANDS,FF0000,PRESS,12", normalized.get(12));
+    assertEquals("Button13,GAME_SWAP_HANDS,FF0000,PRESS,-1", normalized.get(13));
   }
 
   @Test

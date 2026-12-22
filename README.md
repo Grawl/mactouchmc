@@ -51,7 +51,7 @@ Name,Icon,Color,Type[,keyId]
 Steps:
 
 1. Open **Mod Menu → MACtouchMC → Buttons** (or edit `config/mactouchmc.json` in your instance folder), add a line, for example `Swap Hands,GAME_SWAP_HANDS,FF0000,PRESS,0`, and save.
-2. Open **Options → Controls → Key Binds**, click the action you want (for example `Use`/`Place`), and **tap the custom button on the Touch Bar** while the Controls screen is open. The Touch Bar switches to your custom buttons on that screen, so the tap presses the button's virtual key and binds the action to it. The key list shows the button's name instead of the key. Do not press F12 on the keyboard: a button with `keyId 12` sends F25, so a binding made with F12 never fires.
+2. Open **Options → Controls → Key Binds**, click the action you want (for example `Use`/`Place`), and **tap the custom button on the Touch Bar** while the Controls screen is open. The Touch Bar switches to your custom buttons on that screen (you see `Back` and your buttons instead of the menu title), so the tap presses the button's virtual key and binds the action to it. The key list shows the button's name instead of the key. Do not press F12 on the keyboard: a button with `keyId 12` sends F25, so the Touch Bar button will not trigger a binding made with F12.
 3. In game, tap `Buttons` and then the button — it presses the bound key.
 
 Up to 13 custom buttons are supported (one per virtual key F13–F25). The default config contains one button, `Swap Hands`, bound to `F13`. Example: `ПКМ,STREAM_ON_OF,000000,PRESS,12` sends F25 — bind it by tapping `ПКМ` on the Touch Bar in Controls.

@@ -36,8 +36,8 @@ public class CustomLayout extends BaseLayout {
     this.addWidget(backWidget);
     List<String> defs = ModConfig.getInstance().buttonDefinitions;
 
-    for (int i = 0; i < defs.size(); i++) {
-      String def = defs.get(i);
+    for (int definitionIndex = 0; definitionIndex < defs.size(); definitionIndex++) {
+      String def = defs.get(definitionIndex);
       TouchBarButtonConfig btnConfig = ConfigParser.parse(def);
       ButtonType type =
           btnConfig.type == TouchBarButtonConfig.ActionType.TOGGLE
@@ -64,7 +64,10 @@ public class CustomLayout extends BaseLayout {
 
       TBButtonWidget widget =
           new TBButtonWidget(
-              "custom_" + i + "_" + btnConfig.name.toLowerCase(Locale.ROOT).replace(" ", "_"),
+              "custom_"
+                  + definitionIndex
+                  + "_"
+                  + btnConfig.name.toLowerCase(Locale.ROOT).replace(" ", "_"),
               builder);
       int keyId =
           btnConfig.keyId >= 0 && btnConfig.keyId <= TouchBarButtonConfig.MAX_KEY_ID

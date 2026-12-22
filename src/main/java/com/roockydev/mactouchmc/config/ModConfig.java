@@ -88,9 +88,7 @@ public class ModConfig {
     for (String def : definitions) {
       TouchBarButtonConfig config = ConfigParser.parse(def);
       if (config.keyId != -1
-          && (config.keyId < 0
-              || config.keyId > TouchBarButtonConfig.MAX_KEY_ID
-              || usedIds.contains(config.keyId))) {
+          && (config.keyId > TouchBarButtonConfig.MAX_KEY_ID || usedIds.contains(config.keyId))) {
         config.keyId = -1;
       }
 

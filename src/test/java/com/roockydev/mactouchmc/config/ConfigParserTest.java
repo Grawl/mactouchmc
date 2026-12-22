@@ -70,6 +70,26 @@ class ConfigParserTest {
   }
 
   @Test
+  void keepsFieldsWhenTheTypeIsMisspelled() {
+    TouchBarButtonConfig config = ConfigParser.parse("Name,GAME_SWAP_HANDS,FF0000,PRESSX");
+    assertEquals("Name", config.name);
+    assertEquals("GAME_SWAP_HANDS", config.icon);
+    assertEquals("FF0000", config.color);
+    assertEquals(TouchBarButtonConfig.ActionType.PRESS, config.type);
+    assertEquals(-1, config.keyId);
+  }
+
+  @Test
+  void keepsFieldsWhenTheKeyIdIsNotANumber() {
+    TouchBarButtonConfig config = ConfigParser.parse("Name,GAME_SWAP_HANDS,FF0000,PRESS,abc");
+    assertEquals("Name", config.name);
+    assertEquals("GAME_SWAP_HANDS", config.icon);
+    assertEquals("FF0000", config.color);
+    assertEquals(TouchBarButtonConfig.ActionType.PRESS, config.type);
+    assertEquals(-1, config.keyId);
+  }
+
+  @Test
   void serializesBackToTheSameDefinition() {
     String definition = "Swap Hands,GAME_SWAP_HANDS,FF0000,TOGGLE,3";
     assertEquals(definition, ConfigParser.serialize(ConfigParser.parse(definition)));

@@ -16,6 +16,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.option.ControlsOptionsScreen;
+import net.minecraft.client.gui.screen.option.KeybindsScreen;
 import net.minecraft.text.Text;
 import org.apache.logging.log4j.Level;
 import org.lwjgl.glfw.GLFWNativeCocoa;
@@ -24,6 +26,7 @@ public class MacTouchMC implements ClientModInitializer {
   private static MinecraftClient mcClient;
   private static long windowHandle;
   private Screens activeScreen;
+  private boolean configLayoutShown;
   private int tickCounter = 0;
   private String lastLanguage;
   private boolean languageReady;
@@ -83,8 +86,9 @@ public class MacTouchMC implements ClientModInitializer {
 
                                 layoutManager.setLayout(this.customLayout);
                               } else {
-                                if (this.activeScreen != Screens.getActive()) {
-                                  this.activeScreen = Screens.getActive();
+                                Screens active = Screens.getActive();
+                                if (this.activeScreen != active || this.configLayoutShown) {
+                                  this.activeScreen = active;
                                   Logger.log(
                                       Level.DEBUG, "Screen switched to: " + this.activeScreen);
                                   if (this.activeScreen != Screens.INGAME
@@ -100,6 +104,8 @@ public class MacTouchMC implements ClientModInitializer {
                                   this.inGameLayout.updateHotbar();
                                 }
                               }
+
+                              this.configLayoutShown = inConfig;
                             });
                   } else {
                     Logger.log(
@@ -139,10 +145,16 @@ public class MacTouchMC implements ClientModInitializer {
 
   /**
    * Screens where the custom buttons should replace the normal bar so virtual keys can be bound.
+   * Minecraft screens are matched by type: at runtime their class names are intermediary, so a name
+   * check misses them.
    */
   private static boolean isConfigScreen(Screen screen) {
     if (screen == null) {
       return false;
+    }
+
+    if (screen instanceof KeybindsScreen || screen instanceof ControlsOptionsScreen) {
+      return true;
     }
 
     String screenName = screen.getClass().getName().toLowerCase(Locale.ROOT);

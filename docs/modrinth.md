@@ -27,7 +27,7 @@ One button per line: `Name,Icon,Color,Type[,keyId]`
 Steps:
 
 1. Mod Menu → MACtouchMC → Buttons, add a line such as `Swap Hands,GAME_SWAP_HANDS,FF0000,PRESS,0` (or edit `config/mactouchmc.json`), save.
-2. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there, so the tap binds the action to `F13 + keyId`; the list shows the button's name instead of the key. Do not press F12 on the keyboard: `keyId 12` sends F25, so that binding never fires.
+2. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there (`Back` and your buttons instead of the menu title), so the tap binds the action to `F13 + keyId`; the list shows the button's name instead of the key. Do not press F12 on the keyboard: `keyId 12` sends F25, so the Touch Bar button will not trigger a binding made with F12.
 3. In game tap `Buttons`, then the button.
 
 Up to 13 custom buttons (virtual keys F13–F25).

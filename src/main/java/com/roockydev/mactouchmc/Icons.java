@@ -61,21 +61,14 @@ public enum Icons {
     }
   }
 
-  /**
-   * White icon for every state: selected slots and active toggles use the blue Touch Bar button
-   * background.
-   */
-  public Image getDefaultIcon() {
-    return this.load(false);
-  }
-
   public Image getIcon() {
     return this.load(true);
   }
 
   private Image load(boolean fromResources) {
-    if (icons.containsKey(this)) {
-      return icons.get(this);
+    Image cached = icons.get(this);
+    if (cached != null) {
+      return cached;
     }
 
     String fileName = "icons/" + this.name().toLowerCase(Locale.ROOT) + ".png";

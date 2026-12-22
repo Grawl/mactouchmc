@@ -30,12 +30,22 @@ public class ConfigParser {
         config.type =
             TouchBarButtonConfig.ActionType.valueOf(parts[end - 1].trim().toUpperCase(Locale.ROOT));
         end--;
+      } else if (end >= 3 && isActionType(parts[end - 2])) {
+        // A valid type followed by a non-numeric token: keep the type and drop the broken keyId.
+        config.type =
+            TouchBarButtonConfig.ActionType.valueOf(parts[end - 2].trim().toUpperCase(Locale.ROOT));
+        end -= 2;
       }
 
       if (end >= 3 && isIcon(parts[end - 2])) {
         config.icon = parts[end - 2].trim();
         config.color = parts[end - 1].trim();
         end -= 2;
+      } else if (end >= 4 && isIcon(parts[end - 3]) && parseColor(parts[end - 2]) != null) {
+        // A broken type after icon and colour: keep icon and colour, keep PRESS and drop the tail.
+        config.icon = parts[end - 3].trim();
+        config.color = parts[end - 2].trim();
+        end -= 3;
       } else {
         if (end >= 2 && parseColor(parts[end - 1]) != null) {
           config.color = parts[end - 1].trim();
@@ -67,8 +77,8 @@ public class ConfigParser {
   private static String joinName(String[] parts, int count) {
     StringBuilder name = new StringBuilder();
 
-    for (int i = 0; i < count; i++) {
-      String part = parts[i].trim();
+    for (int partIndex = 0; partIndex < count; partIndex++) {
+      String part = parts[partIndex].trim();
       if (!part.isEmpty()) {
         if (name.length() > 0) {
           name.append(", ");
