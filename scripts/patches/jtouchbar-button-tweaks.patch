@@ -21,7 +21,7 @@ index ee1af16..242c1df 100644
  		return _title;
  	}
 diff --git a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
-index 0975bd5..9579616 100644
+index 0975bd5..a30923a 100644
 --- a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
 +++ b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
 @@ -9,6 +9,9 @@
@@ -55,7 +55,13 @@ index 0975bd5..9579616 100644
          }
          
          if(!alternateTitle.empty()) {
-@@ -232,6 +242,17 @@
+@@ -227,11 +237,22 @@
+             [button setImagePosition:(NSCellImagePosition)imagePosition]; // ensure image position has been set
+         }
+         
+-        [button setBezelColor:[JTouchBarUtils getNSColor:color]];
++        [button setBezelColor:(color.alpha > 0.0f ? [JTouchBarUtils getNSColor:color] : nil)];
+         
          [button setButtonType:(NSButtonType)buttonType];
          [button setAllowsMixedState:allowsMixedState];
          [button setEnabled:enabled];

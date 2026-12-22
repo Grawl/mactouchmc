@@ -10,12 +10,10 @@ import com.thizzer.jtouchbar.common.Image;
 import com.thizzer.jtouchbar.common.ImagePosition;
 import com.thizzer.jtouchbar.item.PopoverTouchBarItem;
 import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -35,9 +33,11 @@ public class InGameLayout extends BaseLayout {
    private static final int SLOT_CANVAS_HEIGHT = 60;
    private static final int ITEM_SIZE = 48;
    private static final int MORE_ICON_SIZE = 56;
+   private static final com.thizzer.jtouchbar.common.Color SELECTED_SLOT_COLOR = new com.thizzer.jtouchbar.common.Color(10.0F / 255.0F, 132.0F / 255.0F, 1.0F);
    private final MinecraftClient mcc = MinecraftClient.getInstance();
    private final TBButtonWidget[] hotbarWidgets = new TBButtonWidget[HOTBAR_SLOTS];
    private final String[] hotbarSignatures = new String[HOTBAR_SLOTS];
+   private final boolean[] hotbarSelected = new boolean[HOTBAR_SLOTS];
    private final Map<String, Image> iconCache = new HashMap<>();
    private final Map<String, BufferedImage> itemIcons = new HashMap<>();
 
@@ -111,13 +111,18 @@ public class InGameLayout extends BaseLayout {
          boolean isSelected = slotIndex == selected;
          boolean dynamic = isDynamic(itemId);
          String stateKey = itemId.isEmpty() ? "" : itemId + "#" + stack.getComponentChanges().hashCode();
-         String signature = stateKey + "|" + isSelected + "|" + (dynamic ? dynamicBucket : 0L);
+         String signature = stateKey + "|" + (dynamic ? dynamicBucket : 0L);
+         if (isSelected != this.hotbarSelected[slotIndex]) {
+            this.hotbarSelected[slotIndex] = isSelected;
+            this.hotbarWidgets[slotIndex].getView().setBezelColor(isSelected ? SELECTED_SLOT_COLOR : null);
+         }
+
          if (signature.equals(this.hotbarSignatures[slotIndex])) {
             continue;
          }
 
          this.hotbarSignatures[slotIndex] = signature;
-         this.hotbarWidgets[slotIndex].getView().setImage(this.iconFor(stack, stateKey, itemId, isSelected, dynamic));
+         this.hotbarWidgets[slotIndex].getView().setImage(this.iconFor(stack, stateKey, itemId, dynamic));
       }
    }
 
@@ -126,33 +131,15 @@ public class InGameLayout extends BaseLayout {
       return "minecraft:compass".equals(itemId) || "minecraft:clock".equals(itemId) || "minecraft:recovery_compass".equals(itemId);
    }
 
-   private Image iconFor(ItemStack stack, String stateKey, String itemId, boolean selected, boolean dynamic) {
-      String cacheKey = stateKey + "|" + selected;
+   private Image iconFor(ItemStack stack, String stateKey, String itemId, boolean dynamic) {
       if (!dynamic) {
-         Image cached = this.iconCache.get(cacheKey);
+         Image cached = this.iconCache.get(stateKey);
          if (cached != null) {
             return cached;
          }
       }
 
       BufferedImage canvas = new BufferedImage(SLOT_CANVAS_WIDTH, SLOT_CANVAS_HEIGHT, BufferedImage.TYPE_INT_ARGB);
-      Graphics2D graphics = canvas.createGraphics();
-      graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-      graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-
-      if (selected) {
-         RoundRectangle2D tile = new RoundRectangle2D.Float(0.0F, 0.0F, SLOT_CANVAS_WIDTH, SLOT_CANVAS_HEIGHT, 20.0F, 20.0F);
-         graphics.setColor(new Color(245, 247, 250, 240));
-         graphics.fill(tile);
-         graphics.setColor(new Color(10, 132, 255, 255));
-         graphics.setStroke(new BasicStroke(4.0F));
-         graphics.draw(new RoundRectangle2D.Float(2.0F, 2.0F, SLOT_CANVAS_WIDTH - 4.0F, SLOT_CANVAS_HEIGHT - 4.0F, 16.0F, 16.0F));
-      } else if (itemId.isEmpty()) {
-         graphics.setColor(new Color(255, 255, 255, 60));
-         graphics.setStroke(new BasicStroke(2.0F));
-         graphics.draw(new RoundRectangle2D.Float(2.0F, 2.0F, SLOT_CANVAS_WIDTH - 4.0F, SLOT_CANVAS_HEIGHT - 4.0F, 16.0F, 16.0F));
-      }
-
       if (!itemId.isEmpty()) {
          BufferedImage icon;
          if (dynamic) {
@@ -161,15 +148,17 @@ public class InGameLayout extends BaseLayout {
             icon = this.itemIcons.computeIfAbsent(stateKey, ignored -> HotbarIconRenderer.render(stack, ITEM_SIZE));
          }
 
+         Graphics2D graphics = canvas.createGraphics();
+         graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
          int offsetX = (SLOT_CANVAS_WIDTH - ITEM_SIZE) / 2;
          int offsetY = (SLOT_CANVAS_HEIGHT - ITEM_SIZE) / 2;
          graphics.drawImage(icon, offsetX, offsetY, null);
+         graphics.dispose();
       }
 
-      graphics.dispose();
       Image image = toImage(canvas);
       if (!dynamic) {
-         this.iconCache.put(cacheKey, image);
+         this.iconCache.put(stateKey, image);
       }
 
       return image;
