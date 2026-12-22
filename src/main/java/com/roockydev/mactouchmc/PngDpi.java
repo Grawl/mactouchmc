@@ -5,12 +5,21 @@ import java.util.zip.CRC32;
 
 /** Adds a pHYs chunk so AppKit loads the bitmap as a 2x Retina image instead of stretching it. */
 public final class PngDpi {
+   private static final int PNG_SIGNATURE_LENGTH = 8;
+   private static final int IHDR_LENGTH = 13;
+   private static final int CHUNK_OVERHEAD = 12;
+   private static final int IHDR_TYPE_OFFSET = PNG_SIGNATURE_LENGTH + 4;
+   private static final int FIRST_NON_IHDR_OFFSET = PNG_SIGNATURE_LENGTH + IHDR_LENGTH + CHUNK_OVERHEAD;
+
    private PngDpi() {
    }
 
    public static byte[] withDpi(byte[] png, int dpi) {
-      int insertAt = 33;
-      if (png.length < insertAt || png[12] != 'I' || png[13] != 'H' || png[14] != 'D' || png[15] != 'R') {
+      if (png.length < FIRST_NON_IHDR_OFFSET
+         || png[IHDR_TYPE_OFFSET] != 'I'
+         || png[IHDR_TYPE_OFFSET + 1] != 'H'
+         || png[IHDR_TYPE_OFFSET + 2] != 'D'
+         || png[IHDR_TYPE_OFFSET + 3] != 'R') {
          return png;
       }
 
@@ -31,9 +40,9 @@ public final class PngDpi {
       writeInt(chunk, 8 + data.length, (int)crc.getValue());
 
       ByteArrayOutputStream output = new ByteArrayOutputStream(png.length + chunk.length);
-      output.write(png, 0, insertAt);
+      output.write(png, 0, FIRST_NON_IHDR_OFFSET);
       output.write(chunk, 0, chunk.length);
-      output.write(png, insertAt, png.length - insertAt);
+      output.write(png, FIRST_NON_IHDR_OFFSET, png.length - FIRST_NON_IHDR_OFFSET);
       return output.toByteArray();
    }
 

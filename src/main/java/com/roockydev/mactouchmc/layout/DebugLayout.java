@@ -11,9 +11,7 @@ import com.thizzer.jtouchbar.item.view.action.TouchBarViewAction;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.gui.screen.GameMenuScreen;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.command.DefaultPermissions;
-import org.lwjgl.glfw.GLFW;
 
 public class DebugLayout extends BaseLayout {
    private final MacTouchMC mod;
@@ -32,11 +30,9 @@ public class DebugLayout extends BaseLayout {
       }));
       boolean hitboxes = this.mcc.debugHudEntryList.isEntryVisible(DebugHudEntries.ENTITY_HITBOXES);
       TBButtonWidget showHitboxes = this.createWidget("f3_show_hitboxes", Lang.tr(hitboxes ? "mactouchmc.state.enabled" : "mactouchmc.state.disabled"), Icons.F3_SHOW_HITBOXES, ButtonType.ON_OFF);
-      showHitboxes.getView().setImage(Icons.F3_SHOW_HITBOXES.getDefaultIcon(hitboxes));
       showHitboxes.getView().setAction(view -> {
          boolean newState = this.mcc.debugHudEntryList.toggleVisibility(DebugHudEntries.ENTITY_HITBOXES);
          showHitboxes.getView().setTitle(Lang.tr(newState ? "mactouchmc.state.enabled" : "mactouchmc.state.disabled"));
-         showHitboxes.getView().setImage(Icons.F3_SHOW_HITBOXES.getDefaultIcon(newState));
          this.mod.debugWarn(newState ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
       });
       this.addWidget(showHitboxes);
@@ -44,17 +40,18 @@ public class DebugLayout extends BaseLayout {
       TBButtonWidget chunkBoundaries = this.createWidget(
          "f3_show_chunk_boundaries", Lang.tr(chunkBorders ? "mactouchmc.state.enabled" : "mactouchmc.state.disabled"), Icons.F3_SHOW_CHUNK_BOUNDARIES, ButtonType.ON_OFF
       );
-      chunkBoundaries.getView().setImage(Icons.F3_SHOW_CHUNK_BOUNDARIES.getDefaultIcon(chunkBorders));
       chunkBoundaries.getView().setAction(view -> {
          boolean show = this.mcc.debugHudEntryList.toggleVisibility(DebugHudEntries.CHUNK_BORDERS);
          chunkBoundaries.getView().setTitle(Lang.tr(show ? "mactouchmc.state.enabled" : "mactouchmc.state.disabled"));
-         chunkBoundaries.getView().setImage(Icons.F3_SHOW_CHUNK_BOUNDARIES.getDefaultIcon(show));
          this.mod.debugWarn(show ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
       });
       this.addWidget(chunkBoundaries);
       this.addWidget(this.createButton("f3_copy_data", Lang.tr("mactouchmc.button.copy_data"), Icons.F3_COPY_DATA, ButtonType.MOMENTARY_PUSH_IN, view -> {
          if (this.mcc.player != null && !this.mcc.player.hasReducedDebugInfo()) {
-            Helper.copyLookAt(this.mcc.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS), !InputUtil.isKeyPressed(this.mcc.getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT));
+            String message = Helper.copyLookAt(this.mcc.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS));
+            if (message != null) {
+               this.mod.debugWarn(message);
+            }
          }
       }));
       this.addWidget(this.createButton("f3_cycle_gamemode", Lang.tr("mactouchmc.button.cycle_gamemode"), Icons.F3_CYCLE_GAMEMODE, ButtonType.SWITCH, view -> {

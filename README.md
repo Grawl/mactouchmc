@@ -10,9 +10,9 @@ This repository is an updated build of **MACtouchMC 1.0.0-beta** by [ROOCKYdev](
 - jTouchBar is bundled into the mod jar: classes plus a universal `libJTouchBar.dylib` (x86_64 and arm64), rebuilt from the upstream source with a small patch (`scripts/patches/jtouchbar-button-tweaks.patch`) that adds `TouchBarButton.setPreferredWidth` for compact hotbar buttons and white titles on text buttons. A single jar is enough, no separate library mod is needed.
 - Fixed the mod icon size, the Mixin shadow field, the debug layout state and the `fabric.mod.json` metadata (client-only environment, Fabric API dependency, Mod Menu and YACL as recommendations).
 - Custom buttons were broken and undocumented. The default example is valid now, the icon and bezel color are actually applied, the parser is tolerant, `keyId` is checked and assigned to the first free slot (0–12), and the format is explained in the config screen.
-- Hotbar on the Touch Bar: the nine slots mirror the hotbar with icons rendered at Retina resolution from the game's own item models and special renderers: fences, logs, observers, sculk shriekers and other 3D block items, plus chests, beds, banners, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents and the conduit match the hotbar on screen. The selected slot is highlighted across the whole button (white tile with a blue outline) and tapping a slot switches to it. The shield is a composite of its base texture without banner patterns; a player head with a custom skin is not rendered yet and shows a neutral placeholder. The in-game bar is nine 40pt slots plus a `•••` popover with `Buttons`, HUD and Screenshot and a separate `Debug` button for the F3 actions, so everything fits the Touch Bar; text buttons use white titles.
+- Hotbar on the Touch Bar: the nine slots mirror the hotbar with icons rendered at Retina resolution from the game's own item models and special renderers: fences, logs, observers, sculk shriekers and other 3D block items, plus chests, beds, banners (with patterns), shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, the shield and the conduit match the hotbar on screen. Animated textures use the first frame; if a model fails to render, the slot shows a neutral placeholder instead of a flat texture. The selected slot is highlighted across the whole button (white tile with a blue outline) and tapping a slot switches to it. Banner patterns are captured from the banner model as well. A player head without a profile uses the default skin; a custom profile shows the default Steve/Alex skin until its skin is loaded, and the dynamic skin texture is not readable by the icon renderer yet. The in-game bar is nine 40pt slots plus a `•••` popover with `Buttons`, HUD and Screenshot and a separate `Debug` button for the F3 actions, so everything fits the Touch Bar; text buttons use white titles.
 - Full localization: `en_us` and `ru_ru`; all built-in strings go through the language files, and switching the game language rebuilds the Touch Bar layouts without a restart. Custom button names are user data and stay as written (the default button name is generated in the game language at first run).
-- F3 debug buttons show the vanilla action-bar message (localized by the game) instead of only writing to the log.
+- F3 debug buttons show the vanilla action-bar message (localized by the game) instead of only writing to the log; `Copy data` copies the targeted block or entity as a command (with NBT when the player has gamemaster permission) and reports it in the action bar. Toggle buttons keep their white icon in both states — the blue Touch Bar background shows that the toggle is on.
 
 ## Requirements
 
@@ -23,12 +23,12 @@ This repository is an updated build of **MACtouchMC 1.0.0-beta** by [ROOCKYdev](
 
 ## Install
 
-Download `mactouchmc-1.2.0-1.21.11.jar` from the Releases page and put it into your `mods` folder.
+Download `mactouchmc-1.1.0-1.21.11.jar` from the Releases page and put it into your `mods` folder.
 
 ## What is on the bar
 
 - **Main menu / most screens**: the mod title.
-- **In game**: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted) a `•••` popover with `Buttons`, HUD toggle and `Screenshot`, and a separate `Debug` button with F3 actions (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
+- **In game**: nine hotbar slots with item icons (tap a slot to switch, the selected slot is highlighted) and a `•••` popover with `Buttons`, HUD toggle and `Screenshot`, and a separate `Debug` button with F3 actions (reload chunks, hitboxes, chunk boundaries, copy data, cycle gamemode, reload resources, pause without the pause menu).
 - **Custom bar** (the `Buttons` button in game): the buttons you define in the config.
 - **Controls and config screens**: your custom buttons are shown automatically so you can bind them.
 

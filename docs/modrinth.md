@@ -45,16 +45,16 @@ English and Russian (`en_us`, `ru_ru`). Changing the language in game rebuilds t
 
 ## Install
 
-Put `mactouchmc-1.2.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled (universal x86_64 + arm64 native library), no extra library mod is needed.
+Put `mactouchmc-1.1.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled (universal x86_64 + arm64 native library), no extra library mod is needed.
 
 ## Changes from 1.0.0-beta
 
-- Hotbar on the Touch Bar: nine slots with Retina-resolution icons rendered from the game's own item models and special renderers (3D block items, chests, beds, banners, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, conduit), selected slot highlighted across the whole button, tap to switch. The shield is a composite of its base texture without banner patterns; a player head with a custom skin is not rendered yet and shows a neutral placeholder. The in-game bar is nine 40pt slots plus a `•••` popover with Buttons, HUD and Screenshot and a separate Debug button, so everything fits the Touch Bar; text buttons use white titles.
+- Hotbar on the Touch Bar: nine slots with Retina-resolution icons rendered from the game's own item models and special renderers (3D block items, chests, beds, banners with patterns, shulker boxes, signs, decorated pots, mob heads, the default player head, copper golem statues, tridents, shield, conduit), animated textures use the first frame, selected slot highlighted across the whole button, tap to switch. Banner patterns are captured from the banner model as well. A player head without a profile uses the default skin; a custom profile shows the default Steve/Alex skin until its skin is loaded, and the dynamic skin texture is not readable by the icon renderer yet. The in-game bar is nine 40pt slots plus a `•••` popover with Buttons, HUD and Screenshot and a separate Debug button, so everything fits the Touch Bar; text buttons use white titles.
 - Ported to Minecraft 1.21.11.
 - jTouchBar bundled into the mod jar; the separate library mod is no longer needed.
 - Custom buttons fixed: the default example was invalid, icon and color were ignored, and the parser failed on extra commas. Icons and bezel colors work now, `keyId` is validated and auto-assigned.
 - Full localization (English, Russian).
-- F3 buttons show the vanilla action-bar message; hitbox and chunk-border buttons read the real state.
+- F3 buttons show the vanilla action-bar message; hitbox and chunk-border buttons read the real state, Copy data copies the targeted block or entity as a command (with NBT when the player has gamemaster permission) and reports it in the action bar, and toggle buttons keep a white icon in both states — the blue Touch Bar background shows that the toggle is on.
 - Malformed config is logged and replaced by defaults instead of breaking startup.
 - Source: https://github.com/Grawl/mactouchmc
 

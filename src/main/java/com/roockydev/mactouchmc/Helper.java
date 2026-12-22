@@ -25,39 +25,43 @@ public class Helper {
       mcc = MinecraftClient.getInstance();
    }
 
-   public static void copyLookAt(boolean hasPermission, boolean queryServer) {
+   /** Copies the targeted block or entity as a command and returns the action-bar message key, or null when nothing is targeted. */
+   public static String copyLookAt(boolean hasPermission) {
       HitResult hitResult = mcc.crosshairTarget;
-      if (hitResult != null) {
-         switch (hitResult.getType()) {
-            case BLOCK:
-               BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
-               BlockState blockState = mcc.world.getBlockState(blockPos);
-               if (!hasPermission) {
-                  copyBlock(blockState, blockPos, null);
-               } else if (queryServer) {
-                  blockEntityNbtLogic(blockPos, blockState);
-               } else {
-                  BlockEntity blockEntity = mcc.world.getBlockEntity(blockPos);
-                  NbtCompound compound = blockEntity != null ? blockEntity.createNbtWithIdentifyingData(mcc.world.getRegistryManager()) : null;
-                  copyBlock(blockState, blockPos, compound);
-               }
-               break;
-            case ENTITY:
-               Entity entity = ((EntityHitResult)hitResult).getEntity();
-               Identifier identifier = Registries.ENTITY_TYPE.getId(entity.getType());
-               Vec3d pos = entity.getEntityPos();
-               if (!hasPermission) {
-                  copyEntity(identifier, pos, null);
-               } else {
-                  NbtWriteView view = NbtWriteView.create(ErrorReporter.EMPTY, mcc.world.getRegistryManager());
-                  entity.writeData(view);
-                  copyEntity(identifier, pos, view.getNbt());
-               }
-         }
+      if (hitResult == null) {
+         return null;
       }
-   }
 
-   private static void blockEntityNbtLogic(BlockPos pos, BlockState state) {
+      switch (hitResult.getType()) {
+         case BLOCK:
+            BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
+            BlockState blockState = mcc.world.getBlockState(blockPos);
+            NbtCompound compound = null;
+            if (hasPermission) {
+               BlockEntity blockEntity = mcc.world.getBlockEntity(blockPos);
+               if (blockEntity != null) {
+                  compound = blockEntity.createNbtWithIdentifyingData(mcc.world.getRegistryManager());
+               }
+            }
+
+            copyBlock(blockState, blockPos, compound);
+            return "debug.inspect.client.block";
+         case ENTITY:
+            Entity entity = ((EntityHitResult)hitResult).getEntity();
+            Identifier identifier = Registries.ENTITY_TYPE.getId(entity.getType());
+            Vec3d pos = entity.getEntityPos();
+            NbtCompound entityNbt = null;
+            if (hasPermission) {
+               NbtWriteView view = NbtWriteView.create(ErrorReporter.EMPTY, mcc.world.getRegistryManager());
+               entity.writeData(view);
+               entityNbt = view.getNbt();
+            }
+
+            copyEntity(identifier, pos, entityNbt);
+            return "debug.inspect.client.entity";
+         default:
+            return null;
+      }
    }
 
    public static void copyBlock(BlockState blockState, BlockPos blockPos, NbtCompound compound) {

@@ -75,13 +75,7 @@ public class TBButton {
 
    public TBButton setIcon(@Nullable Icons icon) {
       this.icon = icon;
-      if (icon == null) {
-         this.image = null;
-      } else if (this.enabled != null) {
-         this.image = icon.getIcon(this.enabled);
-      } else {
-         this.image = icon.getIcon();
-      }
+      this.image = icon == null ? null : icon.getIcon();
 
       return this;
    }

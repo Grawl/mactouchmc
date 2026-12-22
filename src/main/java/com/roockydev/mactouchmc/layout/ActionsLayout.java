@@ -35,7 +35,6 @@ public class ActionsLayout extends BaseLayout {
          boolean newState = !this.mcc.options.hudHidden;
          this.mcc.options.hudHidden = newState;
          hudWidget.getView().setTitle(Lang.tr(newState ? "mactouchmc.state.disabled" : "mactouchmc.state.enabled"));
-         hudWidget.getView().setImage(Icons.TOGGLE_HUD.getDefaultIcon(!newState));
       });
       this.addWidget(hudWidget);
       TBButton screenshotBuilder = new TBButton(ButtonType.MOMENTARY_PUSH_IN).setTitle(Lang.tr("mactouchmc.button.screenshot")).setIcon(Icons.SCREENSHOT).setImagePosition(ImagePosition.ONLY);

@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import javax.imageio.ImageIO;
+import java.util.function.Consumer;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -51,9 +51,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Quaternionf;
 import org.apache.logging.log4j.Level;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -78,7 +78,7 @@ public final class HotbarIconRenderer {
          Logger.log(Level.WARN, "Model icon failed for " + id, error);
       }
 
-      return fallback(stack, size);
+      return placeholder(size);
    }
 
    private static BufferedImage renderFromModel(ItemStack stack, int outSize) {
@@ -112,12 +112,9 @@ public final class HotbarIconRenderer {
             transform.apply(false, matrices.peek());
          }
 
-         if (accessor.getSpecialModelType() != null) {
-            SpecialModelRenderer<Object> renderer = asObjectRenderer(accessor.getSpecialModelType());
-            if (renderer != null) {
-               renderer.render(renderer.getData(stack), ItemDisplayContext.GUI, matrices, new CaptureQueue(quads, textures), 15728880, 0, false, 0);
-            }
-
+         SpecialModelRenderer<?> renderer = accessor.getSpecialModelType();
+         if (renderer != null) {
+            captureSpecial(renderer, stack, matrices, quads, textures);
             matrices.pop();
             continue;
          }
@@ -142,6 +139,7 @@ public final class HotbarIconRenderer {
 
             out.imageWidth = out.image.getWidth();
             out.imageHeight = out.image.getHeight();
+            out.vScale = out.sprite.getContents().getHeight();
             out.face = quad.face();
             out.shade = quad.shade();
             out.tint = 0xFFFFFFFF;
@@ -270,7 +268,7 @@ public final class HotbarIconRenderer {
                float u = w0 * quad.u[i0] + w1 * quad.u[i1] + w2 * quad.u[i2];
                float v = w0 * quad.v[i0] + w1 * quad.v[i1] + w2 * quad.v[i2];
                int texX = Math.max(0, Math.min(quad.imageWidth - 1, (int)(u * quad.imageWidth)));
-               int texY = Math.max(0, Math.min(quad.imageHeight - 1, (int)(v * quad.imageHeight)));
+               int texY = Math.max(0, Math.min(quad.imageHeight - 1, (int)(v * quad.vScale)));
                int argb = quad.image.getColorArgb(texX, texY);
                int alpha = argb >>> 24;
                if (alpha < 16) {
@@ -324,91 +322,6 @@ public final class HotbarIconRenderer {
       };
    }
 
-   private static BufferedImage fallback(ItemStack stack, int size) {
-      Identifier id = Registries.ITEM.getId(stack.getItem());
-      if ("minecraft".equals(id.getNamespace()) && "shield".equals(id.getPath())) {
-         BufferedImage shield = renderShield(size);
-         if (shield != null) {
-            return shield;
-         }
-      }
-
-      BufferedImage texture = loadFlatTexture(id);
-      if (texture != null) {
-         return fitTexture(texture, size);
-      }
-
-      return placeholder(size);
-   }
-
-   private static BufferedImage loadFlatTexture(Identifier id) {
-      for (String folder : new String[]{"item", "block"}) {
-         Identifier sprite = Identifier.of(id.getNamespace(), "textures/" + folder + "/" + id.getPath() + ".png");
-         BufferedImage loaded = loadSprite(sprite);
-         if (loaded != null) {
-            return cropFirstFrame(loaded);
-         }
-      }
-
-      return null;
-   }
-
-   private static BufferedImage loadSprite(Identifier sprite) {
-      Optional<Resource> resource = MinecraftClient.getInstance().getResourceManager().getResource(sprite);
-      if (resource.isEmpty()) {
-         return null;
-      }
-
-      try (InputStream stream = resource.get().getInputStream()) {
-         return ImageIO.read(stream);
-      } catch (IOException error) {
-         Logger.log(Level.WARN, "Unable to read icon texture " + sprite + ": " + error.getMessage());
-         return null;
-      }
-   }
-
-   private static BufferedImage cropFirstFrame(BufferedImage image) {
-      int width = image.getWidth();
-      int height = image.getHeight();
-      if (height > width && height % width == 0) {
-         return image.getSubimage(0, 0, width, width);
-      }
-
-      return image;
-   }
-
-   private static BufferedImage fitTexture(BufferedImage texture, int size) {
-      return drawFitted(texture, size, 1.0F, false);
-   }
-
-   private static BufferedImage renderShield(int size) {
-      BufferedImage source = loadSprite(Identifier.of("minecraft", "textures/entity/shield_base.png"));
-      if (source == null) {
-         return null;
-      }
-
-      int panelWidth = 14;
-      int panelHeight = 23;
-      BufferedImage panel = new BufferedImage(panelWidth, panelHeight, BufferedImage.TYPE_INT_ARGB);
-      for (int y = 0; y < panelHeight; y++) {
-         for (int x = 0; x < panelWidth; x++) {
-            int pixel = source.getRGB(x, y);
-            int red = (pixel >> 16) & 0xFF;
-            int green = (pixel >> 8) & 0xFF;
-            int blue = pixel & 0xFF;
-            if (red > 200 && green > 200 && blue > 200) {
-               int woodX = 15 + (int)(x * 10.0F / panelWidth);
-               int woodY = 2 + (int)(y * 20.0F / panelHeight);
-               pixel = source.getRGB(woodX, woodY);
-            }
-
-            panel.setRGB(x, y, pixel);
-         }
-      }
-
-      return drawFitted(panel, size, (size - 4.0F) / size, false);
-   }
-
    private static BufferedImage placeholder(int size) {
       BufferedImage canvas = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
       Graphics2D graphics = canvas.createGraphics();
@@ -422,33 +335,20 @@ public final class HotbarIconRenderer {
    }
 
    private static BufferedImage resize(BufferedImage source, int size) {
-      return drawFitted(source, size, 1.0F, true);
-   }
-
-   /** Draws the source image centered into a transparent square, keeping its aspect ratio within size * fillFactor. */
-   private static BufferedImage drawFitted(BufferedImage source, int size, float fillFactor, boolean smooth) {
       BufferedImage canvas = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
       Graphics2D graphics = canvas.createGraphics();
-      graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, smooth ? RenderingHints.VALUE_INTERPOLATION_BILINEAR : RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-      if (smooth) {
-         graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-      }
-
-      float limit = size * fillFactor;
-      float scale = Math.min(limit / source.getWidth(), limit / source.getHeight());
-      int width = Math.max(1, Math.round(source.getWidth() * scale));
-      int height = Math.max(1, Math.round(source.getHeight() * scale));
-      graphics.drawImage(source, (size - width) / 2, (size - height) / 2, width, height, null);
+      graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+      graphics.drawImage(source, 0, 0, size, size, null);
       graphics.dispose();
       return canvas;
    }
 
-   @SuppressWarnings("unchecked")
-   private static SpecialModelRenderer<Object> asObjectRenderer(SpecialModelRenderer<?> renderer) {
-      return (SpecialModelRenderer<Object>) renderer;
+   private static <T> void captureSpecial(SpecialModelRenderer<T> renderer, ItemStack stack, MatrixStack matrices, List<Quad> quads, Map<Identifier, NativeImage> textures) {
+      renderer.render(renderer.getData(stack), ItemDisplayContext.GUI, matrices, new CaptureQueue(quads, textures), 15728880, 0, false, 0);
    }
 
-   private static void finishQuad(List<Quad> target, float[][] vertices, int[] colors, NativeImage image, int imageWidth, int imageHeight) {
+   private static void finishQuad(List<Quad> target, float[][] vertices, int[] colors, NativeImage image, int imageWidth, int imageHeight, int vScale) {
       float maxU = 0.0F;
       float maxV = 0.0F;
       for (int corner = 0; corner < 4; corner++) {
@@ -461,7 +361,8 @@ public final class HotbarIconRenderer {
       quad.image = image;
       quad.imageWidth = imageWidth;
       quad.imageHeight = imageHeight;
-      quad.tint = (colors[0] & 0xFFFFFF) == 0 ? 0xFFFFFFFF : colors[0] | 0xFF000000;
+      quad.vScale = vScale;
+      quad.tint = colors[0] | 0xFF000000;
       for (int corner = 0; corner < 4; corner++) {
          quad.x[corner] = vertices[corner][0];
          quad.y[corner] = vertices[corner][1];
@@ -555,38 +456,28 @@ public final class HotbarIconRenderer {
       }
 
       @Override
-      @SuppressWarnings({"unchecked", "rawtypes"})
-      public <S> void submitModel(Model<? super S> model, S state, MatrixStack matrices, RenderLayer layer, int light, int overlay, int outlineColor, Sprite sprite, int extra, ModelCommandRenderer.CrumblingOverlayCommand crumbling) {
-         NativeImage image = spriteImage(sprite);
-         if (image == null) {
-            image = layerTexture(layer, this.textures);
-         }
-
+      public <S> void submitModel(Model<? super S> model, S state, MatrixStack matrices, RenderLayer layer, int light, int overlay, int tintedColor, Sprite sprite, int outlineColor, ModelCommandRenderer.CrumblingOverlayCommand crumbling) {
+         NativeImage image = this.resolveImage(sprite, layer);
          if (image == null) {
             return;
          }
 
-         CaptureVertexConsumer consumer = new CaptureVertexConsumer(this.quads, image);
-         Model raw = model;
-         raw.setAngles(state);
-         raw.render(matrices, consumer, light, overlay, outlineColor);
-         consumer.finish();
+         int vScale = sprite == null ? image.getHeight() : sprite.getContents().getHeight();
+         this.capture(image, vScale, consumer -> {
+            model.setAngles(state);
+            model.render(matrices, consumer, light, overlay, tintedColor);
+         });
       }
 
       @Override
-      public void submitModelPart(ModelPart part, MatrixStack matrices, RenderLayer layer, int light, int overlay, Sprite sprite, boolean crumble, boolean bl, int i, ModelCommandRenderer.CrumblingOverlayCommand crumbling, int j) {
-         NativeImage image = spriteImage(sprite);
-         if (image == null) {
-            image = layerTexture(layer, this.textures);
-         }
-
+      public void submitModelPart(ModelPart part, MatrixStack matrices, RenderLayer layer, int light, int overlay, Sprite sprite, boolean crumble, boolean unusedFlag, int unusedValue, ModelCommandRenderer.CrumblingOverlayCommand crumbling, int outlineColor) {
+         NativeImage image = this.resolveImage(sprite, layer);
          if (image == null) {
             return;
          }
 
-         CaptureVertexConsumer consumer = new CaptureVertexConsumer(this.quads, image);
-         part.render(matrices, consumer, light, overlay);
-         consumer.finish();
+         int vScale = sprite == null ? image.getHeight() : sprite.getContents().getHeight();
+         this.capture(image, vScale, consumer -> part.render(matrices, consumer, light, overlay));
       }
 
       @Override
@@ -612,18 +503,31 @@ public final class HotbarIconRenderer {
       @Override
       public void submitCustom(OrderedRenderCommandQueue.LayeredCustom custom) {
       }
+
+      private NativeImage resolveImage(Sprite sprite, RenderLayer layer) {
+         NativeImage image = spriteImage(sprite);
+         return image != null ? image : layerTexture(layer, this.textures);
+      }
+
+      private void capture(NativeImage image, int vScale, Consumer<CaptureVertexConsumer> draw) {
+         CaptureVertexConsumer consumer = new CaptureVertexConsumer(this.quads, image, vScale);
+         draw.accept(consumer);
+         consumer.finish();
+      }
    }
 
    private static final class CaptureVertexConsumer implements VertexConsumer {
       private final List<Quad> target;
       private final NativeImage image;
+      private final int vScale;
       private final float[][] vertices = new float[4][5];
       private final int[] colors = new int[4];
       private int pending;
 
-      private CaptureVertexConsumer(List<Quad> target, NativeImage image) {
+      private CaptureVertexConsumer(List<Quad> target, NativeImage image, int vScale) {
          this.target = target;
          this.image = image;
+         this.vScale = vScale;
       }
 
       @Override
@@ -688,7 +592,7 @@ public final class HotbarIconRenderer {
 
       private void flush() {
          if (this.pending == 4) {
-            finishQuad(this.target, this.vertices, this.colors, this.image, this.image.getWidth(), this.image.getHeight());
+            finishQuad(this.target, this.vertices, this.colors, this.image, this.image.getWidth(), this.image.getHeight(), this.vScale);
          }
 
          this.pending = 0;
@@ -711,6 +615,7 @@ public final class HotbarIconRenderer {
       NativeImage image;
       int imageWidth;
       int imageHeight;
+      int vScale = 1;
       Direction face;
       boolean shade;
       int tint;

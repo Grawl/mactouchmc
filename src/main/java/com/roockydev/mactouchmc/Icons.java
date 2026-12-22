@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import javax.imageio.ImageIO;
@@ -18,18 +19,18 @@ import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.Level;
 
 public enum Icons {
-   TOGGLE_HUD(true),
-   GAME_SWAP_HANDS(true),
+   TOGGLE_HUD,
+   GAME_SWAP_HANDS,
    SCREENSHOT,
-   DEBUG_SCREEN(true),
+   DEBUG_SCREEN,
    F3_HELP,
    F3_RELOAD_CHUNKS,
    F3_SHOW_HITBOXES,
    F3_COPY_LOCATION,
    F3_CLEAR_CHAT,
-   F3_CYCLE_RENDER_DISTANCE(true),
+   F3_CYCLE_RENDER_DISTANCE,
    F3_SHOW_CHUNK_BOUNDARIES,
-   F3_ADVANCED_TOOLTIPS(true),
+   F3_ADVANCED_TOOLTIPS,
    F3_COPY_DATA,
    F3_CYCLE_GAMEMODE,
    F3_TOGGLE_AUTO_PAUSE,
@@ -39,149 +40,69 @@ public enum Icons {
    CYCLE_CAMERA,
    STREAM_ON_OF,
    PAUSE_STREAM,
-   TOGGLE_FULLSCREEN(true);
+   TOGGLE_FULLSCREEN;
 
-   private boolean hasDisabled;
-   private static Map<Icons, Image> enabledIcons;
-   private static Map<Icons, Image> disabledIcons;
-
-   private Icons() {
-      this.hasDisabled = false;
-   }
-
-   private Icons(boolean hasDisabled) {
-      this.hasDisabled = hasDisabled;
-   }
-
-   public boolean hasDisabled() {
-      return this.hasDisabled;
-   }
+   private static Map<Icons, Image> icons;
 
    public static void init() {
-      enabledIcons = new HashMap<>();
-      disabledIcons = new HashMap<>();
+      icons = new HashMap<>();
 
       for (Icons icon : values()) {
          icon.getDefaultIcon();
-         if (icon.hasDisabled()) {
-            icon.getDefaultIcon(false);
-         }
       }
    }
 
    public static void reload() {
       Logger.log(Level.INFO, "Reloading icons.");
-      enabledIcons = new HashMap<>();
-      disabledIcons = new HashMap<>();
+      icons = new HashMap<>();
 
       for (Icons icon : values()) {
          icon.getIcon();
-         if (icon.hasDisabled()) {
-            icon.getIcon(false);
-         }
       }
    }
 
+   /** White icon for every state: on/off buttons show their state with the blue Touch Bar background. */
    public Image getDefaultIcon() {
-      return this.getDefaultIcon(true);
-   }
+      if (icons.containsKey(this)) {
+         return icons.get(this);
+      }
 
-   public Image getDefaultIcon(boolean enabled) {
-      if (enabled && enabledIcons.containsKey(this)) {
-         return enabledIcons.get(this);
-      } else if (!enabled && disabledIcons.containsKey(this)) {
-         return disabledIcons.get(this);
-      } else {
-         String assetPath = "/assets/mactouchmc/icons/" + this.name().toLowerCase() + (enabled ? "" : "_disabled") + ".png";
-         InputStream stream = MacTouchMC.class.getResourceAsStream(assetPath);
-         if (stream == null && !enabled) {
-            assetPath = "/assets/mactouchmc/icons/" + this.name().toLowerCase() + ".png";
-            stream = MacTouchMC.class.getResourceAsStream(assetPath);
-         }
+      String assetPath = "/assets/mactouchmc/icons/" + this.name().toLowerCase(Locale.ROOT) + ".png";
+      InputStream stream = MacTouchMC.class.getResourceAsStream(assetPath);
+      if (stream == null) {
+         Logger.log(Level.ERROR, "Stream null for " + assetPath);
+         return new Image(new byte[0]);
+      }
 
-         try {
-            if (stream == null) {
-               Logger.log(Level.ERROR, "Stream null for " + assetPath);
-               return new Image(new byte[0]);
-            } else {
-               InputStream s = stream;
-
-               Image var6;
-               try {
-                  Image img = this.getScaledImage(s);
-                  if (enabled) {
-                     enabledIcons.put(this, img);
-                  } else {
-                     disabledIcons.put(this, img);
-                  }
-
-                  var6 = img;
-               } catch (Throwable var8) {
-                  if (stream != null) {
-                     try {
-                        s.close();
-                     } catch (Throwable var7) {
-                        var8.addSuppressed(var7);
-                     }
-                  }
-
-                  throw var8;
-               }
-
-               if (stream != null) {
-                  stream.close();
-               }
-
-               return var6;
-            }
-         } catch (IOException var9) {
-            Logger.log(Level.ERROR, "Unable to load image \"" + assetPath + "\".");
-            return new Image(new byte[0]);
-         }
+      try (InputStream input = stream) {
+         Image image = this.getScaledImage(input);
+         icons.put(this, image);
+         return image;
+      } catch (IOException error) {
+         Logger.log(Level.ERROR, "Unable to load image \"" + assetPath + "\".");
+         return new Image(new byte[0]);
       }
    }
 
    public Image getIcon() {
-      return this.getIcon(true);
-   }
+      if (icons.containsKey(this)) {
+         return icons.get(this);
+      }
 
-   public Image getIcon(boolean enabled) {
-      if (enabled && enabledIcons.containsKey(this)) {
-         return enabledIcons.get(this);
-      } else if (!enabled && disabledIcons.containsKey(this)) {
-         return disabledIcons.get(this);
-      } else {
-         String fileName = "icons/" + this.name().toLowerCase() + (enabled ? "" : "_disabled") + ".png";
+      String fileName = "icons/" + this.name().toLowerCase(Locale.ROOT) + ".png";
+      Identifier identifier = Identifier.of("mactouchmc", fileName);
+      Optional<Resource> resource = MinecraftClient.getInstance().getResourceManager().getResource(identifier);
+      if (resource.isEmpty()) {
+         return this.getDefaultIcon();
+      }
 
-         try {
-            Identifier identifier = Identifier.of("mactouchmc", fileName);
-            Optional<Resource> resource = MinecraftClient.getInstance().getResourceManager().getResource(identifier);
-            if (resource.isEmpty() && !enabled) {
-               identifier = Identifier.of("mactouchmc", "icons/" + this.name().toLowerCase() + ".png");
-               resource = MinecraftClient.getInstance().getResourceManager().getResource(identifier);
-            }
-
-            if (resource.isPresent()) {
-               Image var7;
-               try (InputStream stream = resource.get().getInputStream()) {
-                  Image img = this.getScaledImage(stream);
-                  if (enabled) {
-                     enabledIcons.put(this, img);
-                  } else {
-                     disabledIcons.put(this, img);
-                  }
-
-                  var7 = img;
-               }
-
-               return var7;
-            } else {
-               return this.getDefaultIcon(enabled);
-            }
-         } catch (IOException var10) {
-            Logger.log(Level.ERROR, "Unable to load image \"mactouchmc:" + fileName + "\", trying default image.");
-            return this.getDefaultIcon(enabled);
-         }
+      try (InputStream stream = resource.get().getInputStream()) {
+         Image image = this.getScaledImage(stream);
+         icons.put(this, image);
+         return image;
+      } catch (IOException error) {
+         Logger.log(Level.ERROR, "Unable to load image \"mactouchmc:" + fileName + "\", trying default image.");
+         return this.getDefaultIcon();
       }
    }
 

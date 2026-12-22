@@ -2,8 +2,8 @@ package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.HotbarIconRenderer;
 import com.roockydev.mactouchmc.Lang;
-import com.roockydev.mactouchmc.PngDpi;
 import com.roockydev.mactouchmc.Logger;
+import com.roockydev.mactouchmc.PngDpi;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
 import com.thizzer.jtouchbar.common.Image;
@@ -141,17 +141,16 @@ public class InGameLayout extends BaseLayout {
       graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
       if (selected) {
-         RoundRectangle2D tile = new RoundRectangle2D.Float(2.0F, 2.0F, SLOT_CANVAS_WIDTH - 4.0F, SLOT_CANVAS_HEIGHT - 4.0F, 18.0F, 18.0F);
+         RoundRectangle2D tile = new RoundRectangle2D.Float(0.0F, 0.0F, SLOT_CANVAS_WIDTH, SLOT_CANVAS_HEIGHT, 20.0F, 20.0F);
          graphics.setColor(new Color(245, 247, 250, 240));
          graphics.fill(tile);
          graphics.setColor(new Color(10, 132, 255, 255));
          graphics.setStroke(new BasicStroke(4.0F));
-         graphics.draw(tile);
+         graphics.draw(new RoundRectangle2D.Float(2.0F, 2.0F, SLOT_CANVAS_WIDTH - 4.0F, SLOT_CANVAS_HEIGHT - 4.0F, 16.0F, 16.0F));
       } else if (itemId.isEmpty()) {
-         RoundRectangle2D tile = new RoundRectangle2D.Float(4.0F, 4.0F, SLOT_CANVAS_WIDTH - 8.0F, SLOT_CANVAS_HEIGHT - 8.0F, 16.0F, 16.0F);
-         graphics.setColor(new Color(255, 255, 255, 55));
+         graphics.setColor(new Color(255, 255, 255, 60));
          graphics.setStroke(new BasicStroke(2.0F));
-         graphics.draw(tile);
+         graphics.draw(new RoundRectangle2D.Float(2.0F, 2.0F, SLOT_CANVAS_WIDTH - 4.0F, SLOT_CANVAS_HEIGHT - 4.0F, 16.0F, 16.0F));
       }
 
       if (!itemId.isEmpty()) {
