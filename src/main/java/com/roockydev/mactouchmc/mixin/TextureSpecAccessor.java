@@ -6,6 +6,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(targets = "net.minecraft.client.render.RenderSetup$TextureSpec")
 public interface TextureSpecAccessor {
-   @Accessor("location")
-   Identifier location();
+  @Accessor("location")
+  Identifier location();
 }

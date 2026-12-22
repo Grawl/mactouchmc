@@ -54,7 +54,7 @@ Put `mactouchmc-1.1.0-1.21.11.jar` into your `mods` folder. jTouchBar is bundled
 - jTouchBar bundled into the mod jar; the separate library mod is no longer needed.
 - Custom buttons fixed: the default example was invalid, icon and color were ignored, and the parser failed on extra commas. Icons and bezel colors work now, `keyId` is validated and auto-assigned.
 - Full localization (English, Russian).
-- F3 buttons show the vanilla action-bar message; hitbox and chunk-border buttons read the real state, Copy data copies the targeted block or entity as a command (with NBT when the player has gamemaster permission) and reports it in the action bar, and toggle buttons keep a white icon in both states — the blue Touch Bar background shows that the toggle is on.
+- F3 buttons show the vanilla action-bar message; hitbox and chunk-border buttons read the real state, Copy data copies the targeted block or entity as a command (with NBT when the player has gamemaster permission) and reports it in the action bar, and toggle buttons keep a white icon in both states; active toggles (hidden HUD, hitboxes, chunk boundaries) get the same blue button background as the selected slot, inactive ones stay dark.
 - Malformed config is logged and replaced by defaults instead of breaking startup.
 - Source: https://github.com/Grawl/mactouchmc
 

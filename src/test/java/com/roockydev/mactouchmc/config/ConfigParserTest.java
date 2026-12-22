@@ -1,0 +1,77 @@
+package com.roockydev.mactouchmc.config;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import com.thizzer.jtouchbar.common.Color;
+import org.junit.jupiter.api.Test;
+
+class ConfigParserTest {
+  @Test
+  void parsesColorInAllSupportedForms() {
+    Color shortHex = ConfigParser.parseColor("FF0000");
+    assertEquals(1.0F, shortHex.getRed());
+    assertEquals(0.0F, shortHex.getGreen());
+    assertEquals(0.0F, shortHex.getBlue());
+
+    Color hashPrefix = ConfigParser.parseColor("#00FF00");
+    assertEquals(0.0F, hashPrefix.getRed());
+    assertEquals(1.0F, hashPrefix.getGreen());
+    assertEquals(0.0F, hashPrefix.getBlue());
+
+    Color hexPrefix = ConfigParser.parseColor("0x0000ff");
+    assertEquals(0.0F, hexPrefix.getRed());
+    assertEquals(0.0F, hexPrefix.getGreen());
+    assertEquals(1.0F, hexPrefix.getBlue());
+  }
+
+  @Test
+  void rejectsInvalidColors() {
+    assertNull(ConfigParser.parseColor(null));
+    assertNull(ConfigParser.parseColor(""));
+    assertNull(ConfigParser.parseColor("GGGGGG"));
+    assertNull(ConfigParser.parseColor("FFF"));
+  }
+
+  @Test
+  void parsesFullDefinition() {
+    TouchBarButtonConfig config = ConfigParser.parse("Swap Hands,GAME_SWAP_HANDS,FF0000,TOGGLE,3");
+    assertEquals("Swap Hands", config.name);
+    assertEquals("GAME_SWAP_HANDS", config.icon);
+    assertEquals("FF0000", config.color);
+    assertEquals(TouchBarButtonConfig.ActionType.TOGGLE, config.type);
+    assertEquals(3, config.keyId);
+  }
+
+  @Test
+  void usesDefaultsForMissingFields() {
+    TouchBarButtonConfig config = ConfigParser.parse("Just a name");
+    assertEquals("Just a name", config.name);
+    assertEquals("TOGGLE_HUD", config.icon);
+    assertEquals("FFFFFF", config.color);
+    assertEquals(TouchBarButtonConfig.ActionType.PRESS, config.type);
+    assertEquals(-1, config.keyId);
+  }
+
+  @Test
+  void keepsCommasInsideTheName() {
+    TouchBarButtonConfig config = ConfigParser.parse("Hello, world,GAME_SWAP_HANDS,FF0000,PRESS,0");
+    assertEquals("Hello, world", config.name);
+    assertEquals("GAME_SWAP_HANDS", config.icon);
+    assertEquals(0, config.keyId);
+  }
+
+  @Test
+  void ignoresKeyIdsOutsideTheAllowedRange() {
+    TouchBarButtonConfig config =
+        ConfigParser.parse("Out of range,GAME_SWAP_HANDS,FF0000,PRESS,13");
+    assertEquals("Out of range", config.name);
+    assertEquals(-1, config.keyId);
+  }
+
+  @Test
+  void serializesBackToTheSameDefinition() {
+    String definition = "Swap Hands,GAME_SWAP_HANDS,FF0000,TOGGLE,3";
+    assertEquals(definition, ConfigParser.serialize(ConfigParser.parse(definition)));
+  }
+}

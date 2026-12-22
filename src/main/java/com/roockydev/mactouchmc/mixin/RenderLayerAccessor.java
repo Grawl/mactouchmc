@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(RenderLayer.class)
 public interface RenderLayerAccessor {
-   @Accessor("renderSetup")
-   RenderSetup getRenderSetup();
+  @Accessor("renderSetup")
+  RenderSetup getRenderSetup();
 }

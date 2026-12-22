@@ -4,8 +4,7 @@ import com.thizzer.jtouchbar.JTouchBar;
 import net.minecraft.client.MinecraftClient;
 
 public interface TouchBarLayout {
-   JTouchBar getTouchBar();
+  JTouchBar getTouchBar();
 
-   default void update(MinecraftClient client) {
-   }
+  default void update(MinecraftClient client) {}
 }

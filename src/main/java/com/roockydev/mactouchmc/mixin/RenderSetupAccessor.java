@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(RenderSetup.class)
 public interface RenderSetupAccessor {
-   @Accessor("textures")
-   Map<?, ?> getTextures();
+  @Accessor("textures")
+  Map<?, ?> getTextures();
 }

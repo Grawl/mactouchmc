@@ -17,52 +17,73 @@ import java.util.List;
 import java.util.Locale;
 
 public class CustomLayout extends BaseLayout {
-   private final MacTouchMC mod;
+  private final MacTouchMC mod;
 
-   public CustomLayout(MacTouchMC mod) {
-      super("custom");
-      this.mod = mod;
-      this.initWidgets();
-   }
+  public CustomLayout(MacTouchMC mod) {
+    super("custom");
+    this.mod = mod;
+    this.initWidgets();
+  }
 
-   private void initWidgets() {
-      TBButtonWidget backWidget = new TBButtonWidget("back", new TBButton(ButtonType.MOMENTARY_PUSH_IN).setTitle(Lang.tr("mactouchmc.button.back")));
-      backWidget.getView().setAction(view -> LayoutManager.getInstance().setLayout(this.mod.getInGameLayout()));
-      this.addWidget(backWidget);
-      List<String> defs = ModConfig.getInstance().buttonDefinitions;
+  private void initWidgets() {
+    TBButtonWidget backWidget =
+        new TBButtonWidget(
+            "back",
+            new TBButton(ButtonType.MOMENTARY_PUSH_IN).setTitle(Lang.tr("mactouchmc.button.back")));
+    backWidget
+        .getView()
+        .setAction(view -> LayoutManager.getInstance().setLayout(this.mod.getInGameLayout()));
+    this.addWidget(backWidget);
+    List<String> defs = ModConfig.getInstance().buttonDefinitions;
 
-      for (int i = 0; i < defs.size(); i++) {
-         String def = defs.get(i);
-         TouchBarButtonConfig btnConfig = ConfigParser.parse(def);
-         ButtonType type = btnConfig.type == TouchBarButtonConfig.ActionType.TOGGLE ? ButtonType.ON_OFF : ButtonType.MOMENTARY_PUSH_IN;
-         Icons icon = Icons.TOGGLE_HUD;
+    for (int i = 0; i < defs.size(); i++) {
+      String def = defs.get(i);
+      TouchBarButtonConfig btnConfig = ConfigParser.parse(def);
+      ButtonType type =
+          btnConfig.type == TouchBarButtonConfig.ActionType.TOGGLE
+              ? ButtonType.ON_OFF
+              : ButtonType.MOMENTARY_PUSH_IN;
+      Icons icon = Icons.TOGGLE_HUD;
 
-         try {
-            if (btnConfig.icon != null && !btnConfig.icon.isBlank()) {
-               icon = Icons.valueOf(btnConfig.icon.trim().toUpperCase(Locale.ROOT));
-            }
-         } catch (IllegalArgumentException var10) {
-         }
-
-         TBButton builder = new TBButton(type).setTitle(btnConfig.name).setIcon(icon).setImagePosition(ImagePosition.LEFT);
-         Color color = ConfigParser.parseColor(btnConfig.color);
-         if (color != null) {
-            builder.setColor(color);
-         }
-
-         TBButtonWidget widget = new TBButtonWidget("custom_" + i + "_" + btnConfig.name.toLowerCase(Locale.ROOT).replace(" ", "_"), builder);
-         int keyId = btnConfig.keyId >= 0 && btnConfig.keyId <= TouchBarButtonConfig.MAX_KEY_ID ? btnConfig.keyId : 0;
-         widget.getView().setAction(view -> {
-            VirtualInputHandler.handleButtonPress(keyId, true);
-         });
-         this.addWidget(widget);
+      try {
+        if (btnConfig.icon != null && !btnConfig.icon.isBlank()) {
+          icon = Icons.valueOf(btnConfig.icon.trim().toUpperCase(Locale.ROOT));
+        }
+      } catch (IllegalArgumentException var10) {
       }
-   }
 
-   public void refresh() {
-      this.widgets.clear();
-      this.touchBar = new JTouchBar();
-      this.touchBar.setCustomizationIdentifier("custom");
-      this.initWidgets();
-   }
+      TBButton builder =
+          new TBButton(type)
+              .setTitle(btnConfig.name)
+              .setIcon(icon)
+              .setImagePosition(ImagePosition.LEFT);
+      Color color = ConfigParser.parseColor(btnConfig.color);
+      if (color != null) {
+        builder.setColor(color);
+      }
+
+      TBButtonWidget widget =
+          new TBButtonWidget(
+              "custom_" + i + "_" + btnConfig.name.toLowerCase(Locale.ROOT).replace(" ", "_"),
+              builder);
+      int keyId =
+          btnConfig.keyId >= 0 && btnConfig.keyId <= TouchBarButtonConfig.MAX_KEY_ID
+              ? btnConfig.keyId
+              : 0;
+      widget
+          .getView()
+          .setAction(
+              view -> {
+                VirtualInputHandler.handleButtonPress(keyId, true);
+              });
+      this.addWidget(widget);
+    }
+  }
+
+  public void refresh() {
+    this.widgets.clear();
+    this.touchBar = new JTouchBar();
+    this.touchBar.setCustomizationIdentifier("custom");
+    this.initWidgets();
+  }
 }

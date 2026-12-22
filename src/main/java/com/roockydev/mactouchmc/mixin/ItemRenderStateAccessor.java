@@ -6,6 +6,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(ItemRenderState.class)
 public interface ItemRenderStateAccessor {
-   @Accessor("layers")
-   ItemRenderState.LayerRenderState[] getLayers();
+  @Accessor("layers")
+  ItemRenderState.LayerRenderState[] getLayers();
 }

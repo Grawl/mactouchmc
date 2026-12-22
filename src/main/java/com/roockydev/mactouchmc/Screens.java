@@ -10,32 +10,32 @@ import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 
 public enum Screens {
-   TITLE_SCREEN(TitleScreen.class),
-   SELECT_WORLD(SelectWorldScreen.class),
-   CREATE_NEW_WORLD(CreateWorldScreen.class),
-   PLAY_MULTIPLAYER(MultiplayerScreen.class),
-   OPTIONS(OptionsScreen.class),
-   GAME_MENU(GameMenuScreen.class),
-   INGAME(null);
+  TITLE_SCREEN(TitleScreen.class),
+  SELECT_WORLD(SelectWorldScreen.class),
+  CREATE_NEW_WORLD(CreateWorldScreen.class),
+  PLAY_MULTIPLAYER(MultiplayerScreen.class),
+  OPTIONS(OptionsScreen.class),
+  GAME_MENU(GameMenuScreen.class),
+  INGAME(null);
 
-   private final Class<? extends Screen> screenClass;
+  private final Class<? extends Screen> screenClass;
 
-   private Screens(Class<? extends Screen> screenClass) {
-      this.screenClass = screenClass;
-   }
+  private Screens(Class<? extends Screen> screenClass) {
+    this.screenClass = screenClass;
+  }
 
-   public static Screens getActive() {
-      Screen current = MinecraftClient.getInstance().currentScreen;
-      if (current == null) {
-         return INGAME;
-      } else {
-         for (Screens s : values()) {
-            if (s.screenClass != null && s.screenClass.isInstance(current)) {
-               return s;
-            }
-         }
-
-         return null;
+  public static Screens getActive() {
+    Screen current = MinecraftClient.getInstance().currentScreen;
+    if (current == null) {
+      return INGAME;
+    } else {
+      for (Screens s : values()) {
+        if (s.screenClass != null && s.screenClass.isInstance(current)) {
+          return s;
+        }
       }
-   }
+
+      return null;
+    }
+  }
 }
