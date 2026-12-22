@@ -3,7 +3,6 @@ package com.roockydev.mactouchmc.mixin;
 import com.roockydev.mactouchmc.config.ConfigParser;
 import com.roockydev.mactouchmc.config.ModConfig;
 import com.roockydev.mactouchmc.config.TouchBarButtonConfig;
-import com.roockydev.mactouchmc.input.VirtualInputHandler;
 import net.minecraft.client.util.InputUtil.Key;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,8 +20,8 @@ public abstract class KeyMixin {
       at = {@At("HEAD")},
       cancellable = true)
   private void localizeCustomKeys(CallbackInfoReturnable<Text> cir) {
-    int minCode = VirtualInputHandler.BASE_KEY;
-    int maxCode = VirtualInputHandler.BASE_KEY + TouchBarButtonConfig.MAX_KEY_ID;
+    int minCode = TouchBarButtonConfig.VIRTUAL_KEY_BASE;
+    int maxCode = TouchBarButtonConfig.VIRTUAL_KEY_BASE + TouchBarButtonConfig.MAX_KEY_ID;
     if (this.code < minCode || this.code > maxCode) {
       return;
     }

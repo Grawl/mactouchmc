@@ -22,12 +22,12 @@ One button per line: `Name,Icon,Color,Type[,keyId]`
 | `Icon` | one of: `GAME_SWAP_HANDS`, `TOGGLE_HUD`, `SCREENSHOT`, `DEBUG_SCREEN`, `F3_HELP`, `F3_RELOAD_CHUNKS`, `F3_SHOW_HITBOXES`, `F3_COPY_LOCATION`, `F3_CLEAR_CHAT`, `F3_CYCLE_RENDER_DISTANCE`, `F3_SHOW_CHUNK_BOUNDARIES`, `F3_ADVANCED_TOOLTIPS`, `F3_COPY_DATA`, `F3_CYCLE_GAMEMODE`, `F3_TOGGLE_AUTO_PAUSE`, `F3_RELOAD_RESOURCE_PACKS`, `F3_PAUSE_WITHOUT_PAUSE_MENU`, `DISABLE_SHADERS`, `CYCLE_CAMERA`, `STREAM_ON_OF`, `PAUSE_STREAM`, `TOGGLE_FULLSCREEN` |
 | `Color` | hex RGB, e.g. `FF0000`, sets the button bezel color |
 | `Type` | `PRESS` or `TOGGLE` |
-| `keyId` | optional 0–12; the button presses `F13 + keyId`; when omitted the first free number is assigned |
+| `keyId` | optional 0–12, **not** the F-key number; the button presses `F13 + keyId` (`0 → F13` … `12 → F25`; F12 is never used); when omitted the first free number is assigned |
 
 Steps:
 
 1. Mod Menu → MACtouchMC → Buttons, add a line such as `Swap Hands,GAME_SWAP_HANDS,FF0000,PRESS,0` (or edit `config/mactouchmc.json`), save.
-2. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there, so the tap binds the action to `F13 + keyId`; the key is listed under the button's name.
+2. Options → Controls → Key Binds: click the action you want, then tap the custom button on the Touch Bar while the Controls screen is open. The bar switches to your custom buttons there, so the tap binds the action to `F13 + keyId`; the list shows the button's name instead of the key. Do not press F12 on the keyboard: `keyId 12` sends F25, so that binding never fires.
 3. In game tap `Buttons`, then the button.
 
 Up to 13 custom buttons (virtual keys F13–F25).

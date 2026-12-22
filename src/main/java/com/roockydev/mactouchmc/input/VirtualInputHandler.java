@@ -9,9 +9,6 @@ import org.apache.logging.log4j.Level;
 import org.lwjgl.glfw.GLFW;
 
 public class VirtualInputHandler {
-  /** GLFW key code of F13; custom buttons use F13..F13+MAX_KEY_ID. */
-  public static final int BASE_KEY = 302;
-
   public static void handleButtonPress(int buttonIndex, boolean isdown) {
     MinecraftClient client = MinecraftClient.getInstance();
     if (client == null || client.getWindow() == null || client.keyboard == null) {
@@ -22,7 +19,7 @@ public class VirtualInputHandler {
       return;
     }
 
-    int keyCode = BASE_KEY + buttonIndex;
+    int keyCode = TouchBarButtonConfig.virtualKeyCode(buttonIndex);
     int action = isdown ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE;
     long window = client.getWindow().getHandle();
     int scancode = GLFW.glfwGetKeyScancode(keyCode);

@@ -46,15 +46,15 @@ Name,Icon,Color,Type[,keyId]
 - **Icon** — one of: `GAME_SWAP_HANDS`, `TOGGLE_HUD`, `SCREENSHOT`, `DEBUG_SCREEN`, `F3_HELP`, `F3_RELOAD_CHUNKS`, `F3_SHOW_HITBOXES`, `F3_COPY_LOCATION`, `F3_CLEAR_CHAT`, `F3_CYCLE_RENDER_DISTANCE`, `F3_SHOW_CHUNK_BOUNDARIES`, `F3_ADVANCED_TOOLTIPS`, `F3_COPY_DATA`, `F3_CYCLE_GAMEMODE`, `F3_TOGGLE_AUTO_PAUSE`, `F3_RELOAD_RESOURCE_PACKS`, `F3_PAUSE_WITHOUT_PAUSE_MENU`, `DISABLE_SHADERS`, `CYCLE_CAMERA`, `STREAM_ON_OF`, `PAUSE_STREAM`, `TOGGLE_FULLSCREEN`. Unknown values fall back to `TOGGLE_HUD`. Case does not matter.
 - **Color** — hex RGB such as `FF0000` (also `#FF0000` or `0xFF0000`); sets the button bezel color.
 - **Type** — `PRESS` (momentary) or `TOGGLE` (on/off).
-- **keyId** — optional, 0–12. The button presses the virtual key `F13 + keyId`. When omitted, the mod assigns the first free number on save.
+- **keyId** — optional, 0–12, and it is **not** the F-key number: the button presses the virtual key `F13 + keyId` (`0 → F13`, `1 → F14`, …, `12 → F25`; F12 is never used). When omitted, the mod assigns the first free number on save.
 
 Steps:
 
 1. Open **Mod Menu → MACtouchMC → Buttons** (or edit `config/mactouchmc.json` in your instance folder), add a line, for example `Swap Hands,GAME_SWAP_HANDS,FF0000,PRESS,0`, and save.
-2. Open **Options → Controls → Key Binds**, click the action you want, and tap the custom button on the Touch Bar while the Controls screen is open. The Touch Bar switches to your custom buttons on that screen, so the tap presses F13 and binds the action to it. The key list shows the button's name thanks to the key mixin.
+2. Open **Options → Controls → Key Binds**, click the action you want (for example `Use`/`Place`), and **tap the custom button on the Touch Bar** while the Controls screen is open. The Touch Bar switches to your custom buttons on that screen, so the tap presses the button's virtual key and binds the action to it. The key list shows the button's name instead of the key. Do not press F12 on the keyboard: a button with `keyId 12` sends F25, so a binding made with F12 never fires.
 3. In game, tap `Buttons` and then the button — it presses the bound key.
 
-Up to 13 custom buttons are supported (one per virtual key F13–F25). The default config contains one button, `Swap Hands`, bound to `F13`.
+Up to 13 custom buttons are supported (one per virtual key F13–F25). The default config contains one button, `Swap Hands`, bound to `F13`. Example: `ПКМ,STREAM_ON_OF,000000,PRESS,12` sends F25 — bind it by tapping `ПКМ` on the Touch Bar in Controls.
 
 ## Localization
 
