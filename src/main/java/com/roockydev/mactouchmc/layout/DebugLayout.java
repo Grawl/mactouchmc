@@ -1,7 +1,7 @@
 package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.Helper;
-import com.roockydev.mactouchmc.Icons;
+import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
@@ -10,10 +10,11 @@ import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import com.thizzer.jtouchbar.item.view.action.TouchBarViewAction;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
-import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.command.DefaultPermissions;
 
+/** F3 debug actions in the bug popover: chunks, hitboxes, boundaries, copy data, gamemode and resource reload. */
 public class DebugLayout extends BaseLayout {
+  private static final int BUTTON_WIDTH = 40;
   private final MacTouchMC mod;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
 
@@ -27,7 +28,7 @@ public class DebugLayout extends BaseLayout {
     this.addWidget(
         this.createButton(
             "f3_reload_chunks",
-            Icons.F3_RELOAD_CHUNKS,
+            "pixel:reload",
             ButtonType.MOMENTARY_PUSH_IN,
             view -> {
               this.mcc.worldRenderer.reload();
@@ -35,7 +36,7 @@ public class DebugLayout extends BaseLayout {
             }));
     boolean hitboxes = this.mcc.debugHudEntryList.isEntryVisible(DebugHudEntries.ENTITY_HITBOXES);
     TBButtonWidget showHitboxes =
-        this.createWidget("f3_show_hitboxes", Icons.F3_SHOW_HITBOXES, ButtonType.MOMENTARY_PUSH_IN);
+        this.createWidget("f3_show_hitboxes", "pixel:frame", ButtonType.MOMENTARY_PUSH_IN);
     TBButton.setActive(showHitboxes.getView(), hitboxes);
     showHitboxes
         .getView()
@@ -50,9 +51,7 @@ public class DebugLayout extends BaseLayout {
     boolean chunkBorders = this.mcc.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_BORDERS);
     TBButtonWidget chunkBoundaries =
         this.createWidget(
-            "f3_show_chunk_boundaries",
-            Icons.F3_SHOW_CHUNK_BOUNDARIES,
-            ButtonType.MOMENTARY_PUSH_IN);
+            "f3_show_chunk_boundaries", "pixel:grid-2x2-2", ButtonType.MOMENTARY_PUSH_IN);
     TBButton.setActive(chunkBoundaries.getView(), chunkBorders);
     chunkBoundaries
         .getView()
@@ -67,7 +66,7 @@ public class DebugLayout extends BaseLayout {
     this.addWidget(
         this.createButton(
             "f3_copy_data",
-            Icons.F3_COPY_DATA,
+            "pixel:copy",
             ButtonType.MOMENTARY_PUSH_IN,
             view -> {
               if (this.mcc.player != null && !this.mcc.player.hasReducedDebugInfo()) {
@@ -85,7 +84,7 @@ public class DebugLayout extends BaseLayout {
     this.addWidget(
         this.createButton(
             "f3_cycle_gamemode",
-            Icons.F3_CYCLE_GAMEMODE,
+            "pixel:shuffle",
             ButtonType.SWITCH,
             view -> {
               if (this.mcc.player != null) {
@@ -105,28 +104,26 @@ public class DebugLayout extends BaseLayout {
     this.addWidget(
         this.createButton(
             "f3_reload_resource_packs",
-            Icons.F3_RELOAD_RESOURCE_PACKS,
+            "pixel:refresh",
             ButtonType.MOMENTARY_PUSH_IN,
             view -> {
               this.mod.debugWarn("debug.reload_resourcepacks.message");
               this.mcc.reloadResources();
               this.mod.reload();
             }));
-    this.addWidget(
-        this.createButton(
-            "f3_pause_without_pause_menu",
-            Icons.F3_PAUSE_WITHOUT_PAUSE_MENU,
-            ButtonType.MOMENTARY_PUSH_IN,
-            view -> this.mcc.setScreen(new GameMenuScreen(true))));
   }
 
-  private TBButtonWidget createWidget(String id, Icons icon, ButtonType type) {
-    TBButton builder = new TBButton(type).setIcon(icon).setImagePosition(ImagePosition.ONLY);
+  private TBButtonWidget createWidget(String id, String icon, ButtonType type) {
+    TBButton builder =
+        new TBButton(type)
+            .setImage(IconCatalog.image(icon))
+            .setImagePosition(ImagePosition.ONLY)
+            .setPreferredWidth(BUTTON_WIDTH);
     return new TBButtonWidget(id, builder);
   }
 
   private TBButtonWidget createButton(
-      String id, Icons icon, ButtonType type, TouchBarViewAction action) {
+      String id, String icon, ButtonType type, TouchBarViewAction action) {
     TBButtonWidget widget = this.createWidget(id, icon, type);
     widget.getView().setAction(action);
     return widget;

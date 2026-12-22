@@ -23,7 +23,8 @@ public class ModConfig {
 
   public ModConfig() {
     this.buttonDefinitions.add(
-        Lang.tr("mactouchmc.config.default_button_name") + ",GAME_SWAP_HANDS,FF0000,PRESS,0");
+        Lang.tr("mactouchmc.config.default_button_name")
+            + ",pixel:arrows-horizontal,FF0000,PRESS,0");
   }
 
   private static File configFile() {
@@ -60,10 +61,7 @@ public class ModConfig {
     validateIds();
   }
 
-  /**
-   * Replaces the button list with normalised definitions, writes the config and refreshes the
-   * in-memory list.
-   */
+  /** Replaces the button list with normalised definitions, writes the config and refreshes the in-memory list. */
   public static void applyDefinitions(List<String> definitions) {
     if (INSTANCE == null) {
       load();
@@ -90,15 +88,16 @@ public class ModConfig {
     }
   }
 
-  /**
-   * Deduplicates explicit key ids, drops invalid ones and assigns the first free key id 0-12 to the
-   * rest.
-   */
+  /** Deduplicates explicit key ids, drops invalid ones and assigns the first free key id 0-12 to the rest. */
   static List<String> normalizeDefinitions(List<String> definitions) {
     List<TouchBarButtonConfig> configs = new ArrayList<>();
     Set<Integer> usedIds = new HashSet<>();
 
     for (String def : definitions) {
+      if (configs.size() > TouchBarButtonConfig.MAX_KEY_ID) {
+        break;
+      }
+
       TouchBarButtonConfig config = ConfigParser.parse(def);
       if (config.keyId != -1
           && (config.keyId > TouchBarButtonConfig.MAX_KEY_ID || usedIds.contains(config.keyId))) {

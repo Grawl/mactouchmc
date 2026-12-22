@@ -1,8 +1,16 @@
 diff --git a/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java b/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java
-index ee1af16..242c1df 100644
+index ee1af16..1e98326 100644
 --- a/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java
 +++ b/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java
-@@ -54,6 +54,17 @@ public class TouchBarButton extends TouchBarView {
+@@ -48,12 +48,25 @@ public class TouchBarButton extends TouchBarView {
+ 	
+ 	private Color _bezelColor;
+ 	
++	private Color _titleColor;
++	
+ 	private TouchBarViewAction _action;
+ 	
+ 	private ButtonType _type = ButtonType.MOMENTARY_LIGHT;
  	
  	private boolean _allowsMixedState;
  	
@@ -20,8 +28,24 @@ index ee1af16..242c1df 100644
  	public String getTitle() {
  		return _title;
  	}
+@@ -107,6 +120,15 @@ public class TouchBarButton extends TouchBarView {
+ 		_bezelColor = bezelColor;
+ 		update();
+ 	}
++
++	public Color getTitleColor() {
++		return _titleColor;
++	}
++
++	public void setTitleColor(Color titleColor) {
++		_titleColor = titleColor;
++		update();
++	}
+ 	
+ 	public TouchBarViewAction getAction() {
+ 		return _action;
 diff --git a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
-index 0975bd5..a30923a 100644
+index 0975bd5..4308be9 100644
 --- a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
 +++ b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
 @@ -9,6 +9,9 @@
@@ -34,7 +58,13 @@ index 0975bd5..a30923a 100644
  
  #include <Cocoa/Cocoa.h>
  
-@@ -199,6 +202,7 @@
+@@ -194,11 +197,13 @@
+     std::string alternateTitle = JNIContext::CallStringMethod(env, jTouchBarView, "getAlternateTitle");
+     
+     color_t color = JNIContext::CallColorMethod(env, jTouchBarView, "getBezelColor");
++    color_t titleColor = JNIContext::CallColorMethod(env, jTouchBarView, "getTitleColor");
+     
+     image_t image = JNIContext::CallImageMethod(env, jTouchBarView, "getImage");
      image_t alternateImage = JNIContext::CallImageMethod(env, jTouchBarView, "getAlternateImage");
      
      int imagePosition = JNIContext::CallIntMethod(env, jTouchBarView, "getImagePosition");
@@ -42,20 +72,21 @@ index 0975bd5..a30923a 100644
      
      NSImage *nsImage = [JTouchBarUtils getNSImage:image];
      NSImage *nsAlternateImage = [JTouchBarUtils getNSImage:alternateImage];
-@@ -211,6 +215,12 @@
+@@ -211,6 +216,13 @@
      dispatch_async(dispatch_get_main_queue(), ^{
          if(!title.empty()) {
              [button setTitle:[NSString stringWithUTF8String:title.c_str()]];
 +            NSMutableAttributedString *attributedTitle = [button.attributedTitle mutableCopy];
 +            if(attributedTitle != nil) {
-+                [attributedTitle addAttribute:NSForegroundColorAttributeName value:[NSColor whiteColor] range:NSMakeRange(0, [attributedTitle length])];
++                NSColor *nsTitleColor = (titleColor.alpha > 0.0f ? [JTouchBarUtils getNSColor:titleColor] : [NSColor whiteColor]);
++                [attributedTitle addAttribute:NSForegroundColorAttributeName value:nsTitleColor range:NSMakeRange(0, [attributedTitle length])];
 +                [button setAttributedTitle:attributedTitle];
 +                [attributedTitle release];
 +            }
          }
          
          if(!alternateTitle.empty()) {
-@@ -227,11 +237,22 @@
+@@ -227,11 +239,22 @@
              [button setImagePosition:(NSCellImagePosition)imagePosition]; // ensure image position has been set
          }
          

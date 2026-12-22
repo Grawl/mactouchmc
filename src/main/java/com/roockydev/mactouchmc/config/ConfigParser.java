@@ -6,10 +6,7 @@ import com.thizzer.jtouchbar.common.Color;
 import java.util.Locale;
 
 public class ConfigParser {
-  /**
-   * Parses a single button definition: Name,Icon,Color,Type[,keyId]. Commas inside the name are
-   * joined back together.
-   */
+  /** Parses a single button definition: Name,Icon,Color,Type[,keyId]. Commas inside the name are joined back together. */
   public static TouchBarButtonConfig parse(String definition) {
     TouchBarButtonConfig config = new TouchBarButtonConfig();
 
@@ -37,18 +34,31 @@ public class ConfigParser {
         end -= 2;
       }
 
-      if (end >= 3 && isIcon(parts[end - 2])) {
-        config.icon = normalizeIcon(parts[end - 2]);
-        config.color = parts[end - 1].trim();
+      if (end >= 5
+          && isInteger(parts[end - 1])
+          && isIcon(parts[end - 4])
+          && parseColor(parts[end - 3]) != null) {
+        // A broken type between icon+colour and the numeric keyId: keep icon, colour and the keyId.
+        config.icon = IconCatalog.normalize(parts[end - 4]);
+        config.color = normalizeColor(parts[end - 3]);
+        int keyId = Integer.parseInt(parts[end - 1].trim());
+        if (keyId >= 0 && keyId <= TouchBarButtonConfig.MAX_KEY_ID) {
+          config.keyId = keyId;
+        }
+
+        end -= 4;
+      } else if (end >= 3 && isIcon(parts[end - 2])) {
+        config.icon = IconCatalog.normalize(parts[end - 2]);
+        config.color = normalizeColor(parts[end - 1]);
         end -= 2;
       } else if (end >= 4 && isIcon(parts[end - 3]) && parseColor(parts[end - 2]) != null) {
         // A broken type after icon and colour: keep icon and colour, keep PRESS and drop the tail.
-        config.icon = normalizeIcon(parts[end - 3]);
-        config.color = parts[end - 2].trim();
+        config.icon = IconCatalog.normalize(parts[end - 3]);
+        config.color = normalizeColor(parts[end - 2]);
         end -= 3;
       } else {
         if (end >= 2 && parseColor(parts[end - 1]) != null) {
-          config.color = parts[end - 1].trim();
+          config.color = normalizeColor(parts[end - 1]);
           end--;
         }
 
@@ -62,6 +72,7 @@ public class ConfigParser {
       }
 
       config.icon = IconCatalog.normalize(config.icon);
+      config.color = normalizeColor(config.color);
       String name = joinName(parts, end);
       if (!name.isEmpty()) {
         config.name = name;
@@ -108,28 +119,23 @@ public class ConfigParser {
   }
 
   private static boolean isIcon(String value) {
-    return IconCatalog.isIcon(normalizeIcon(value));
+    return IconCatalog.isIcon(value);
   }
 
-  /**
-   * Stores built-in icon names uppercase and pixel icons lowercase after the {@code pixel:} prefix.
-   */
-  private static String normalizeIcon(String value) {
-    String candidate = value.trim();
-    if (candidate.regionMatches(
-        true, 0, IconCatalog.PIXEL_PREFIX, 0, IconCatalog.PIXEL_PREFIX.length())) {
-      return IconCatalog.PIXEL_PREFIX
-          + candidate.substring(IconCatalog.PIXEL_PREFIX.length()).toLowerCase(Locale.ROOT);
+  /** Parses an RGB hex color such as FF0000, #FF0000 or 0xFF0000; returns null when the value is not a color. */
+  public static Color parseColor(String value) {
+    String hex = bareHex(value);
+    if (hex == null) {
+      return null;
     }
 
-    return candidate.toUpperCase(Locale.ROOT);
+    int rgb = Integer.parseInt(hex, 16);
+    return new Color(
+        ((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F);
   }
 
-  /**
-   * Parses an RGB hex color such as FF0000, #FF0000 or 0xFF0000; returns null when the value is not
-   * a color.
-   */
-  public static Color parseColor(String value) {
+  /** Strips an optional # or 0x prefix and returns the six RGB digits, or null when the value is not a colour. */
+  private static String bareHex(String value) {
     if (value == null) {
       return null;
     }
@@ -141,29 +147,30 @@ public class ConfigParser {
       hex = hex.substring(2);
     }
 
-    if (!hex.matches("[0-9a-fA-F]{6}")) {
-      return null;
-    }
+    return hex.matches("[0-9a-fA-F]{6}") ? hex : null;
+  }
 
-    int rgb = Integer.parseInt(hex, 16);
-    return new Color(
-        ((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F);
+  /** Opaque ARGB colour for a hex value, or opaque white when the value is not a colour. */
+  public static int colorArgb(String value) {
+    String hex = bareHex(value);
+    return 0xFF000000 | (hex == null ? 0xFFFFFF : Integer.parseInt(hex, 16));
+  }
+
+  /** ARGB colour of auto-contrast text for a bezel colour. */
+  public static int contrastArgb(String value) {
+    return IconCatalog.contrastArgb(colorArgb(value) & 0xFFFFFF);
+  }
+
+  /** True when a bezel colour is bright enough to need dark text and icons. */
+  public static boolean isLightColor(String value) {
+    String hex = bareHex(value);
+    return hex != null && IconCatalog.needsDarkForeground(Integer.parseInt(hex, 16));
   }
 
   /** Returns a bare uppercase six-digit RGB colour, or FFFFFF when the value is not a colour. */
   public static String normalizeColor(String value) {
-    if (parseColor(value) == null) {
-      return "FFFFFF";
-    }
-
-    String hex = value.trim();
-    if (hex.startsWith("#")) {
-      hex = hex.substring(1);
-    } else if (hex.startsWith("0x") || hex.startsWith("0X")) {
-      hex = hex.substring(2);
-    }
-
-    return hex.toUpperCase(Locale.ROOT);
+    String hex = bareHex(value);
+    return hex == null ? "FFFFFF" : hex.toUpperCase(Locale.ROOT);
   }
 
   public static String serialize(TouchBarButtonConfig config) {

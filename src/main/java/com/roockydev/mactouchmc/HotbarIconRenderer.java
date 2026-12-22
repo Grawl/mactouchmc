@@ -57,10 +57,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
-/**
- * Renders inventory-style item icons from the game's own baked item models so the Touch Bar hotbar
- * matches the screen.
- */
+/** Renders inventory-style item icons from the game's own baked item models so the Touch Bar hotbar matches the screen. */
 public final class HotbarIconRenderer {
   private HotbarIconRenderer() {}
 
@@ -472,10 +469,7 @@ public final class HotbarIconRenderer {
     return null;
   }
 
-  /**
-   * Captures model and model-part submissions from special item renderers so entity-model icons can
-   * be rasterized too.
-   */
+  /** Captures model and model-part submissions from special item renderers so entity-model icons can be rasterized too. */
   private static final class CaptureQueue implements OrderedRenderCommandQueue {
     private final List<Quad> quads;
     private final Map<Identifier, NativeImage> textures;

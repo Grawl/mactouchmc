@@ -1,7 +1,6 @@
 package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.IconCatalog;
-import com.roockydev.mactouchmc.Lang;
 import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
@@ -13,9 +12,10 @@ import com.thizzer.jtouchbar.JTouchBar;
 import com.thizzer.jtouchbar.common.Color;
 import com.thizzer.jtouchbar.common.ImagePosition;
 import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
+/** Custom buttons bar: a close button plus the configured buttons, with labels hidden when the bar is tight. */
 public class CustomLayout extends BaseLayout {
   private final MacTouchMC mod;
 
@@ -29,41 +29,53 @@ public class CustomLayout extends BaseLayout {
     TBButtonWidget backWidget =
         new TBButtonWidget(
             "back",
-            new TBButton(ButtonType.MOMENTARY_PUSH_IN).setTitle(Lang.tr("mactouchmc.button.back")));
+            new TBButton(ButtonType.MOMENTARY_PUSH_IN)
+                .setImage(IconCatalog.image("pixel:close"))
+                .setImagePosition(ImagePosition.ONLY)
+                .setPreferredWidth((int) CustomBarLayout.BACK_WIDTH));
     backWidget
         .getView()
         .setAction(view -> LayoutManager.getInstance().setLayout(this.mod.getInGameLayout()));
     this.addWidget(backWidget);
-    List<String> defs = ModConfig.getInstance().buttonDefinitions;
 
-    for (int definitionIndex = 0; definitionIndex < defs.size(); definitionIndex++) {
-      String def = defs.get(definitionIndex);
-      TouchBarButtonConfig btnConfig = ConfigParser.parse(def);
+    List<TouchBarButtonConfig> configs = new ArrayList<>();
+    List<String> names = new ArrayList<>();
+    for (String definition : ModConfig.getInstance().buttonDefinitions) {
+      TouchBarButtonConfig config = ConfigParser.parse(definition);
+      if (config.keyId >= 0 && config.keyId <= TouchBarButtonConfig.MAX_KEY_ID) {
+        configs.add(config);
+        names.add(config.name);
+      }
+    }
+
+    CustomBarLayout.Fit fit = CustomBarLayout.fit(names);
+    for (int index = 0; index < configs.size(); index++) {
+      TouchBarButtonConfig config = configs.get(index);
       ButtonType type =
-          btnConfig.type == TouchBarButtonConfig.ActionType.TOGGLE
+          config.type == TouchBarButtonConfig.ActionType.TOGGLE
               ? ButtonType.ON_OFF
               : ButtonType.MOMENTARY_PUSH_IN;
-      TBButton builder =
-          new TBButton(type)
-              .setTitle(btnConfig.name)
-              .setImage(IconCatalog.image(btnConfig.icon))
-              .setImagePosition(ImagePosition.LEFT);
-      Color color = ConfigParser.parseColor(btnConfig.color);
-      if (color != null) {
-        builder.setColor(color);
+      Color bezel = ConfigParser.parseColor(config.color);
+      boolean dark = ConfigParser.isLightColor(config.color);
+      TBButton builder = new TBButton(type).setImage(IconCatalog.image(config.icon, dark));
+      if (fit.mode() == CustomBarLayout.Mode.FULL) {
+        builder.setTitle(config.name).setImagePosition(ImagePosition.LEFT);
+      } else {
+        builder.setImagePosition(ImagePosition.ONLY).setPreferredWidth((int) fit.width(index));
       }
 
+      if (dark) {
+        builder.setTitleColor(IconCatalog.DARK_FOREGROUND);
+      }
+
+      if (bezel != null) {
+        builder.setColor(bezel);
+      }
+
+      int keyId = config.keyId;
       TBButtonWidget widget =
           new TBButtonWidget(
-              "custom_"
-                  + definitionIndex
-                  + "_"
-                  + btnConfig.name.toLowerCase(Locale.ROOT).replace(" ", "_"),
-              builder);
-      int keyId =
-          btnConfig.keyId >= 0 && btnConfig.keyId <= TouchBarButtonConfig.MAX_KEY_ID
-              ? btnConfig.keyId
-              : 0;
+              "custom_" + index + "_" + config.name.toLowerCase().replace(" ", "_"), builder);
       widget
           .getView()
           .setAction(

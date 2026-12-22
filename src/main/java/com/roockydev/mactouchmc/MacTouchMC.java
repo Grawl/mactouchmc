@@ -48,8 +48,7 @@ public class MacTouchMC implements ClientModInitializer {
               () -> {
                 try {
                   Helper.init(this);
-                  Logger.log(Level.INFO, "Loading icons from assets/mactouchmc/icons...");
-                  Icons.init();
+                  Logger.log(Level.INFO, "Loading icons from textures/gui/icons/pixel...");
                   Logger.log(Level.INFO, "Creating TouchBar layouts...");
                   LayoutManager layoutManager = LayoutManager.getInstance();
                   this.buildLayouts();
@@ -126,7 +125,6 @@ public class MacTouchMC implements ClientModInitializer {
 
   public void reload() {
     Logger.log(Level.INFO, "Reloading MACtouchMC assets and layouts...");
-    Icons.reload();
     this.buildLayouts();
     LayoutManager layoutManager = LayoutManager.getInstance();
     Screens active = Screens.getActive();
@@ -143,11 +141,7 @@ public class MacTouchMC implements ClientModInitializer {
     Logger.log(Level.INFO, "Reload complete.");
   }
 
-  /**
-   * Screens where the custom buttons should replace the normal bar so virtual keys can be bound.
-   * Minecraft screens are matched by type: at runtime their class names are intermediary, so a name
-   * check misses them.
-   */
+  /** Screens where the custom buttons replace the normal bar so virtual keys can be bound; Minecraft screens are matched by type because their runtime names are intermediary. */
   private static boolean isConfigScreen(Screen screen) {
     if (screen == null) {
       return false;
@@ -168,7 +162,7 @@ public class MacTouchMC implements ClientModInitializer {
     this.menuLayout = new MenuLayout();
     this.debugLayout = new DebugLayout(this);
     this.customLayout = new CustomLayout(this);
-    ActionsLayout actionsLayout = new ActionsLayout();
+    ActionsLayout actionsLayout = new ActionsLayout(this);
     this.inGameLayout = new InGameLayout(actionsLayout, this.debugLayout, this.customLayout);
   }
 
@@ -186,15 +180,7 @@ public class MacTouchMC implements ClientModInitializer {
     }
   }
 
-  public CustomLayout getCustomLayout() {
-    return this.customLayout;
-  }
-
   public InGameLayout getInGameLayout() {
     return this.inGameLayout;
-  }
-
-  public MenuLayout getMenuLayout() {
-    return this.menuLayout;
   }
 }

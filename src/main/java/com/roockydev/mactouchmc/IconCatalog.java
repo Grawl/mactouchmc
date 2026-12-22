@@ -1,7 +1,13 @@
 package com.roockydev.mactouchmc;
 
+import com.thizzer.jtouchbar.common.Color;
 import com.thizzer.jtouchbar.common.Image;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -12,25 +18,58 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import javax.imageio.ImageIO;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.Level;
 
-/**
- * Resolves custom button icons: built-in {@link Icons} names and the bundled Pixelarticons pack
- * ({@code pixel:<name>}).
- */
+/** Single source of icons: the bundled Pixelarticons pack, legacy config aliases and contrast helpers. */
 public final class IconCatalog {
   public static final String PIXEL_PREFIX = "pixel:";
-  public static final String DEFAULT_ICON = "TOGGLE_HUD";
+  public static final String DEFAULT_ICON = "pixel:eye";
+  public static final Color DARK_FOREGROUND =
+      new Color(18.0F / 255.0F, 18.0F / 255.0F, 22.0F / 255.0F);
   private static final String PIXEL_INDEX = "/assets/mactouchmc/pixel_icons.txt";
-  private static final String ICON_DIRECTORY = "textures/gui/icons/";
+  private static final String ICON_DIRECTORY = "textures/gui/icons/pixel/";
+  private static final int ICON_SOURCE_SIZE = 24;
+  private static final int TOUCH_BAR_SCALE = 2;
+  private static final int TOUCH_BAR_DPI = 144;
+  private static final float DARK_FOREGROUND_THRESHOLD = 0.55F;
+  private static final Map<String, String> LEGACY_ALIASES = legacyAliases();
 
   private static List<String> pixelNames;
-  private static final Map<String, Image> pixelImages = new HashMap<>();
+  private static final Map<String, Image> images = new HashMap<>();
 
   private IconCatalog() {}
+
+  private static Map<String, String> legacyAliases() {
+    Map<String, String> aliases = new HashMap<>();
+    aliases.put("GAME_SWAP_HANDS", "arrows-horizontal");
+    aliases.put("TOGGLE_HUD", "eye");
+    aliases.put("SCREENSHOT", "camera");
+    aliases.put("DEBUG_SCREEN", "bug");
+    aliases.put("CUSTOM_BUTTONS", "gamepad");
+    aliases.put("F3_HELP", "info-box");
+    aliases.put("F3_RELOAD_CHUNKS", "reload");
+    aliases.put("F3_SHOW_HITBOXES", "frame");
+    aliases.put("F3_COPY_LOCATION", "map-pin");
+    aliases.put("F3_CLEAR_CHAT", "trash");
+    aliases.put("F3_CYCLE_RENDER_DISTANCE", "expand");
+    aliases.put("F3_SHOW_CHUNK_BOUNDARIES", "grid-2x2-2");
+    aliases.put("F3_ADVANCED_TOOLTIPS", "info-box");
+    aliases.put("F3_COPY_DATA", "copy");
+    aliases.put("F3_CYCLE_GAMEMODE", "shuffle");
+    aliases.put("F3_TOGGLE_AUTO_PAUSE", "pause");
+    aliases.put("F3_PAUSE_WITHOUT_PAUSE_MENU", "pause");
+    aliases.put("F3_RELOAD_RESOURCE_PACKS", "refresh");
+    aliases.put("DISABLE_SHADERS", "power-off");
+    aliases.put("CYCLE_CAMERA", "camera");
+    aliases.put("STREAM_ON_OF", "video");
+    aliases.put("PAUSE_STREAM", "pause");
+    aliases.put("TOGGLE_FULLSCREEN", "expand");
+    return Collections.unmodifiableMap(aliases);
+  }
 
   /** Names of the bundled pixel icons, without the {@code pixel:} prefix. */
   public static List<String> pixelNames() {
@@ -41,19 +80,9 @@ public final class IconCatalog {
     return pixelNames;
   }
 
-  public static List<String> builtinNames() {
-    List<String> names = new ArrayList<>();
-
-    for (Icons icon : Icons.values()) {
-      names.add(icon.name());
-    }
-
-    return names;
-  }
-
-  /** Every selectable icon key: built-in names first, then {@code pixel:<name>}. */
+  /** Every selectable icon key in the picker: {@code pixel:<name>}. */
   public static List<String> allKeys() {
-    List<String> keys = new ArrayList<>(builtinNames());
+    List<String> keys = new ArrayList<>();
 
     for (String name : pixelNames()) {
       keys.add(PIXEL_PREFIX + name);
@@ -62,107 +91,142 @@ public final class IconCatalog {
     return keys;
   }
 
+  /** True for a bundled pixel icon, a legacy built-in name or a legacy config alias. */
   public static boolean isIcon(String key) {
     if (key == null || key.isBlank()) {
       return false;
     }
 
-    if (key.startsWith(PIXEL_PREFIX)) {
-      return pixelNames().contains(key.substring(PIXEL_PREFIX.length()));
+    String candidate = key.trim();
+    if (candidate.regionMatches(true, 0, PIXEL_PREFIX, 0, PIXEL_PREFIX.length())) {
+      return pixelNames()
+          .contains(candidate.substring(PIXEL_PREFIX.length()).toLowerCase(Locale.ROOT));
     }
 
-    try {
-      Icons.valueOf(key);
-      return true;
-    } catch (IllegalArgumentException error) {
-      return false;
-    }
+    return LEGACY_ALIASES.containsKey(candidate.toUpperCase(Locale.ROOT));
   }
 
+  /** Returns a canonical {@code pixel:<name>} key; legacy names are mapped to pack icons and unknown values fall back. */
   public static String normalize(String key) {
-    return isIcon(key) ? key : DEFAULT_ICON;
-  }
-
-  /** Short label for the editor: the pixel icon name, or the built-in name. */
-  public static String displayName(String key) {
-    return key.startsWith(PIXEL_PREFIX) ? key.substring(PIXEL_PREFIX.length()) : key;
-  }
-
-  /** Touch Bar image for a button icon: 32 px content inside the 44 px button canvas. */
-  public static Image image(String key) {
-    String normalized = normalize(key);
-    if (normalized.startsWith(PIXEL_PREFIX)) {
-      String name = normalized.substring(PIXEL_PREFIX.length());
-      Image cached = pixelImages.get(name);
-      if (cached != null) {
-        return cached;
-      }
-
-      String path = "/assets/mactouchmc/" + texturePath(normalized);
-      try (InputStream stream = IconCatalog.class.getResourceAsStream(path)) {
-        if (stream == null) {
-          Logger.log(Level.ERROR, "Stream null for " + path);
-          return Icons.valueOf(DEFAULT_ICON).getIcon();
+    if (key != null) {
+      String candidate = key.trim();
+      if (candidate.regionMatches(true, 0, PIXEL_PREFIX, 0, PIXEL_PREFIX.length())) {
+        String name = candidate.substring(PIXEL_PREFIX.length()).toLowerCase(Locale.ROOT);
+        if (pixelNames().contains(name)) {
+          return PIXEL_PREFIX + name;
         }
-
-        Image image = Icons.scaleIcon(stream);
-        pixelImages.put(name, image);
-        return image;
-      } catch (IOException error) {
-        Logger.log(Level.ERROR, "Unable to load pixel icon " + name + ".", error);
-        return Icons.valueOf(DEFAULT_ICON).getIcon();
+      } else {
+        String alias = LEGACY_ALIASES.get(candidate.toUpperCase(Locale.ROOT));
+        if (alias != null) {
+          return PIXEL_PREFIX + alias;
+        }
       }
     }
 
-    return Icons.valueOf(normalized).getIcon();
+    return DEFAULT_ICON;
   }
 
-  /** Texture identifier for drawing the icon on a Minecraft screen. */
+  /** Short label for the editor: the pixel icon name without the prefix. */
+  public static String displayName(String key) {
+    String normalized = normalize(key);
+    return normalized.substring(PIXEL_PREFIX.length());
+  }
+
+  /** Texture identifier of the 24 px source icon used by Minecraft screens. */
   public static Identifier texture(String key) {
-    return Identifier.of("mactouchmc", texturePath(normalize(key)));
+    return Identifier.of("mactouchmc", ICON_DIRECTORY + displayName(key) + ".png");
   }
 
-  /**
-   * Pixel size of the icon texture: 24 for Pixelarticons and CUSTOM_BUTTONS, 16 for the other
-   * built-ins.
-   */
-  public static int textureSize(String key) {
-    String normalized = normalize(key);
-    if (normalized.startsWith(PIXEL_PREFIX) || "CUSTOM_BUTTONS".equals(normalized)) {
-      return 24;
-    }
-
-    return 16;
-  }
-
-  /**
-   * Draws the whole icon at {@code size}x{@code size} screen pixels, scaling the texture without
-   * cropping.
-   */
+  /** Draws the whole 24 px source icon at {@code size}x{@code size} screen pixels without cropping. */
   public static void draw(DrawContext context, String key, int x, int y, int size) {
-    String normalized = normalize(key);
-    int source = textureSize(normalized);
     context.drawTexture(
         RenderPipelines.GUI_TEXTURED,
-        texture(normalized),
+        texture(key),
         x,
         y,
         0.0F,
         0.0F,
         size,
         size,
-        source,
-        source,
-        source,
-        source);
+        ICON_SOURCE_SIZE,
+        ICON_SOURCE_SIZE,
+        ICON_SOURCE_SIZE,
+        ICON_SOURCE_SIZE);
   }
 
-  private static String texturePath(String key) {
-    if (key.startsWith(PIXEL_PREFIX)) {
-      return ICON_DIRECTORY + "pixel/" + key.substring(PIXEL_PREFIX.length()) + ".png";
+  /** White Touch Bar image for a button icon, rendered as a crisp 2x image at 144 dpi. */
+  public static Image image(String key) {
+    return image(key, false);
+  }
+
+  /** Touch Bar image for a button icon; {@code dark} turns white pixels dark for light bezel colours. */
+  public static Image image(String key, boolean dark) {
+    String normalized = normalize(key);
+    String cacheKey = (dark ? "dark:" : "light:") + normalized;
+    Image cached = images.get(cacheKey);
+    if (cached != null) {
+      return cached;
     }
 
-    return ICON_DIRECTORY + key.toLowerCase(Locale.ROOT) + ".png";
+    String path = "/assets/mactouchmc/" + ICON_DIRECTORY + displayName(normalized) + ".png";
+    try (InputStream stream = IconCatalog.class.getResourceAsStream(path)) {
+      if (stream == null) {
+        Logger.log(Level.ERROR, "Missing pixel icon image " + path);
+        return new Image(new byte[0]);
+      }
+
+      byte[] png = toTouchBarPng(stream.readAllBytes(), dark);
+      Image image = new Image(new ByteArrayInputStream(png));
+      images.put(cacheKey, image);
+      return image;
+    } catch (IOException error) {
+      Logger.log(Level.ERROR, "Unable to load pixel icon " + normalized + ".", error);
+      return new Image(new byte[0]);
+    }
+  }
+
+  /** True when a bright bezel colour needs dark text and dark icons. */
+  public static boolean needsDarkForeground(int rgb) {
+    float red = ((rgb >> 16) & 0xFF) / 255.0F;
+    float green = ((rgb >> 8) & 0xFF) / 255.0F;
+    float blue = (rgb & 0xFF) / 255.0F;
+    float luminance = 0.2126F * red + 0.7152F * green + 0.0722F * blue;
+    return luminance > DARK_FOREGROUND_THRESHOLD;
+  }
+
+  /** ARGB colour of the auto-contrast text for a bezel colour. */
+  public static int contrastArgb(int rgb) {
+    return needsDarkForeground(rgb) ? 0xFF121216 : 0xFFFFFFFF;
+  }
+
+  private static byte[] toTouchBarPng(byte[] source, boolean dark) throws IOException {
+    BufferedImage original = ImageIO.read(new ByteArrayInputStream(source));
+    if (original == null) {
+      return new byte[0];
+    }
+
+    int size = original.getWidth() * TOUCH_BAR_SCALE;
+    BufferedImage scaled = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D graphics = scaled.createGraphics();
+    graphics.setRenderingHint(
+        RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+    graphics.drawImage(original, 0, 0, size, size, null);
+    graphics.dispose();
+    if (dark) {
+      for (int y = 0; y < size; y++) {
+        for (int x = 0; x < size; x++) {
+          int pixel = scaled.getRGB(x, y);
+          int alpha = pixel >>> 24;
+          if (alpha > 0) {
+            scaled.setRGB(x, y, (alpha << 24) | 0x121216);
+          }
+        }
+      }
+    }
+
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    ImageIO.write(scaled, "png", output);
+    return PngDpi.withDpi(output.toByteArray(), TOUCH_BAR_DPI);
   }
 
   private static List<String> loadPixelNames() {

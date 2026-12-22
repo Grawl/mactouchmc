@@ -1,8 +1,7 @@
 package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.HotbarIconRenderer;
-import com.roockydev.mactouchmc.Icons;
-import com.roockydev.mactouchmc.Lang;
+import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.Logger;
 import com.roockydev.mactouchmc.PngDpi;
 import com.roockydev.mactouchmc.TBButton;
@@ -44,8 +43,8 @@ public class InGameLayout extends BaseLayout {
   public InGameLayout(
       ActionsLayout actionsLayout, DebugLayout debugLayout, CustomLayout customLayout) {
     super("inGame");
-    this.initHotbar();
     this.initCustomButton(customLayout);
+    this.initHotbar();
     this.initActionsPopover(actionsLayout);
     this.initDebugPopover(debugLayout);
   }
@@ -64,14 +63,11 @@ public class InGameLayout extends BaseLayout {
     }
   }
 
-  /**
-   * The buttons editor entry: an icon-only button next to the hotbar so the ellipsis popover stays
-   * small.
-   */
+  /** The buttons editor entry: a gamepad icon to the left of the hotbar slots. */
   private void initCustomButton(CustomLayout customLayout) {
     TBButton builder =
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-            .setIcon(Icons.CUSTOM_BUTTONS)
+            .setImage(IconCatalog.image("pixel:gamepad"))
             .setImagePosition(ImagePosition.ONLY)
             .setPreferredWidth(SLOT_WIDTH);
     TBButtonWidget widget = new TBButtonWidget("custom_menu", builder);
@@ -98,15 +94,14 @@ public class InGameLayout extends BaseLayout {
     this.touchBar.addItem(popover);
   }
 
-  /**
-   * Opens the F3 debug actions; a top-level popover because AppKit closes a popover nested in
-   * another popover right away.
-   */
+  /** Opens the F3 debug actions; a top-level popover because AppKit closes a popover nested in another popover right away. */
   private void initDebugPopover(DebugLayout debugLayout) {
     PopoverTouchBarItem popover = new PopoverTouchBarItem("debug_popover");
     popover.setCollapsedRepresentation(
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-            .setTitle(Lang.tr("mactouchmc.button.debug"))
+            .setImage(IconCatalog.image("pixel:bug"))
+            .setImagePosition(ImagePosition.ONLY)
+            .setPreferredWidth(SLOT_WIDTH)
             .build());
     popover.setShowsCloseButton(true);
     popover.setPopoverTouchBar(debugLayout.getTouchBar());
@@ -137,10 +132,7 @@ public class InGameLayout extends BaseLayout {
     }
   }
 
-  /**
-   * Mirrors the nine hotbar stacks on the Touch Bar and highlights the selected slot. Safe to call
-   * every tick.
-   */
+  /** Mirrors the nine hotbar stacks on the Touch Bar and highlights the selected slot. Safe to call every tick. */
   public void updateHotbar() {
     PlayerInventory inventory = this.mcc.player == null ? null : this.mcc.player.getInventory();
     int selected = inventory == null ? -1 : inventory.getSelectedSlot();
@@ -170,10 +162,7 @@ public class InGameLayout extends BaseLayout {
     }
   }
 
-  /**
-   * Compass, clock and recovery compass models depend on the world or player state and are
-   * re-rendered once a second.
-   */
+  /** Compass, clock and recovery compass models depend on the world or player state and are re-rendered once a second. */
   private static boolean isDynamic(String itemId) {
     return "minecraft:compass".equals(itemId)
         || "minecraft:clock".equals(itemId)

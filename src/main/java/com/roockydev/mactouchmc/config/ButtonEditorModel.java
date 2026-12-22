@@ -52,12 +52,6 @@ public class ButtonEditorModel {
     }
   }
 
-  public void selectNext() {
-    if (!this.buttons.isEmpty()) {
-      this.selectedIndex = (this.selectedIndex + 1) % this.buttons.size();
-    }
-  }
-
   public void addButton() {
     TouchBarButtonConfig config = new TouchBarButtonConfig();
     config.name = this.newButtonName;
@@ -105,10 +99,7 @@ public class ButtonEditorModel {
     return TouchBarButtonConfig.MAX_KEY_ID;
   }
 
-  /**
-   * Writes the form fields into the selected button; blank names, unknown icons and bad colours
-   * fall back.
-   */
+  /** Writes the form fields into the selected button; blank names, unknown icons and bad colours fall back. */
   public void updateSelected(
       String name, String icon, String color, TouchBarButtonConfig.ActionType type, int keyId) {
     TouchBarButtonConfig config = this.selected();
@@ -139,9 +130,7 @@ public class ButtonEditorModel {
     return ModConfig.normalizeDefinitions(this.definitions());
   }
 
-  /**
-   * Rebuilds the buttons from the normalised definitions so the form shows the assigned key ids.
-   */
+  /** Rebuilds the buttons from the normalised definitions so the form shows the assigned key ids. */
   public void applyNormalized() {
     List<String> normalized = this.normalizedDefinitions();
     this.buttons.clear();

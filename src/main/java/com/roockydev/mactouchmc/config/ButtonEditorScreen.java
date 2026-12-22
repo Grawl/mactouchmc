@@ -11,10 +11,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 
-/**
- * Form editor for the custom Touch Bar buttons: button list, name, icon, colour, press/toggle and
- * virtual key.
- */
+/** Form editor for custom Touch Bar buttons: button list, name, icon, colour, press/toggle and virtual key. */
 public class ButtonEditorScreen extends Screen {
   private static final int PANEL_WIDTH = 440;
   private static final int LIST_WIDTH = 118;
@@ -23,15 +20,11 @@ public class ButtonEditorScreen extends Screen {
   private static final int LIST_ROW_STEP = 18;
   private static final int LABEL_X_OFFSET = 128;
   private static final int CONTROL_X_OFFSET = 192;
-  private static final int CONTROL_WIDTH = 244;
   private static final int KEY_COLUMNS = 7;
   private static final int KEY_BUTTON_WIDTH = 36;
   private static final int KEY_BUTTON_HEIGHT = 18;
-  private static final int KEY_ROW_TOP = 182;
-  private static final int KEY_ROW_STEP = 20;
-  private static final int COLOR_ROW_TOP = 92;
+  private static final int KEY_COLUMN_STEP = 38;
   private static final int PALETTE_TOP = 118;
-  private static final int PALETTE_STEP = 18;
   private static final String[] PALETTE = {
     "000000", "FFFFFF", "808080", "C0C0C0", "FF0000", "FF8000", "FFFF00", "80FF00",
     "00FF00", "00FF80", "00FFFF", "0080FF", "0000FF", "8000FF", "FF00FF", "FF0080"
@@ -47,12 +40,7 @@ public class ButtonEditorScreen extends Screen {
   private int draftIndex = -1;
   private String status;
 
-  private TextFieldWidget nameField;
   private TextFieldWidget colorField;
-  private ButtonWidget iconButton;
-  private ButtonWidget typeButton;
-  private ButtonWidget deleteButton;
-  private ButtonWidget addButton;
   private final List<ButtonWidget> listButtons = new ArrayList<>();
   private final List<ButtonWidget> keyButtons = new ArrayList<>();
 
@@ -63,7 +51,69 @@ public class ButtonEditorScreen extends Screen {
         new ButtonEditorModel(
             ModConfig.getInstance().buttonDefinitions,
             Lang.tr("mactouchmc.editor.new_button"),
-            IconCatalog.DEFAULT_ICON);
+            "pixel:gamepad");
+  }
+
+  private boolean compact() {
+    return this.height < 280;
+  }
+
+  private int panelWidth() {
+    return Math.min(PANEL_WIDTH, this.width - 16);
+  }
+
+  private int panelLeft() {
+    return (this.width - this.panelWidth()) / 2;
+  }
+
+  private int controlWidth() {
+    return this.panelWidth() - CONTROL_X_OFFSET - 4;
+  }
+
+  private int bottomY() {
+    return Math.max(196, this.height - 28);
+  }
+
+  private int listStep() {
+    return Math.min(
+        LIST_ROW_STEP,
+        Math.max(13, (this.bottomY() - LIST_TOP - 2) / Math.max(1, this.model.size())));
+  }
+
+  private int paletteStep() {
+    return this.panelWidth() >= 436 ? 18 : 17;
+  }
+
+  private int yName() {
+    return this.compact() ? 30 : 32;
+  }
+
+  private int yIcon() {
+    return this.compact() ? 56 : 60;
+  }
+
+  private int yColor() {
+    return this.compact() ? 84 : 92;
+  }
+
+  private int yPalette() {
+    return this.compact() ? 106 : PALETTE_TOP;
+  }
+
+  private int yType() {
+    return this.compact() ? 128 : 142;
+  }
+
+  private int yKeyLabel() {
+    return this.compact() ? 150 : 170;
+  }
+
+  private int yKeyRow() {
+    return this.compact() ? 162 : 182;
+  }
+
+  private int keyRowStep() {
+    return this.compact() ? 18 : 20;
   }
 
   @Override
@@ -75,71 +125,90 @@ public class ButtonEditorScreen extends Screen {
     this.listButtons.clear();
     this.keyButtons.clear();
     int left = this.panelLeft();
+    int panelWidth = this.panelWidth();
     int bottom = this.bottomY();
     boolean hasSelection = this.model.selected() != null;
 
+    int listStep = this.listStep();
     for (int index = 0; index < this.model.size(); index++) {
       int buttonIndex = index;
       String label = this.textRenderer.trimToWidth(this.model.button(index).name, LIST_WIDTH - 10);
       ButtonWidget row =
           ButtonWidget.builder(Text.literal(label), button -> this.selectButton(buttonIndex))
-              .position(left, LIST_TOP + index * LIST_ROW_STEP)
-              .size(LIST_WIDTH, LIST_ROW_HEIGHT)
+              .position(left, LIST_TOP + index * listStep)
+              .size(LIST_WIDTH, listStep - 1)
               .build();
       this.listButtons.add(row);
       this.addDrawableChild(row);
     }
 
-    this.addButton =
+    ButtonWidget addButton =
         ButtonWidget.builder(Text.translatable("mactouchmc.editor.add"), button -> this.addButton())
             .position(left, bottom)
-            .size(76, 20)
+            .size(70, 20)
             .build();
-    this.addButton.active = this.model.size() <= TouchBarButtonConfig.MAX_KEY_ID;
-    this.addDrawableChild(this.addButton);
-    this.deleteButton =
+    addButton.active = this.model.size() <= TouchBarButtonConfig.MAX_KEY_ID;
+    this.addDrawableChild(addButton);
+    ButtonWidget deleteButton =
         ButtonWidget.builder(
                 Text.translatable("mactouchmc.editor.delete"), button -> this.removeButton())
-            .position(left + 80, bottom)
-            .size(76, 20)
+            .position(left + 74, bottom)
+            .size(70, 20)
             .build();
-    this.deleteButton.active = hasSelection;
-    this.addDrawableChild(this.deleteButton);
+    deleteButton.active = hasSelection;
+    this.addDrawableChild(deleteButton);
+    this.addDrawableChild(
+        ButtonWidget.builder(
+                Text.translatable("mactouchmc.editor.save"), button -> this.save(false))
+            .position(left + panelWidth - 168, bottom)
+            .size(80, 20)
+            .build());
+    this.addDrawableChild(
+        ButtonWidget.builder(Text.translatable("mactouchmc.editor.done"), button -> this.save(true))
+            .position(left + panelWidth - 84, bottom)
+            .size(80, 20)
+            .build());
 
     if (hasSelection) {
-      this.nameField =
+      int controlX = left + CONTROL_X_OFFSET;
+      int controlWidth = this.controlWidth();
+      TextFieldWidget nameField =
           new TextFieldWidget(
-              this.textRenderer, left + CONTROL_X_OFFSET, 32, CONTROL_WIDTH, 20, Text.empty());
-      this.nameField.setMaxLength(48);
-      this.nameField.setText(this.draftName);
-      this.nameField.setChangedListener(value -> this.draftName = value);
-      this.addDrawableChild(this.nameField);
+              this.textRenderer, controlX, this.yName(), controlWidth, 20, Text.empty());
+      nameField.setMaxLength(48);
+      nameField.setText(this.draftName);
+      nameField.setChangedListener(value -> this.draftName = value);
+      this.addDrawableChild(nameField);
 
-      this.iconButton =
+      ButtonWidget iconButton =
           ButtonWidget.builder(this.iconText(), button -> this.openIconPicker())
-              .position(left + CONTROL_X_OFFSET + 30, 62)
-              .size(CONTROL_WIDTH - 30, 20)
+              .position(controlX + 30, this.yIcon() + 2)
+              .size(controlWidth - 30, 20)
               .build();
-      this.addDrawableChild(this.iconButton);
+      this.addDrawableChild(iconButton);
 
       this.colorField =
-          new TextFieldWidget(
-              this.textRenderer, left + CONTROL_X_OFFSET, COLOR_ROW_TOP, 70, 20, Text.empty());
+          new TextFieldWidget(this.textRenderer, controlX, this.yColor(), 70, 20, Text.empty());
       this.colorField.setMaxLength(8);
       this.colorField.setText(this.draftColor);
       this.colorField.setChangedListener(value -> this.draftColor = value);
       this.addDrawableChild(this.colorField);
+      this.addDrawableChild(
+          ButtonWidget.builder(Text.empty(), button -> this.openColorPicker())
+              .position(controlX + 78, this.yColor())
+              .size(20, 20)
+              .build());
 
       for (int index = 0; index < PALETTE.length; index++) {
         String hex = PALETTE[index];
         this.addDrawableChild(
             ButtonWidget.builder(Text.empty(), button -> this.setColor(hex))
-                .position(left + LABEL_X_OFFSET + index * PALETTE_STEP, PALETTE_TOP)
+                .position(left + LABEL_X_OFFSET + index * this.paletteStep(), this.yPalette())
                 .size(16, 16)
                 .build());
       }
 
-      this.typeButton =
+      ButtonWidget typeButton =
           ButtonWidget.builder(
                   this.typeText(),
                   button -> {
@@ -149,49 +218,26 @@ public class ButtonEditorScreen extends Screen {
                             : TouchBarButtonConfig.ActionType.PRESS;
                     button.setMessage(this.typeText());
                   })
-              .position(left + CONTROL_X_OFFSET, 142)
-              .size(120, 20)
+              .position(controlX, this.yType())
+              .size(140, 20)
               .build();
-      this.addDrawableChild(this.typeButton);
+      this.addDrawableChild(typeButton);
 
       for (int keyId = 0; keyId <= TouchBarButtonConfig.MAX_KEY_ID; keyId++) {
         int key = keyId;
         ButtonWidget keyButton =
             ButtonWidget.builder(Text.literal("F" + (13 + key)), button -> this.draftKeyId = key)
                 .position(
-                    left + LABEL_X_OFFSET + (keyId % KEY_COLUMNS) * (KEY_BUTTON_WIDTH + 2),
-                    KEY_ROW_TOP + (keyId / KEY_COLUMNS) * KEY_ROW_STEP)
+                    left + LABEL_X_OFFSET + (keyId % KEY_COLUMNS) * KEY_COLUMN_STEP,
+                    this.yKeyRow() + (keyId / KEY_COLUMNS) * this.keyRowStep())
                 .size(KEY_BUTTON_WIDTH, KEY_BUTTON_HEIGHT)
                 .build();
         this.keyButtons.add(keyButton);
         this.addDrawableChild(keyButton);
       }
     } else {
-      this.nameField = null;
       this.colorField = null;
-      this.iconButton = null;
-      this.typeButton = null;
     }
-
-    this.addDrawableChild(
-        ButtonWidget.builder(
-                Text.translatable("mactouchmc.editor.save"), button -> this.save(false))
-            .position(left + 266, bottom)
-            .size(82, 20)
-            .build());
-    this.addDrawableChild(
-        ButtonWidget.builder(Text.translatable("mactouchmc.editor.done"), button -> this.save(true))
-            .position(left + 352, bottom)
-            .size(82, 20)
-            .build());
-  }
-
-  private int panelLeft() {
-    return Math.max(8, (this.width - PANEL_WIDTH) / 2);
-  }
-
-  private int bottomY() {
-    return Math.max(232, this.height - 28);
   }
 
   private void syncDrafts() {
@@ -256,8 +302,24 @@ public class ButtonEditorScreen extends Screen {
     this.client.setScreen(new IconPickerScreen(this, this.draftIcon));
   }
 
+  private void openColorPicker() {
+    this.commitDrafts();
+    this.syncDrafts();
+    this.client.setScreen(new ColorPickerScreen(this, this.draftColor));
+  }
+
   void pickIcon(String key) {
     this.draftIcon = IconCatalog.normalize(key);
+    this.status = null;
+    this.client.setScreen(this);
+  }
+
+  void pickColor(String hex) {
+    this.draftColor = ConfigParser.normalizeColor(hex);
+    if (this.colorField != null) {
+      this.colorField.setText(this.draftColor);
+    }
+
     this.status = null;
     this.client.setScreen(this);
   }
@@ -301,14 +363,6 @@ public class ButtonEditorScreen extends Screen {
                 : "mactouchmc.editor.toggle"));
   }
 
-  private static int colorArgb(String hex) {
-    try {
-      return 0xFF000000 | Integer.parseInt(ConfigParser.normalizeColor(hex), 16);
-    } catch (NumberFormatException error) {
-      return 0xFFFFFFFF;
-    }
-  }
-
   private static void drawOutline(DrawContext context, int x, int y, int width, int height) {
     context.fill(x, y, x + width, y + 2, 0xFFFFFFFF);
     context.fill(x, y + height - 2, x + width, y + height, 0xFFFFFFFF);
@@ -316,16 +370,22 @@ public class ButtonEditorScreen extends Screen {
     context.fill(x + width - 2, y, x + width, y + height, 0xFFFFFFFF);
   }
 
+  private void drawColorSwatch(DrawContext context, int x, int y, String hex) {
+    context.fill(x, y, x + 20, y + 20, ConfigParser.colorArgb(hex));
+    drawOutline(context, x - 1, y - 1, 22, 22);
+    context.drawText(this.textRenderer, "Aa", x + 4, y + 6, ConfigParser.contrastArgb(hex), false);
+  }
+
   @Override
   public void render(DrawContext context, int mouseX, int mouseY, float delta) {
     context.fill(0, 0, this.width, this.height, 0xC0101014);
     int left = this.panelLeft();
+    int panelWidth = this.panelWidth();
     int bottom = this.bottomY();
     context.fill(
-        left - 6, 16, left + PANEL_WIDTH + 6, Math.min(this.height, bottom + 24), 0x90000000);
+        left - 6, 16, left + panelWidth + 6, Math.min(this.height, bottom + 24), 0x90000000);
     context.drawCenteredTextWithShadow(
-        this.textRenderer, this.title, this.width / 2, 4, 0xFFFFFFFF);
-
+        this.textRenderer, this.title, this.width / 2, 2, 0xFFFFFFFF);
     super.render(context, mouseX, mouseY, delta);
 
     boolean hasSelection = this.model.selected() != null;
@@ -334,26 +394,54 @@ public class ButtonEditorScreen extends Screen {
       int controlX = left + CONTROL_X_OFFSET;
       int gray = 0xFFA0A0A0;
       context.drawText(
-          this.textRenderer, Lang.tr("mactouchmc.editor.name"), labelX, 40, gray, false);
+          this.textRenderer,
+          Lang.tr("mactouchmc.editor.name"),
+          labelX,
+          this.yName() + 8,
+          gray,
+          false);
       context.drawText(
-          this.textRenderer, Lang.tr("mactouchmc.editor.icon"), labelX, 72, gray, false);
-      IconCatalog.draw(context, this.draftIcon, controlX, 60, 24);
+          this.textRenderer,
+          Lang.tr("mactouchmc.editor.icon"),
+          labelX,
+          this.yIcon() + 12,
+          gray,
+          false);
+      IconCatalog.draw(context, this.draftIcon, controlX, this.yIcon(), 24);
       context.drawText(
-          this.textRenderer, Lang.tr("mactouchmc.editor.color"), labelX, 98, gray, false);
-      int argb = colorArgb(this.draftColor);
-      context.fill(controlX + 78, COLOR_ROW_TOP, controlX + 98, COLOR_ROW_TOP + 20, argb);
-      drawOutline(context, controlX + 77, COLOR_ROW_TOP - 1, 22, 22);
+          this.textRenderer,
+          Lang.tr("mactouchmc.editor.color"),
+          labelX,
+          this.yColor() + 6,
+          gray,
+          false);
+      drawColorSwatch(context, controlX + 78, this.yColor(), this.draftColor);
       context.drawText(
-          this.textRenderer, Lang.tr("mactouchmc.editor.type"), labelX, 148, gray, false);
+          this.textRenderer,
+          Lang.tr("mactouchmc.editor.type"),
+          labelX,
+          this.yType() + 6,
+          gray,
+          false);
       context.drawText(
-          this.textRenderer, Lang.tr("mactouchmc.editor.key"), labelX, 172, gray, false);
+          this.textRenderer,
+          Lang.tr("mactouchmc.editor.key"),
+          labelX,
+          this.yKeyLabel(),
+          gray,
+          false);
 
       String selectedColor = ConfigParser.normalizeColor(this.draftColor);
       for (int index = 0; index < PALETTE.length; index++) {
-        int x = labelX + index * PALETTE_STEP;
-        context.fill(x + 1, PALETTE_TOP + 1, x + 15, PALETTE_TOP + 15, colorArgb(PALETTE[index]));
+        int x = labelX + index * this.paletteStep();
+        context.fill(
+            x + 1,
+            this.yPalette() + 1,
+            x + 15,
+            this.yPalette() + 15,
+            ConfigParser.colorArgb(PALETTE[index]));
         if (PALETTE[index].equals(selectedColor)) {
-          drawOutline(context, x, PALETTE_TOP, 16, 16);
+          drawOutline(context, x, this.yPalette(), 16, 16);
         }
       }
 
@@ -395,7 +483,7 @@ public class ButtonEditorScreen extends Screen {
 
     if (this.status != null) {
       context.drawCenteredTextWithShadow(
-          this.textRenderer, this.status, this.width / 2, bottom - 14, 0xFF80FF80);
+          this.textRenderer, this.status, this.width / 2, 13, 0xFF80FF80);
     }
   }
 }

@@ -12,18 +12,13 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
-/**
- * Scrollable icon grid over the built-in icons and the bundled Pixelarticons pack, with a name
- * filter.
- */
+/** Scrollable icon grid over the Pixelarticons pack: wheel, draggable scrollbar and a name filter. */
 public class IconPickerScreen extends Screen {
-  private static final int COLUMNS = 10;
-  private static final int VISIBLE_ROWS = 6;
   private static final int CELL_SIZE = 28;
   private static final int CELL_STEP = 34;
   private static final int ICON_SIZE = 24;
   private static final int GRID_TOP = 60;
-  private static final int GRID_HEIGHT = VISIBLE_ROWS * CELL_STEP - (CELL_STEP - CELL_SIZE);
+  private static final int MIN_COLUMNS = 8;
   private static final int SCROLLBAR_WIDTH = 4;
   private static final int SCROLLBAR_GAP = 8;
 
@@ -33,11 +28,44 @@ public class IconPickerScreen extends Screen {
   private final List<String> filtered = new ArrayList<>();
   private String query = "";
   private int firstRow;
+  private boolean draggingScrollbar;
 
   public IconPickerScreen(ButtonEditorScreen parent, String currentIcon) {
     super(Text.translatable("mactouchmc.editor.icon_picker"));
     this.parent = parent;
     this.currentIcon = IconCatalog.normalize(currentIcon);
+  }
+
+  private int columns() {
+    return Math.max(MIN_COLUMNS, (this.width - 48) / CELL_STEP);
+  }
+
+  private int visibleRows() {
+    return Math.max(3, (this.height - GRID_TOP - 36) / CELL_STEP);
+  }
+
+  private int gridWidth() {
+    return this.columns() * CELL_STEP - (CELL_STEP - CELL_SIZE);
+  }
+
+  private int gridHeight() {
+    return this.visibleRows() * CELL_STEP - (CELL_STEP - CELL_SIZE);
+  }
+
+  private int gridLeft() {
+    return (this.width - this.gridWidth()) / 2;
+  }
+
+  private int scrollbarLeft() {
+    return this.gridLeft() + this.gridWidth() + SCROLLBAR_GAP;
+  }
+
+  private int totalRows() {
+    return (this.filtered.size() + this.columns() - 1) / this.columns();
+  }
+
+  private int maxFirstRow() {
+    return Math.max(0, this.totalRows() - this.visibleRows());
   }
 
   @Override
@@ -56,7 +84,7 @@ public class IconPickerScreen extends Screen {
 
     this.addDrawableChild(
         ButtonWidget.builder(Text.translatable("mactouchmc.editor.cancel"), button -> this.close())
-            .position(center - 40, Math.max(GRID_TOP + GRID_HEIGHT + 4, this.height - 28))
+            .position(center - 40, Math.max(GRID_TOP + this.gridHeight() + 4, this.height - 28))
             .size(80, 20)
             .build());
     this.applyFilter();
@@ -64,11 +92,9 @@ public class IconPickerScreen extends Screen {
 
   private void applyFilter() {
     this.filtered.clear();
-    String needle = this.query == null ? "" : this.query.trim().toLowerCase(Locale.ROOT);
+    String needle = this.query.trim().toLowerCase(Locale.ROOT);
     for (String key : this.allKeys) {
-      if (needle.isEmpty()
-          || key.toLowerCase(Locale.ROOT).contains(needle)
-          || IconCatalog.displayName(key).toLowerCase(Locale.ROOT).contains(needle)) {
+      if (needle.isEmpty() || key.toLowerCase(Locale.ROOT).contains(needle)) {
         this.filtered.add(key);
       }
     }
@@ -76,30 +102,32 @@ public class IconPickerScreen extends Screen {
     this.firstRow = 0;
   }
 
-  private int gridLeft() {
-    return (this.width - (COLUMNS * CELL_STEP - (CELL_STEP - CELL_SIZE))) / 2;
-  }
-
-  private int totalRows() {
-    return (this.filtered.size() + COLUMNS - 1) / COLUMNS;
-  }
-
-  private int maxFirstRow() {
-    return Math.max(0, this.totalRows() - VISIBLE_ROWS);
-  }
-
   private boolean insideGrid(double mouseX, double mouseY) {
     int gridLeft = this.gridLeft();
     return mouseX >= gridLeft
-        && mouseX < gridLeft + COLUMNS * CELL_STEP
+        && mouseX < gridLeft + this.gridWidth()
         && mouseY >= GRID_TOP
-        && mouseY < GRID_TOP + GRID_HEIGHT;
+        && mouseY < GRID_TOP + this.gridHeight();
+  }
+
+  private boolean insideScrollbar(double mouseX, double mouseY) {
+    int scrollbarLeft = this.scrollbarLeft();
+    return mouseX >= scrollbarLeft
+        && mouseX < scrollbarLeft + SCROLLBAR_WIDTH
+        && mouseY >= GRID_TOP
+        && mouseY < GRID_TOP + this.gridHeight();
+  }
+
+  private void scrollTo(double mouseY) {
+    int maxFirst = this.maxFirstRow();
+    double fraction = Math.max(0.0, Math.min(1.0, (mouseY - GRID_TOP) / this.gridHeight()));
+    this.firstRow = (int) Math.round(fraction * maxFirst);
   }
 
   @Override
   public boolean mouseScrolled(
       double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-    if (this.insideGrid(mouseX, mouseY)) {
+    if (this.insideGrid(mouseX, mouseY) || this.insideScrollbar(mouseX, mouseY)) {
       int delta = (int) Math.signum(verticalAmount);
       this.firstRow = Math.max(0, Math.min(this.maxFirstRow(), this.firstRow - delta));
       return true;
@@ -110,17 +138,47 @@ public class IconPickerScreen extends Screen {
 
   @Override
   public boolean mouseClicked(Click click, boolean doubled) {
+    if (click.button() == 0 && this.insideScrollbar(click.x(), click.y())) {
+      this.draggingScrollbar = true;
+      this.scrollTo(click.y());
+      return true;
+    }
+
     if (click.button() == 0 && this.insideGrid(click.x(), click.y())) {
-      int column = (int) ((click.x() - this.gridLeft()) / CELL_STEP);
-      int row = this.firstRow + (int) ((click.y() - GRID_TOP) / CELL_STEP);
-      int index = row * COLUMNS + column;
-      if (index < this.filtered.size()) {
+      double localX = click.x() - this.gridLeft();
+      double localY = click.y() - GRID_TOP;
+      int column = (int) (localX / CELL_STEP);
+      int row = this.firstRow + (int) (localY / CELL_STEP);
+      boolean onCell = localX % CELL_STEP < CELL_SIZE && localY % CELL_STEP < CELL_SIZE;
+      int index = row * this.columns() + column;
+      if (onCell && column < this.columns() && index < this.filtered.size()) {
         this.parent.pickIcon(this.filtered.get(index));
-        return true;
       }
+
+      return true;
     }
 
     return super.mouseClicked(click, doubled);
+  }
+
+  @Override
+  public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+    if (this.draggingScrollbar) {
+      this.scrollTo(click.y());
+      return true;
+    }
+
+    return super.mouseDragged(click, offsetX, offsetY);
+  }
+
+  @Override
+  public boolean mouseReleased(Click click) {
+    if (this.draggingScrollbar) {
+      this.draggingScrollbar = false;
+      return true;
+    }
+
+    return super.mouseReleased(click);
   }
 
   @Override
@@ -132,15 +190,15 @@ public class IconPickerScreen extends Screen {
   public void render(DrawContext context, int mouseX, int mouseY, float delta) {
     context.fill(0, 0, this.width, this.height, 0xC0101014);
     int gridLeft = this.gridLeft();
+    int gridWidth = this.gridWidth();
     context.fill(
         gridLeft - 6,
         GRID_TOP - 6,
-        gridLeft + COLUMNS * CELL_STEP + 18,
-        GRID_TOP + GRID_HEIGHT + 6,
+        gridLeft + gridWidth + 18,
+        GRID_TOP + this.gridHeight() + 6,
         0x90000000);
     context.drawCenteredTextWithShadow(
         this.textRenderer, this.title, this.width / 2, 4, 0xFFFFFFFF);
-
     super.render(context, mouseX, mouseY, delta);
 
     if (this.query.isEmpty()) {
@@ -153,14 +211,15 @@ public class IconPickerScreen extends Screen {
           this.textRenderer,
           Lang.tr("mactouchmc.editor.empty_icons"),
           this.width / 2,
-          130,
+          GRID_TOP + this.gridHeight() / 2 - 4,
           0xFFA0A0A0);
     }
 
-    int lastRow = Math.min(this.totalRows(), this.firstRow + VISIBLE_ROWS);
+    int columns = this.columns();
+    int lastRow = Math.min(this.totalRows(), this.firstRow + this.visibleRows());
     for (int row = this.firstRow; row < lastRow; row++) {
-      for (int column = 0; column < COLUMNS; column++) {
-        int index = row * COLUMNS + column;
+      for (int column = 0; column < columns; column++) {
+        int index = row * columns + column;
         if (index >= this.filtered.size()) {
           break;
         }
@@ -186,10 +245,10 @@ public class IconPickerScreen extends Screen {
     }
 
     if (this.maxFirstRow() > 0) {
-      int trackX = gridLeft + COLUMNS * CELL_STEP + SCROLLBAR_GAP;
-      int trackHeight = GRID_HEIGHT;
+      int trackX = this.scrollbarLeft();
+      int trackHeight = this.gridHeight();
       context.fill(trackX, GRID_TOP, trackX + SCROLLBAR_WIDTH, GRID_TOP + trackHeight, 0x80000000);
-      int thumbHeight = Math.max(24, trackHeight * VISIBLE_ROWS / this.totalRows());
+      int thumbHeight = Math.max(24, trackHeight * this.visibleRows() / this.totalRows());
       int thumbY =
           GRID_TOP
               + (int)

@@ -1,8 +1,5 @@
 {
 	"mactouchmc.menu.title": "Minecraft",
-	"mactouchmc.button.back": "Назад",
-	"mactouchmc.button.screenshot": "Скриншот",
-	"mactouchmc.button.debug": "Отладка",
 	"mactouchmc.button.default_name": "Своя кнопка",
 	"mactouchmc.config.default_button_name": "Поменять руки",
 	"mactouchmc.editor.title": "Кнопки",
@@ -15,15 +12,18 @@
 	"mactouchmc.editor.color": "Цвет",
 	"mactouchmc.editor.type": "Тип",
 	"mactouchmc.editor.type_button": "Тип: %s",
-	"mactouchmc.editor.press": "Press",
-	"mactouchmc.editor.toggle": "Toggle",
+	"mactouchmc.editor.press": "Нажатие",
+	"mactouchmc.editor.toggle": "Переключатель",
 	"mactouchmc.editor.key": "Клавиша",
 	"mactouchmc.editor.empty_list": "Кнопок пока нет. Нажмите «Добавить».",
 	"mactouchmc.editor.save": "Сохранить",
 	"mactouchmc.editor.done": "Готово",
 	"mactouchmc.editor.saved": "Сохранено",
 	"mactouchmc.editor.icon_picker": "Выбор иконки",
+	"mactouchmc.editor.color_picker": "Выбор цвета",
 	"mactouchmc.editor.cancel": "Отмена",
 	"mactouchmc.editor.search": "Поиск",
-	"mactouchmc.editor.empty_icons": "Ничего не найдено"
+	"mactouchmc.editor.empty_icons": "Ничего не найдено",
+	"mactouchmc.message.copied_location": "Скопировано: %s",
+	"mactouchmc.message.render_distance": "Дальность прорисовки: %s"
 }

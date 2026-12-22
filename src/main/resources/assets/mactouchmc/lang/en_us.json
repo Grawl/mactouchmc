@@ -1,8 +1,5 @@
 {
 	"mactouchmc.menu.title": "Minecraft",
-	"mactouchmc.button.back": "Back",
-	"mactouchmc.button.screenshot": "Screenshot",
-	"mactouchmc.button.debug": "Debug",
 	"mactouchmc.button.default_name": "Custom Button",
 	"mactouchmc.config.default_button_name": "Swap Hands",
 	"mactouchmc.editor.title": "Buttons",
@@ -23,7 +20,10 @@
 	"mactouchmc.editor.done": "Done",
 	"mactouchmc.editor.saved": "Saved",
 	"mactouchmc.editor.icon_picker": "Choose an icon",
+	"mactouchmc.editor.color_picker": "Choose a color",
 	"mactouchmc.editor.cancel": "Cancel",
 	"mactouchmc.editor.search": "Search",
-	"mactouchmc.editor.empty_icons": "No icons found"
+	"mactouchmc.editor.empty_icons": "No icons found",
+	"mactouchmc.message.copied_location": "Copied: %s",
+	"mactouchmc.message.render_distance": "Render distance: %s"
 }

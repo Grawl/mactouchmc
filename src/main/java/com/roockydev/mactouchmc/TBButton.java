@@ -16,7 +16,7 @@ public class TBButton {
   private String title = "";
   private Color color;
   private Image image;
-  private Icons icon;
+  private Color titleColor;
   private int imagePosition = 0;
   private int preferredWidth;
   private TouchBarViewAction action;
@@ -45,10 +45,7 @@ public class TBButton {
     return this.title;
   }
 
-  /**
-   * Colours the whole button with the active blue background when active, or returns it to the
-   * default dark button.
-   */
+  /** Colours the whole button with the active blue background when active, or returns it to the default dark button. */
   public static void setActive(TouchBarButton view, boolean active) {
     view.setBezelColor(active ? ACTIVE_COLOR : null);
   }
@@ -73,16 +70,14 @@ public class TBButton {
     return this.image;
   }
 
-  public TBButton setIcon(@Nullable Icons icon) {
-    this.icon = icon;
-    this.image = icon == null ? null : icon.getIcon();
-
+  public TBButton setTitleColor(@Nullable Color titleColor) {
+    this.titleColor = titleColor;
     return this;
   }
 
   @Nullable
-  public Icons getIcon() {
-    return this.icon;
+  public Color getTitleColor() {
+    return this.titleColor;
   }
 
   public TBButton setImagePosition(int imagePosition) {
@@ -121,6 +116,10 @@ public class TBButton {
 
     if (this.color != null) {
       btn.setBezelColor(this.color);
+    }
+
+    if (this.titleColor != null) {
+      btn.setTitleColor(this.titleColor);
     }
 
     if (this.image != null) {

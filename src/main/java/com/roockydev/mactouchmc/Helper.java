@@ -25,10 +25,7 @@ public class Helper {
     mcc = MinecraftClient.getInstance();
   }
 
-  /**
-   * Copies the targeted block or entity as a command and returns the action-bar message key, or
-   * null when nothing is targeted.
-   */
+  /** Copies the targeted block or entity as a command and returns the action-bar message key, or null when nothing is targeted. */
   public static String copyLookAt(boolean hasPermission) {
     HitResult hitResult = mcc.crosshairTarget;
     if (hitResult == null) {

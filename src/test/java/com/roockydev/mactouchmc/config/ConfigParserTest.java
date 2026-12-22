@@ -35,9 +35,9 @@ class ConfigParserTest {
 
   @Test
   void parsesFullDefinition() {
-    TouchBarButtonConfig config = ConfigParser.parse("Swap Hands,GAME_SWAP_HANDS,FF0000,TOGGLE,3");
+    TouchBarButtonConfig config = ConfigParser.parse("Swap Hands,pixel:gamepad,FF0000,TOGGLE,3");
     assertEquals("Swap Hands", config.name);
-    assertEquals("GAME_SWAP_HANDS", config.icon);
+    assertEquals("pixel:gamepad", config.icon);
     assertEquals("FF0000", config.color);
     assertEquals(TouchBarButtonConfig.ActionType.TOGGLE, config.type);
     assertEquals(3, config.keyId);
@@ -47,7 +47,7 @@ class ConfigParserTest {
   void usesDefaultsForMissingFields() {
     TouchBarButtonConfig config = ConfigParser.parse("Just a name");
     assertEquals("Just a name", config.name);
-    assertEquals("TOGGLE_HUD", config.icon);
+    assertEquals("pixel:eye", config.icon);
     assertEquals("FFFFFF", config.color);
     assertEquals(TouchBarButtonConfig.ActionType.PRESS, config.type);
     assertEquals(-1, config.keyId);
@@ -55,25 +55,24 @@ class ConfigParserTest {
 
   @Test
   void keepsCommasInsideTheName() {
-    TouchBarButtonConfig config = ConfigParser.parse("Hello, world,GAME_SWAP_HANDS,FF0000,PRESS,0");
+    TouchBarButtonConfig config = ConfigParser.parse("Hello, world,pixel:gamepad,FF0000,PRESS,0");
     assertEquals("Hello, world", config.name);
-    assertEquals("GAME_SWAP_HANDS", config.icon);
+    assertEquals("pixel:gamepad", config.icon);
     assertEquals(0, config.keyId);
   }
 
   @Test
   void ignoresKeyIdsOutsideTheAllowedRange() {
-    TouchBarButtonConfig config =
-        ConfigParser.parse("Out of range,GAME_SWAP_HANDS,FF0000,PRESS,13");
+    TouchBarButtonConfig config = ConfigParser.parse("Out of range,pixel:gamepad,FF0000,PRESS,13");
     assertEquals("Out of range", config.name);
     assertEquals(-1, config.keyId);
   }
 
   @Test
   void keepsFieldsWhenTheTypeIsMisspelled() {
-    TouchBarButtonConfig config = ConfigParser.parse("Name,GAME_SWAP_HANDS,FF0000,PRESSX");
+    TouchBarButtonConfig config = ConfigParser.parse("Name,pixel:gamepad,FF0000,PRESSX");
     assertEquals("Name", config.name);
-    assertEquals("GAME_SWAP_HANDS", config.icon);
+    assertEquals("pixel:gamepad", config.icon);
     assertEquals("FF0000", config.color);
     assertEquals(TouchBarButtonConfig.ActionType.PRESS, config.type);
     assertEquals(-1, config.keyId);
@@ -81,9 +80,9 @@ class ConfigParserTest {
 
   @Test
   void keepsFieldsWhenTheKeyIdIsNotANumber() {
-    TouchBarButtonConfig config = ConfigParser.parse("Name,GAME_SWAP_HANDS,FF0000,PRESS,abc");
+    TouchBarButtonConfig config = ConfigParser.parse("Name,pixel:gamepad,FF0000,PRESS,abc");
     assertEquals("Name", config.name);
-    assertEquals("GAME_SWAP_HANDS", config.icon);
+    assertEquals("pixel:gamepad", config.icon);
     assertEquals("FF0000", config.color);
     assertEquals(TouchBarButtonConfig.ActionType.PRESS, config.type);
     assertEquals(-1, config.keyId);
@@ -101,12 +100,38 @@ class ConfigParserTest {
   @Test
   void normalizesIconCase() {
     assertEquals("pixel:home", ConfigParser.parse("Home,PIXEL:Home,FF0000,PRESS").icon);
-    assertEquals("TOGGLE_HUD", ConfigParser.parse("Home,toggle_hud,FF0000,PRESS").icon);
+    assertEquals("pixel:eye", ConfigParser.parse("Home,toggle_hud,FF0000,PRESS").icon);
+  }
+
+  @Test
+  void keepsFieldsWhenTheTypeAndKeyIdAreBroken() {
+    TouchBarButtonConfig config = ConfigParser.parse("Name,pixel:gamepad,FF0000,PRESSX,3");
+    assertEquals("Name", config.name);
+    assertEquals("pixel:gamepad", config.icon);
+    assertEquals("FF0000", config.color);
+    assertEquals(TouchBarButtonConfig.ActionType.PRESS, config.type);
+    assertEquals(3, config.keyId);
+  }
+
+  @Test
+  void mapsLegacyIconsToPackIcons() {
+    TouchBarButtonConfig swap = ConfigParser.parse("Name,GAME_SWAP_HANDS,FF0000,PRESS");
+    assertEquals("pixel:arrows-horizontal", swap.icon);
+    TouchBarButtonConfig hud = ConfigParser.parse("Name,TOGGLE_HUD,FF0000,PRESS");
+    assertEquals("pixel:eye", hud.icon);
+  }
+
+  @Test
+  void normalizesInvalidColors() {
+    TouchBarButtonConfig config = ConfigParser.parse("Name,pixel:gamepad,notacolor,PRESS");
+    assertEquals("Name", config.name);
+    assertEquals("pixel:gamepad", config.icon);
+    assertEquals("FFFFFF", config.color);
   }
 
   @Test
   void serializesBackToTheSameDefinition() {
-    String definition = "Swap Hands,GAME_SWAP_HANDS,FF0000,TOGGLE,3";
+    String definition = "Swap Hands,pixel:gamepad,FF0000,TOGGLE,3";
     assertEquals(definition, ConfigParser.serialize(ConfigParser.parse(definition)));
   }
 }
