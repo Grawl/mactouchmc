@@ -11,7 +11,7 @@
 	"mactouchmc.settings.default_bar.hotbar": "Hotbar",
 	"mactouchmc.settings.default_bar.debug": "Debug",
 	"mactouchmc.settings.default_bar.actions": "Actions",
-	"mactouchmc.settings.default_bar.hint": "What the Touch Bar shows in game, in the pause menu and on other mods' screens. Our settings and Controls always show your custom buttons; pick Custom buttons to bind them in Meteor dialogs.",
+	"mactouchmc.settings.default_bar.hint": "What the Touch Bar shows in game, in the pause menu and on other mods' screens. The Buttons tab, pickers and Controls always show your custom buttons; pick Custom buttons to bind them in Meteor dialogs.",
 	"mactouchmc.editor.new_button": "Button",
 	"mactouchmc.editor.add": "Add",
 	"mactouchmc.editor.delete": "Delete",

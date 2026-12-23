@@ -1,13 +1,10 @@
 package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.Helper;
-import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
 import com.roockydev.mactouchmc.config.ActionButton;
-import com.thizzer.jtouchbar.common.ImagePosition;
-import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.gui.screen.GameMenuScreen;
@@ -15,7 +12,6 @@ import net.minecraft.command.DefaultPermissions;
 
 /** F3 debug actions in the bug popover: chunks, hitboxes, boundaries, copy data, resources and pause. */
 public class DebugLayout extends BaseLayout {
-  private static final int BUTTON_WIDTH = 40;
   private final MacTouchMC mod;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
 
@@ -128,11 +124,6 @@ public class DebugLayout extends BaseLayout {
   }
 
   private TBButtonWidget iconButton(ActionButton action) {
-    TBButton builder =
-        new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-            .setImage(IconCatalog.image(action.icon()))
-            .setImagePosition(ImagePosition.ONLY)
-            .setPreferredWidth(BUTTON_WIDTH);
-    return new TBButtonWidget(action.id(), builder);
+    return ActionWidgets.create(action);
   }
 }

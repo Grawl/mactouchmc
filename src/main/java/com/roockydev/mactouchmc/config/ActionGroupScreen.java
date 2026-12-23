@@ -35,9 +35,7 @@ public abstract class ActionGroupScreen extends SettingsScreen {
   private final List<ActionButton> actions;
   private final Set<String> disabled = new HashSet<>();
   private final Map<String, ButtonWidget> toggles = new HashMap<>();
-  private int firstRow;
-  private boolean draggingScrollbar;
-  private double scrollGrabOffset;
+  private RowScroll scroll;
 
   protected ActionGroupScreen(Screen parent, ActionButton.Group group) {
     super(parent, group == ActionButton.Group.QUICK ? Tab.ACTIONS : Tab.DEBUG);
@@ -65,10 +63,6 @@ public abstract class ActionGroupScreen extends SettingsScreen {
     return Math.max(1, (this.bottomY() - this.listTop()) / this.rowHeight());
   }
 
-  private int maxFirstRow() {
-    return Math.max(0, this.actions.size() - this.visibleRows());
-  }
-
   private int toggleX() {
     return this.panelLeft() + this.panelWidth() - TOGGLE_WIDTH - 6;
   }
@@ -86,7 +80,7 @@ public abstract class ActionGroupScreen extends SettingsScreen {
   }
 
   private int rowY(int index) {
-    return this.listTop() + (index - this.firstRow) * this.rowHeight();
+    return this.listTop() + (index - this.scroll.firstRow()) * this.rowHeight();
   }
 
   @Override
@@ -108,52 +102,29 @@ public abstract class ActionGroupScreen extends SettingsScreen {
             .position(this.panelLeft() + this.panelWidth() - 90, this.bottomY())
             .size(90, 20)
             .build());
+    this.scroll =
+        new RowScroll(
+            this.scrollbarLeft(),
+            SCROLLBAR_WIDTH,
+            this.listTop(),
+            this.listHeight(),
+            this.visibleRows(),
+            this.actions.size());
     this.updateRows();
   }
 
   private void updateRows() {
-    this.firstRow = Math.max(0, Math.min(this.firstRow, this.maxFirstRow()));
+    int firstRow = this.scroll.firstRow();
     int visibleRows = this.visibleRows();
     for (int index = 0; index < this.actions.size(); index++) {
       ButtonWidget toggle = this.toggles.get(this.actions.get(index).id());
-      int row = index - this.firstRow;
+      int row = index - firstRow;
       boolean visible = row >= 0 && row < visibleRows;
       toggle.visible = visible;
       if (visible) {
         toggle.setY(this.rowY(index) + (this.rowHeight() - TOGGLE_HEIGHT) / 2);
       }
     }
-  }
-
-  private int thumbHeight() {
-    return Math.max(24, this.listHeight() * this.visibleRows() / Math.max(1, this.actions.size()));
-  }
-
-  private int thumbTop() {
-    int maxFirst = this.maxFirstRow();
-    if (maxFirst <= 0) {
-      return this.listTop();
-    }
-
-    return this.listTop()
-        + (int)
-            Math.round(
-                (double) (this.listHeight() - this.thumbHeight()) * this.firstRow / maxFirst);
-  }
-
-  private void scrollTo(double mouseY) {
-    int maxFirst = this.maxFirstRow();
-    double usable = this.listHeight() - this.thumbHeight();
-    if (maxFirst <= 0 || usable <= 0.0) {
-      this.firstRow = 0;
-      this.updateRows();
-      return;
-    }
-
-    double fraction =
-        Math.max(0.0, Math.min(1.0, (mouseY - this.listTop() - this.scrollGrabOffset) / usable));
-    this.firstRow = (int) Math.round(fraction * maxFirst);
-    this.updateRows();
   }
 
   private boolean insideList(double mouseX, double mouseY) {
@@ -163,20 +134,11 @@ public abstract class ActionGroupScreen extends SettingsScreen {
         && mouseY < this.listTop() + this.listHeight();
   }
 
-  private boolean insideScrollbar(double mouseX, double mouseY) {
-    int scrollbarLeft = this.scrollbarLeft();
-    return mouseX >= scrollbarLeft
-        && mouseX < scrollbarLeft + SCROLLBAR_WIDTH
-        && mouseY >= this.listTop()
-        && mouseY < this.listTop() + this.listHeight();
-  }
-
   @Override
   public boolean mouseScrolled(
       double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-    if (this.insideList(mouseX, mouseY) || this.insideScrollbar(mouseX, mouseY)) {
-      int delta = (int) Math.signum(verticalAmount);
-      this.firstRow = Math.max(0, Math.min(this.maxFirstRow(), this.firstRow - delta));
+    if (this.insideList(mouseX, mouseY) || this.scroll.insideTrack(mouseX, mouseY)) {
+      this.scroll.wheel(verticalAmount);
       this.updateRows();
       return true;
     }
@@ -186,13 +148,8 @@ public abstract class ActionGroupScreen extends SettingsScreen {
 
   @Override
   public boolean mouseClicked(Click click, boolean doubled) {
-    if (click.button() == 0 && this.insideScrollbar(click.x(), click.y())) {
-      int thumbTop = this.thumbTop();
-      int thumbHeight = this.thumbHeight();
-      boolean onThumb = click.y() >= thumbTop && click.y() < thumbTop + thumbHeight;
-      this.scrollGrabOffset = onThumb ? click.y() - thumbTop : thumbHeight / 2.0;
-      this.draggingScrollbar = true;
-      this.scrollTo(click.y());
+    if (this.scroll.startDrag(click.x(), click.y(), click.button())) {
+      this.updateRows();
       return true;
     }
 
@@ -201,8 +158,8 @@ public abstract class ActionGroupScreen extends SettingsScreen {
 
   @Override
   public boolean mouseDragged(Click click, double offsetX, double offsetY) {
-    if (this.draggingScrollbar) {
-      this.scrollTo(click.y());
+    if (this.scroll.drag(click.y())) {
+      this.updateRows();
       return true;
     }
 
@@ -211,8 +168,7 @@ public abstract class ActionGroupScreen extends SettingsScreen {
 
   @Override
   public boolean mouseReleased(Click click) {
-    if (this.draggingScrollbar) {
-      this.draggingScrollbar = false;
+    if (this.scroll.release()) {
       return true;
     }
 
@@ -253,7 +209,7 @@ public abstract class ActionGroupScreen extends SettingsScreen {
     int left = this.panelLeft();
     int visibleRows = this.visibleRows();
     for (int row = 0; row < visibleRows; row++) {
-      int index = this.firstRow + row;
+      int index = this.scroll.firstRow() + row;
       if (index >= this.actions.size()) {
         break;
       }
@@ -325,20 +281,16 @@ public abstract class ActionGroupScreen extends SettingsScreen {
       }
     }
 
-    if (this.maxFirstRow() > 0) {
-      int trackX = this.scrollbarLeft();
-      int trackHeight = this.listHeight();
-      context.fill(
-          trackX,
-          this.listTop(),
-          trackX + SCROLLBAR_WIDTH,
-          this.listTop() + trackHeight,
-          0x80000000);
-      int thumbHeight = this.thumbHeight();
-      int thumbY = this.thumbTop();
-      context.fill(trackX, thumbY, trackX + SCROLLBAR_WIDTH, thumbY + thumbHeight, 0xFFC8C8D0);
-      context.fill(
-          trackX + 1, this.listTop(), trackX + 2, this.listTop() + trackHeight, 0x40000000);
+    if (this.scroll.scrollable()) {
+      int trackX = this.scroll.trackX();
+      int trackTop = this.scroll.top();
+      int trackHeight = this.scroll.height();
+      int trackWidth = this.scroll.trackWidth();
+      context.fill(trackX, trackTop, trackX + trackWidth, trackTop + trackHeight, 0x80000000);
+      int thumbHeight = this.scroll.thumbHeight();
+      int thumbY = this.scroll.thumbTop();
+      context.fill(trackX, thumbY, trackX + trackWidth, thumbY + thumbHeight, 0xFFC8C8D0);
+      context.fill(trackX + 1, trackTop, trackX + 2, trackTop + trackHeight, 0x40000000);
     }
   }
 }

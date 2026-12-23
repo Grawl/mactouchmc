@@ -5,8 +5,6 @@ import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
 import com.roockydev.mactouchmc.config.ActionButton;
-import com.thizzer.jtouchbar.common.ImagePosition;
-import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import java.util.Locale;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.SimpleOption;
@@ -17,7 +15,6 @@ import org.lwjgl.glfw.GLFW;
 
 /** Quick actions in the "•••" popover: HUD, screenshot, game mode and the F3 actions useful mid-game. */
 public class ActionsLayout extends BaseLayout {
-  private static final int BUTTON_WIDTH = 40;
   private final MacTouchMC mod;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
   private TBButtonWidget renderDistanceWidget;
@@ -197,7 +194,7 @@ public class ActionsLayout extends BaseLayout {
   /** Switches the render-distance button to decrease with the opposite icon while Shift is held. */
   public void updateModifiers() {
     long window = this.mcc.getWindow() == null ? 0L : this.mcc.getWindow().getHandle();
-    if (window == 0L || this.renderDistanceWidget == null) {
+    if (window == 0L || (this.renderDistanceWidget == null && this.gameModeWidget == null)) {
       return;
     }
 
@@ -261,11 +258,6 @@ public class ActionsLayout extends BaseLayout {
   }
 
   private TBButtonWidget iconButton(ActionButton action) {
-    TBButton builder =
-        new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-            .setImage(IconCatalog.image(action.icon()))
-            .setImagePosition(ImagePosition.ONLY)
-            .setPreferredWidth(BUTTON_WIDTH);
-    return new TBButtonWidget(action.id(), builder);
+    return ActionWidgets.create(action);
   }
 }

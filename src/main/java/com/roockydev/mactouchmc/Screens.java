@@ -1,6 +1,5 @@
 package com.roockydev.mactouchmc;
 
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
@@ -24,18 +23,18 @@ public enum Screens {
     this.screenClass = screenClass;
   }
 
-  public static Screens getActive() {
-    Screen current = MinecraftClient.getInstance().currentScreen;
+  /** Recognizes the vanilla menu screens listed above; null for other screens and INGAME when no screen is open. */
+  public static Screens of(Screen current) {
     if (current == null) {
       return INGAME;
-    } else {
-      for (Screens s : values()) {
-        if (s.screenClass != null && s.screenClass.isInstance(current)) {
-          return s;
-        }
-      }
-
-      return null;
     }
+
+    for (Screens s : values()) {
+      if (s.screenClass != null && s.screenClass.isInstance(current)) {
+        return s;
+      }
+    }
+
+    return null;
   }
 }

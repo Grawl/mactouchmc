@@ -10,25 +10,19 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 
-/** General settings: which Touch Bar bar is the default, plus the tab shell. */
+/** General settings: selects the default Touch Bar bar. */
 public class GeneralSettingsScreen extends SettingsScreen {
-  private static final String[] MODES = {"custom", "hotbar", "debug", "actions"};
-  private static final String[] LABEL_KEYS = {
-    "mactouchmc.settings.default_bar.custom",
-    "mactouchmc.settings.default_bar.hotbar",
-    "mactouchmc.settings.default_bar.debug",
-    "mactouchmc.settings.default_bar.actions"
-  };
+  private static final DefaultTouchBar[] BARS = DefaultTouchBar.values();
   private static final int OPTION_HEIGHT = 22;
   private static final int OPTION_GAP = 6;
   private static final int OPTION_COLUMN_GAP = 8;
 
-  private String selected;
+  private DefaultTouchBar selected;
   private final List<ButtonWidget> options = new ArrayList<>();
 
   public GeneralSettingsScreen(Screen parent) {
     super(parent, Tab.GENERAL);
-    this.selected = ModConfig.normalizeDefaultTouchBar(ModConfig.getInstance().defaultTouchBar);
+    this.selected = DefaultTouchBar.normalize(ModConfig.getInstance().defaultTouchBar);
   }
 
   private List<OrderedText> hintLines() {
@@ -50,10 +44,10 @@ public class GeneralSettingsScreen extends SettingsScreen {
     this.initTabs();
     this.options.clear();
     int left = this.panelLeft();
-    for (int index = 0; index < MODES.length; index++) {
-      String mode = MODES[index];
+    for (int index = 0; index < BARS.length; index++) {
+      DefaultTouchBar bar = BARS[index];
       ButtonWidget option =
-          ButtonWidget.builder(Text.translatable(LABEL_KEYS[index]), button -> this.select(mode))
+          ButtonWidget.builder(Text.translatable(bar.labelKey()), button -> this.select(bar))
               .position(
                   left + (index % 2) * (this.optionWidth() + OPTION_COLUMN_GAP),
                   this.optionsTop() + (index / 2) * (OPTION_HEIGHT + OPTION_GAP))
@@ -70,9 +64,9 @@ public class GeneralSettingsScreen extends SettingsScreen {
             .build());
   }
 
-  private void select(String mode) {
-    this.selected = mode;
-    ModConfig.applyDefaultTouchBar(mode);
+  private void select(DefaultTouchBar bar) {
+    this.selected = bar;
+    ModConfig.applyDefaultTouchBar(bar.id());
     MacTouchMC mod = MacTouchMC.getInstance();
     if (mod != null) {
       mod.refreshDefaultBar();
@@ -107,7 +101,7 @@ public class GeneralSettingsScreen extends SettingsScreen {
     }
 
     for (int index = 0; index < this.options.size(); index++) {
-      if (MODES[index].equals(this.selected)) {
+      if (BARS[index] == this.selected) {
         ButtonWidget option = this.options.get(index);
         context.fill(
             option.getX() + 2,
