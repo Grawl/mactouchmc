@@ -34,6 +34,8 @@ public class MacTouchMC implements ClientModInitializer {
   private static long windowHandle;
   private Screens activeScreen;
   private TouchBarLayout previewLayout;
+  private String previousGamemode;
+  private String expectedGamemode;
   private String lastLanguage;
   private boolean languageReady;
   private MenuLayout menuLayout;
@@ -97,6 +99,10 @@ public class MacTouchMC implements ClientModInitializer {
                                   layoutManager.forceShow();
                                 } else {
                                   layoutManager.setLayout(preview);
+                                }
+
+                                if (this.actionsLayout != null) {
+                                  this.actionsLayout.updateModifiers();
                                 }
 
                                 KeyReleaseManager.tick();
@@ -180,8 +186,31 @@ public class MacTouchMC implements ClientModInitializer {
     }
   }
 
+  /** Previous game mode the Shift game mode button should return to; null after external changes or before any switch. */
+  public String previousGamemode() {
+    return this.previousGamemode;
+  }
+
+  /** Remembers the mode a game mode switch started from and the mode that was requested. */
+  public void rememberGamemodeChange(String current, String target) {
+    this.previousGamemode = current;
+    this.expectedGamemode = target;
+  }
+
+  /** Forgets the remembered mode when the actual game mode changed outside the button (command, server, F3+F4). */
+  public void forgetStaleGamemode(String current) {
+    if (this.expectedGamemode != null && !this.expectedGamemode.equals(current)) {
+      this.previousGamemode = null;
+      this.expectedGamemode = null;
+    }
+  }
+
   /** Rebuilds the toggled action group and updates the preview bar while its settings page is open. */
   public void refreshActionPreview(ActionButton.Group group) {
+    if (this.customLayout == null || this.actionsLayout == null || this.debugLayout == null) {
+      return;
+    }
+
     if (group == ActionButton.Group.QUICK) {
       this.actionsLayout = new ActionsLayout(this);
     } else {

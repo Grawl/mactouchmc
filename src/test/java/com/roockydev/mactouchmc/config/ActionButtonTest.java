@@ -1,8 +1,12 @@
 package com.roockydev.mactouchmc.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.roockydev.mactouchmc.IconCatalog;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -45,14 +49,21 @@ class ActionButtonTest {
       try (InputStream stream =
           ActionButtonTest.class.getResourceAsStream(
               "/assets/mactouchmc/lang/" + locale + ".json")) {
-        String json = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        assertNotNull(stream, "missing locale " + locale);
+        JsonObject json =
+            JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8))
+                .getAsJsonObject();
         for (ActionButton action : ActionButton.values()) {
+          assertTrue(json.has(action.labelKey()), locale + " lacks label for " + action.id());
+          assertFalse(json.get(action.labelKey()).getAsString().isBlank());
           assertTrue(
-              json.contains("\"" + action.labelKey() + "\""),
-              locale + " lacks label for " + action.id());
+              json.has(action.descriptionKey()), locale + " lacks description for " + action.id());
+          String description = json.get(action.descriptionKey()).getAsString();
+          assertFalse(description.isBlank());
+          // Two lines fit at 427 px wide and three at 320 px: 80 characters is the safe bound.
           assertTrue(
-              json.contains("\"" + action.descriptionKey() + "\""),
-              locale + " lacks description for " + action.id());
+              description.length() <= 80,
+              locale + " description too long for " + action.id() + ": " + description.length());
         }
       }
     }

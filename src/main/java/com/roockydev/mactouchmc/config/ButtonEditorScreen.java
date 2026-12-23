@@ -243,7 +243,7 @@ public class ButtonEditorScreen extends SettingsScreen {
                     button.setMessage(this.typeText());
                   })
               .position(controlX, this.yType())
-              .size(140, 20)
+              .size(Math.min(140, controlWidth), 20)
               .build();
       this.addDrawableChild(typeButton);
 

@@ -23,7 +23,6 @@ public class ActionsLayout extends BaseLayout {
   private TBButtonWidget renderDistanceWidget;
   private TBButtonWidget gameModeWidget;
   private boolean shiftDown;
-  private String previousGamemode;
 
   public ActionsLayout(MacTouchMC mod) {
     super("actions");
@@ -184,8 +183,10 @@ public class ActionsLayout extends BaseLayout {
                   this.mod.debugWarn("debug.creative_spectator.error");
                 } else {
                   String current = this.mcc.player.getGameMode().getId();
-                  String target = gamemodeTarget(current, this.shiftDown, this.previousGamemode);
-                  this.previousGamemode = current;
+                  this.mod.forgetStaleGamemode(current);
+                  String target =
+                      gamemodeTarget(current, this.shiftDown, this.mod.previousGamemode());
+                  this.mod.rememberGamemodeChange(current, target);
                   this.mcc.player.networkHandler.sendChatCommand("gamemode " + target);
                 }
               }

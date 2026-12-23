@@ -74,10 +74,6 @@ public enum ActionButton {
     return this.group;
   }
 
-  public boolean isEnabled() {
-    return ModConfig.isActionEnabled(this.id);
-  }
-
   public static List<ActionButton> inGroup(Group group) {
     List<ActionButton> buttons = new ArrayList<>();
     for (ActionButton button : values()) {

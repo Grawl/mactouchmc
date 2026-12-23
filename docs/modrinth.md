@@ -14,19 +14,19 @@ A context-aware Touch Bar for Minecraft on macOS: the bar changes with the scree
 
 A custom button presses a virtual key (`F13`–`F25`), so you bind a Minecraft action to it in Controls.
 
-Open **Mod Menu → MACtouchMC** to reach the settings with three tabs: **Buttons**, **Actions** and **Debug**. On the Buttons tab **Save** applies and stays, **Done** applies and closes, switching tabs saves the custom edits, `Esc` discards them. On the Actions and Debug tabs every built-in button of that popover is listed with its icon, label, description and shortcut (F1, F2 or F3+…) and an On/Off switch; switches apply immediately and the Touch Bar previews the buttons of the open tab (custom bar on Buttons, quick actions on Actions, debug buttons on Debug); Done or `Esc` closes to Mod Menu. The Shift hint is in the render-distance description, and the game mode description explains that Shift returns to the previous mode.
+Open **Mod Menu → MACtouchMC** to reach the settings with three tabs: **Buttons**, **Actions** and **Debug**. On the Buttons tab **Save** applies and stays, **Done** applies and closes, switching tabs saves the custom edits, `Esc` discards them. On the Actions and Debug tabs every built-in button of that popover is listed with its icon, label, description and shortcut (F1, F2 or F3+…) and an On/Off switch; switches apply immediately and the Touch Bar previews the buttons of the open tab (custom bar on Buttons, quick actions on Actions, debug buttons on Debug); Done or `Esc` closes to Mod Menu. The Shift hint is in the render-distance description, and the game mode description explains that Shift returns to the previous mode (if the mode changed from outside in between, it falls back to normal toggling).
 
 - **Button list** on the left — click a name to select it; **Add** creates a button named `Button` (up to 13), **Delete** removes the selected one; the selected row is highlighted.
 - **Name** — the label on the Touch Bar and the key name shown in Controls.
 - **Icon** — the button shows the current icon name and opens a searchable grid with vertical scrolling and a draggable scrollbar over the bundled [Pixelarticons](https://github.com/halfmage/pixelarticons) pack (1035 crisp 24 px pixel icons, MIT).
-- **Color** — hex field, a 16-colour palette, and the `Aa` swatch opens an HSV picker (saturation/value square, hue bar, hex field, old/new preview); the swatch shows the auto-contrast text colour.
+- **Color** — hex field, a 16-colour palette (hidden on very small windows), and the `Aa` swatch opens an HSV picker (saturation/value square, hue bar, hex field, old/new preview); the swatch shows the auto-contrast text colour.
 - **Type** — the button shows `Press` or `Toggle`; active toggles use the blue button background.
 - **Key** — a radio row of `F13`–`F25` (keyId 0–12); the selected key is highlighted. The first free key is suggested for a new button; duplicates are reassigned on save; buttons beyond 13 are dropped.
 - **Save** writes the config and stays; **Done** saves and closes; `Esc` closes without saving.
 
 On the Touch Bar labels stay while all names fit; when space runs out the custom bar switches to icon-only buttons and then to 36 pt icons, so all 13 still fit. Text and icon switch to dark automatically on light bezel colours.
 
-The raw file format is still supported: one button per line, `Name,Icon,Color,Type[,keyId]`. The same JSON file stores `disabledActionButtons` — the ids switched off in the Actions screen; keep it when editing by hand.
+The raw file format is still supported: one button per line, `Name,Icon,Color,Type[,keyId]`. The same JSON file stores `disabledActionButtons` — the ids switched off on the Actions and Debug tabs; keep it when editing by hand.
 
 | Field | Meaning |
 | --- | --- |
