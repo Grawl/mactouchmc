@@ -5,7 +5,6 @@ import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
 import com.roockydev.mactouchmc.config.ConfigParser;
-import com.roockydev.mactouchmc.config.DefaultTouchBar;
 import com.roockydev.mactouchmc.config.ModConfig;
 import com.roockydev.mactouchmc.config.TouchBarButtonConfig;
 import com.roockydev.mactouchmc.input.VirtualInputHandler;
@@ -29,19 +28,16 @@ public class CustomLayout extends BaseLayout {
   }
 
   private void initWidgets() {
-    if (DefaultTouchBar.normalize(ModConfig.getInstance().defaultTouchBar)
-        != DefaultTouchBar.CUSTOM) {
-      TBButtonWidget backWidget =
-          new TBButtonWidget(
-              "back",
-              new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-                  .setImage(IconCatalog.popoverCloseImage())
-                  .setImagePosition(ImagePosition.ONLY)
-                  .setPreferredWidth((int) CustomBarLayout.BACK_WIDTH)
-                  .setTransparent(true));
-      backWidget.getView().setAction(view -> this.mod.showDefaultBar());
-      this.addWidget(backWidget);
-    }
+    TBButtonWidget backWidget =
+        new TBButtonWidget(
+            "back",
+            new TBButton(ButtonType.MOMENTARY_PUSH_IN)
+                .setImage(IconCatalog.popoverCloseImage())
+                .setImagePosition(ImagePosition.ONLY)
+                .setPreferredWidth((int) CustomBarLayout.BACK_WIDTH)
+                .setTransparent(true));
+    backWidget.getView().setAction(view -> this.mod.leaveBar());
+    this.addWidget(backWidget);
 
     List<TouchBarButtonConfig> configs = new ArrayList<>();
     List<String> names = new ArrayList<>();

@@ -3,9 +3,11 @@ package com.roockydev.mactouchmc.layout;
 import com.roockydev.mactouchmc.HotbarIconRenderer;
 import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.Logger;
+import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.PngDpi;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
+import com.roockydev.mactouchmc.config.DefaultTouchBar;
 import com.thizzer.jtouchbar.common.Image;
 import com.thizzer.jtouchbar.common.ImagePosition;
 import com.thizzer.jtouchbar.item.PopoverTouchBarItem;
@@ -28,8 +30,8 @@ public class InGameLayout extends BaseLayout {
   private static final int HOTBAR_SLOTS = 9;
   private static final int SLOT_WIDTH = 40;
   private static final int SLOT_CANVAS_WIDTH = 80;
-  private static final int SLOT_CANVAS_HEIGHT = 60;
-  private static final int ITEM_SIZE = 48;
+  private static final int SLOT_CANVAS_HEIGHT = 64;
+  private static final int ITEM_SIZE = 64;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
   private final TBButtonWidget[] hotbarWidgets = new TBButtonWidget[HOTBAR_SLOTS];
   private final String[] hotbarSignatures = new String[HOTBAR_SLOTS];
@@ -37,13 +39,21 @@ public class InGameLayout extends BaseLayout {
   private final Map<String, Image> iconCache = new HashMap<>();
   private final Map<String, BufferedImage> itemIcons = new HashMap<>();
 
+  private final ActionsLayout actionsLayout;
+
   public InGameLayout(
       ActionsLayout actionsLayout, DebugLayout debugLayout, CustomLayout customLayout) {
     super("inGame");
-    this.initCustomButton(customLayout);
+    this.actionsLayout = actionsLayout;
+    this.initCustomButton();
     this.initHotbar();
     this.initActionsPopover(actionsLayout);
     this.initDebugPopover(debugLayout);
+  }
+
+  /** Keeps the quick actions in the sliders popover in sync with Shift while in game. */
+  public void updateModifiers() {
+    this.actionsLayout.updateModifiers();
   }
 
   private void initHotbar() {
@@ -61,20 +71,14 @@ public class InGameLayout extends BaseLayout {
   }
 
   /** The buttons editor entry: a gamepad icon to the left of the hotbar slots. */
-  private void initCustomButton(CustomLayout customLayout) {
+  private void initCustomButton() {
     TBButton builder =
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
             .setImage(IconCatalog.image("pixel:gamepad"))
             .setImagePosition(ImagePosition.ONLY)
             .setPreferredWidth(SLOT_WIDTH);
     TBButtonWidget widget = new TBButtonWidget("custom_menu", builder);
-    widget
-        .getView()
-        .setAction(
-            view -> {
-              customLayout.refresh();
-              LayoutManager.getInstance().setLayout(customLayout);
-            });
+    widget.getView().setAction(view -> MacTouchMC.getInstance().showBar(DefaultTouchBar.CUSTOM));
     this.addWidget(widget);
   }
 

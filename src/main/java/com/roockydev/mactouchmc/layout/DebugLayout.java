@@ -15,10 +15,13 @@ public class DebugLayout extends BaseLayout {
   private final MacTouchMC mod;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
 
-  public DebugLayout(MacTouchMC mod) {
+  public DebugLayout(MacTouchMC mod, boolean standalone) {
     super("debug");
     this.mod = mod;
     this.initWidgets();
+    if (standalone) {
+      this.addWidget(BarWidgets.back(mod));
+    }
   }
 
   private void initWidgets() {

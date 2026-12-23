@@ -89,7 +89,7 @@ public class IconPickerScreen extends Screen {
     this.filtered.clear();
     String needle = this.query.trim().toLowerCase(Locale.ROOT);
     for (String key : this.allKeys) {
-      if (needle.isEmpty() || key.toLowerCase(Locale.ROOT).contains(needle)) {
+      if (IconCatalog.matches(key, needle)) {
         this.filtered.add(key);
       }
     }

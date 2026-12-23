@@ -21,10 +21,13 @@ public class ActionsLayout extends BaseLayout {
   private TBButtonWidget gameModeWidget;
   private boolean shiftDown;
 
-  public ActionsLayout(MacTouchMC mod) {
+  public ActionsLayout(MacTouchMC mod, boolean standalone) {
     super("actions");
     this.mod = mod;
     this.initWidgets();
+    if (standalone) {
+      this.addWidget(BarWidgets.back(mod));
+    }
   }
 
   private void initWidgets() {

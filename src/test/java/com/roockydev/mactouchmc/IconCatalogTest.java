@@ -25,11 +25,41 @@ class IconCatalogTest {
   }
 
   @Test
-  void listsOnlyPixelKeys() {
+  void listsBothIconPacksAndMinecraftItems() {
     List<String> keys = IconCatalog.allKeys();
-    assertEquals(IconCatalog.pixelNames().size(), keys.size());
+    assertEquals(
+        IconCatalog.pixelNames().size()
+            + IconCatalog.mdiNames().size()
+            + IconCatalog.minecraftNames().size(),
+        keys.size());
     assertTrue(keys.contains("pixel:home"));
-    assertTrue(keys.stream().allMatch(key -> key.startsWith(IconCatalog.PIXEL_PREFIX)));
+    assertTrue(keys.contains("mdi:tag"));
+    assertTrue(keys.contains("mdi:instagram"));
+    assertTrue(
+        keys.stream()
+            .allMatch(
+                key ->
+                    key.startsWith(IconCatalog.PIXEL_PREFIX)
+                        || key.startsWith(IconCatalog.MDI_PREFIX)
+                        || key.startsWith(IconCatalog.MINECRAFT_PREFIX)));
+  }
+
+  @Test
+  void loadsTheMaterialDesignPackWithTagAndInstagram() {
+    List<String> names = IconCatalog.mdiNames();
+    assertTrue(names.size() > 5000);
+    assertTrue(names.contains("tag"));
+    assertTrue(names.contains("tag-outline"));
+    assertTrue(names.contains("instagram"));
+  }
+
+  @Test
+  void findsTagAndMinecraftNameTagBySearch() {
+    assertTrue(IconCatalog.matches("mdi:tag", "tag"));
+    assertTrue(IconCatalog.matches("mdi:tag-outline", "tag"));
+    assertTrue(IconCatalog.matches("minecraft:name_tag", "tag"));
+    assertFalse(IconCatalog.matches("mdi:bug", "tag"));
+    assertTrue(IconCatalog.matches("mdi:bug", ""));
   }
 
   @Test
@@ -47,6 +77,16 @@ class IconCatalogTest {
     assertEquals("pixel:pause", IconCatalog.normalize("F3_PAUSE_WITHOUT_PAUSE_MENU"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("nope"));
     assertEquals("home", IconCatalog.displayName("pixel:home"));
+    assertTrue(IconCatalog.isIcon("mdi:tag"));
+    assertEquals("mdi:tag", IconCatalog.normalize("MDI:Tag"));
+    assertEquals("tag", IconCatalog.displayName("mdi:tag"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:nope"));
+    assertTrue(IconCatalog.isIcon("pixel:instagram-solid"));
+    assertEquals("mdi:instagram", IconCatalog.normalize("pixel:instagram-solid"));
+    assertEquals("mdi:instagram", IconCatalog.normalize("PIXEL:Instagram"));
+    assertEquals("mdi:instagram", IconCatalog.normalize("mdi:instagram"));
+    assertFalse(IconCatalog.pixelNames().contains("instagram-solid"));
+    assertFalse(IconCatalog.allKeys().contains("pixel:instagram-solid"));
   }
 
   @Test
@@ -64,6 +104,9 @@ class IconCatalogTest {
     assertEquals(
         Identifier.of("mactouchmc", "textures/gui/icons/pixel/arrows-horizontal.png"),
         IconCatalog.texture("GAME_SWAP_HANDS"));
+    assertEquals(
+        Identifier.of("mactouchmc", "textures/gui/icons/mdi/tag.png"),
+        IconCatalog.texture("mdi:tag"));
   }
 
   @Test

@@ -11,7 +11,7 @@
 	"mactouchmc.settings.default_bar.hotbar": "Хотбар",
 	"mactouchmc.settings.default_bar.debug": "Отладка",
 	"mactouchmc.settings.default_bar.actions": "Действия",
-	"mactouchmc.settings.default_bar.hint": "Что показывать в игре, в меню паузы и на экранах других модов. На вкладке «Кнопки», в пикерах и в Controls всегда показываются свои кнопки; выберите «Свои кнопки», чтобы привязывать их в диалогах Meteor.",
+	"mactouchmc.settings.default_bar.hint": "Что показывать в игре, в меню паузы и на экранах других модов. На вкладке «Кнопки», в пикерах и в Controls всегда показываются свои кнопки; выберите «Свои кнопки», чтобы привязывать их в диалогах других модов.",
 	"mactouchmc.editor.new_button": "Кнопка",
 	"mactouchmc.editor.add": "Добавить",
 	"mactouchmc.editor.delete": "Удалить",

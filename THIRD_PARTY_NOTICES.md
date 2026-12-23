@@ -28,7 +28,7 @@ SOFTWARE.
 
 ## Pixelarticons
 
-All button, editor and popover icons come from [Pixelarticons](https://github.com/halfmage/pixelarticons); the hotbar icons are rendered from Minecraft item models, and the circular close button is drawn in code (`pixel_icons.txt` and `assets/mactouchmc/textures/gui/icons/pixel/*.png`); the old built-in icons were removed and their config names are mapped to pack icons. Used under the MIT License:
+Button, editor and popover icons include the [Pixelarticons](https://github.com/halfmage/pixelarticons) pack; Minecraft item icons and hotbar icons are rendered from Minecraft item models, and the circular close button is drawn in code (`pixel_icons.txt` and `assets/mactouchmc/textures/gui/icons/pixel/*.png`); the old built-in icons were removed and their config names are mapped to pack icons. Used under the MIT License:
 
 ```
 MIT License
@@ -53,3 +53,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Material Design Icons
+
+The 48 px white icon pack comes from [Material Design Icons](https://github.com/Templarian/MaterialDesign) by Pictogrammers (`mdi_icons.txt`, `assets/mactouchmc/textures/gui/icons/mdi/*.png` and the license texts in `assets/mactouchmc/LICENSE-mdi.txt`). Upstream package metadata declares Apache-2.0 while the repository ships the Pictogrammers Free License; `LICENSE-mdi.txt` includes the source header, the Pictogrammers notice and the full Apache License 2.0 text. The icons are rasterized from the `@mdi/svg` 7.4.47 package.

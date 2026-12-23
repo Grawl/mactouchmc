@@ -36,6 +36,8 @@ public class MacTouchMC implements ClientModInitializer {
   private static long windowHandle;
   private TouchBarLayout previewLayout;
   private TouchBarLayout currentBaseLayout;
+  private DefaultTouchBar barOverride;
+  private boolean lastMenuScreen;
   private String previousGamemode;
   private String expectedGamemode;
   private String lastLanguage;
@@ -89,6 +91,16 @@ public class MacTouchMC implements ClientModInitializer {
                                 this.reload();
                               }
 
+                              Screens activeScreen = Screens.of(client.currentScreen);
+                              boolean menuScreen =
+                                  activeScreen != null
+                                      && activeScreen != Screens.INGAME
+                                      && activeScreen != Screens.GAME_MENU;
+                              if (menuScreen != this.lastMenuScreen) {
+                                this.lastMenuScreen = menuScreen;
+                                this.barOverride = null;
+                              }
+
                               TouchBarLayout preview = this.previewLayoutFor(client.currentScreen);
                               if (preview != null) {
                                 if (preview != this.previewLayout) {
@@ -107,8 +119,11 @@ public class MacTouchMC implements ClientModInitializer {
                                   this.actionsLayout.updateModifiers();
                                 }
 
-                                if (preview == this.inGameLayout && this.inGameLayout != null) {
-                                  this.inGameLayout.updateHotbar();
+                                if (this.inGameLayout != null) {
+                                  this.inGameLayout.updateModifiers();
+                                  if (preview == this.inGameLayout) {
+                                    this.inGameLayout.updateHotbar();
+                                  }
                                 }
 
                                 KeyReleaseManager.tick();
@@ -136,6 +151,10 @@ public class MacTouchMC implements ClientModInitializer {
 
                                 if (this.actionsLayout != null) {
                                   this.actionsLayout.updateModifiers();
+                                }
+
+                                if (this.inGameLayout != null) {
+                                  this.inGameLayout.updateModifiers();
                                 }
                               }
                             });
@@ -185,17 +204,36 @@ public class MacTouchMC implements ClientModInitializer {
     Logger.log(Level.INFO, "Reload complete.");
   }
 
-  /** Returns from the custom bar to the default bar chosen on the General tab. */
-  public void showDefaultBar() {
-    LayoutManager.getInstance().setLayout(this.defaultLayout());
+  /** Shows the requested bar from a Touch Bar tab; the saved default bar is not changed. */
+  public void showBar(DefaultTouchBar bar) {
+    this.barOverride = bar;
+    this.applyBarLayout();
   }
 
-  /** Shows the default bar after the General tab changed it. */
+  /** Back cross on a bar: returns to the menu bar on menu screens and to the hotbar elsewhere. */
+  public void leaveBar() {
+    if (mcClient == null) {
+      return;
+    }
+
+    Screens active = Screens.of(mcClient.currentScreen);
+    boolean menu = active != null && active != Screens.INGAME && active != Screens.GAME_MENU;
+    this.barOverride = menu ? null : DefaultTouchBar.HOTBAR;
+    this.applyBarLayout();
+  }
+
+  /** Shows the default bar after the General tab changed it and forgets any bar picked from the Touch Bar. */
   public void refreshDefaultBar() {
     if (mcClient == null) {
       return;
     }
 
+    this.barOverride = null;
+    this.applyBarLayout();
+  }
+
+  /** Re-applies the preview or base bar for the current screen, forcing a redraw when the layout object is reused. */
+  private void applyBarLayout() {
     LayoutManager layoutManager = LayoutManager.getInstance();
     TouchBarLayout preview = this.previewLayoutFor(mcClient.currentScreen);
     if (preview != null) {
@@ -206,15 +244,18 @@ public class MacTouchMC implements ClientModInitializer {
 
       layoutManager.setLayout(preview);
       layoutManager.forceShow();
-    } else {
-      this.currentBaseLayout = this.baseLayoutFor(mcClient.currentScreen);
-      if (this.currentBaseLayout == this.customLayout) {
-        this.customLayout.refresh();
-      }
-
-      layoutManager.setLayout(this.currentBaseLayout);
-      layoutManager.forceShow();
+      return;
     }
+
+    this.previewLayout = null;
+    TouchBarLayout base = this.baseLayoutFor(mcClient.currentScreen);
+    this.currentBaseLayout = base;
+    if (base == this.customLayout) {
+      this.customLayout.refresh();
+    }
+
+    layoutManager.setLayout(base);
+    layoutManager.forceShow();
   }
 
   /** Rebuilds the custom bar if it is on screen and shows it again, so saved buttons update without flicker. */
@@ -256,12 +297,14 @@ public class MacTouchMC implements ClientModInitializer {
     }
 
     if (group == ActionButton.Group.QUICK) {
-      this.actionsLayout = new ActionsLayout(this);
+      this.actionsLayout = new ActionsLayout(this, true);
     } else {
-      this.debugLayout = new DebugLayout(this);
+      this.debugLayout = new DebugLayout(this, true);
     }
 
-    this.inGameLayout = new InGameLayout(this.actionsLayout, this.debugLayout, this.customLayout);
+    this.inGameLayout =
+        new InGameLayout(
+            new ActionsLayout(this, false), new DebugLayout(this, false), this.customLayout);
     LayoutManager layoutManager = LayoutManager.getInstance();
     TouchBarLayout preview =
         this.previewLayoutFor(mcClient == null ? null : mcClient.currentScreen);
@@ -310,21 +353,30 @@ public class MacTouchMC implements ClientModInitializer {
   }
 
   /**
-   * Title, world select, create world, multiplayer and the main Options screen keep the Minecraft version label; in
-   * game, in the pause menu, on Options sub-screens and on other mods' screens the default bar is shown.
+   * Title, world select, create world, multiplayer and the main Options screen keep the Minecraft version label with
+   * the three tab buttons unless a bar was picked from it; elsewhere the picked bar or the default bar is shown.
    */
   private TouchBarLayout baseLayoutFor(Screen screen) {
     Screens active = Screens.of(screen);
-    if (active != null && active != Screens.INGAME && active != Screens.GAME_MENU) {
+    boolean menu = active != null && active != Screens.INGAME && active != Screens.GAME_MENU;
+    if (menu && this.barOverride == null) {
       return this.menuLayout;
     }
 
-    return this.defaultLayout();
+    DefaultTouchBar bar =
+        this.barOverride != null
+            ? this.barOverride
+            : DefaultTouchBar.normalize(ModConfig.getInstance().defaultTouchBar);
+    return this.layoutFor(bar);
   }
 
   /** Default bar chosen on the General tab. */
   private TouchBarLayout defaultLayout() {
-    return switch (DefaultTouchBar.normalize(ModConfig.getInstance().defaultTouchBar)) {
+    return this.layoutFor(DefaultTouchBar.normalize(ModConfig.getInstance().defaultTouchBar));
+  }
+
+  private TouchBarLayout layoutFor(DefaultTouchBar bar) {
+    return switch (bar) {
       case CUSTOM -> this.customLayout;
       case ACTIONS -> this.actionsLayout;
       case DEBUG -> this.debugLayout;
@@ -333,11 +385,13 @@ public class MacTouchMC implements ClientModInitializer {
   }
 
   private void buildLayouts() {
-    this.menuLayout = new MenuLayout();
-    this.debugLayout = new DebugLayout(this);
+    this.menuLayout = new MenuLayout(this);
     this.customLayout = new CustomLayout(this);
-    this.actionsLayout = new ActionsLayout(this);
-    this.inGameLayout = new InGameLayout(this.actionsLayout, this.debugLayout, this.customLayout);
+    this.actionsLayout = new ActionsLayout(this, true);
+    this.debugLayout = new DebugLayout(this, true);
+    this.inGameLayout =
+        new InGameLayout(
+            new ActionsLayout(this, false), new DebugLayout(this, false), this.customLayout);
   }
 
   public void debugWarn(String string, Object... arr) {
