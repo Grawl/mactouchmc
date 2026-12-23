@@ -34,7 +34,8 @@ public class CustomLayout extends BaseLayout {
             new TBButton(ButtonType.MOMENTARY_PUSH_IN)
                 .setImage(IconCatalog.popoverCloseImage())
                 .setImagePosition(ImagePosition.ONLY)
-                .setPreferredWidth((int) CustomBarLayout.BACK_WIDTH));
+                .setPreferredWidth((int) CustomBarLayout.BACK_WIDTH)
+                .setTransparent(true));
     backWidget
         .getView()
         .setAction(view -> LayoutManager.getInstance().setLayout(this.mod.getInGameLayout()));

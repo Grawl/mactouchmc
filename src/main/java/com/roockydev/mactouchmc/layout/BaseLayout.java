@@ -21,6 +21,10 @@ public abstract class BaseLayout implements TouchBarLayout {
     this.touchBar.addItem(widget.getTouchBarItem());
   }
 
+  public boolean isEmpty() {
+    return this.widgets.isEmpty();
+  }
+
   @Override
   public JTouchBar getTouchBar() {
     return this.touchBar;

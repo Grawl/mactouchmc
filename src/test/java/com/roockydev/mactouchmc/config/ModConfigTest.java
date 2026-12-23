@@ -56,6 +56,16 @@ class ModConfigTest {
   }
 
   @Test
+  void normalizesDisabledActionsToKnownIdsInCatalogOrder() {
+    assertEquals(
+        List.of("hud", "copy_data", "pause_without_pause_menu"),
+        ModConfig.normalizeDisabledActions(
+            List.of("pause_without_pause_menu", "nope", "copy_data", "hud", "copy_data")));
+    assertEquals(List.of(), ModConfig.normalizeDisabledActions(null));
+    assertEquals(List.of(), ModConfig.normalizeDisabledActions(List.of("unknown")));
+  }
+
+  @Test
   void dropsButtonsBeyondThirteen() {
     List<String> definitions = new ArrayList<>();
     for (int index = 0; index < 14; index++) {

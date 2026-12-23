@@ -2,6 +2,7 @@ package com.roockydev.mactouchmc.config;
 
 import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.Lang;
+import com.roockydev.mactouchmc.MacTouchMC;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.DrawContext;
@@ -188,6 +189,12 @@ public class ButtonEditorScreen extends Screen {
             .build();
     deleteButton.active = hasSelection;
     this.addDrawableChild(deleteButton);
+    this.addDrawableChild(
+        ButtonWidget.builder(
+                Text.translatable("mactouchmc.editor.actions"), button -> this.openActionSettings())
+            .position(left + panelWidth - 92, 14)
+            .size(88, 16)
+            .build());
     int doneX = left + panelWidth - saveWidth;
     this.addDrawableChild(
         ButtonWidget.builder(
@@ -369,11 +376,21 @@ public class ButtonEditorScreen extends Screen {
     }
   }
 
+  private void openActionSettings() {
+    this.save(false);
+    this.client.setScreen(new ActionSettingsScreen(this.parent));
+  }
+
   private void save(boolean close) {
     this.commitDrafts();
     ModConfig.applyDefinitions(this.model.normalizedDefinitions());
     this.model.applyNormalized();
     this.syncDrafts();
+    MacTouchMC mod = MacTouchMC.getInstance();
+    if (mod != null) {
+      mod.refreshCustomBar();
+    }
+
     this.status = Lang.tr("mactouchmc.editor.saved");
     if (close) {
       this.close();

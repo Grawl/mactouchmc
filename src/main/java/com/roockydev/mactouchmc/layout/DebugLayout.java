@@ -5,14 +5,15 @@ import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
+import com.roockydev.mactouchmc.config.ActionButton;
 import com.thizzer.jtouchbar.common.ImagePosition;
 import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
-import com.thizzer.jtouchbar.item.view.action.TouchBarViewAction;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
+import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.command.DefaultPermissions;
 
-/** F3 debug actions in the bug popover: chunks, hitboxes, boundaries, copy data and resource reload. */
+/** F3 debug actions in the bug popover: chunks, hitboxes, boundaries, copy data, resources and pause. */
 public class DebugLayout extends BaseLayout {
   private static final int BUTTON_WIDTH = 40;
   private final MacTouchMC mod;
@@ -25,49 +26,68 @@ public class DebugLayout extends BaseLayout {
   }
 
   private void initWidgets() {
-    this.addWidget(
-        this.createButton(
-            "f3_reload_chunks",
-            "pixel:reload",
-            ButtonType.MOMENTARY_PUSH_IN,
+    for (ActionButton action : ActionButton.enabled(ActionButton.Group.DEBUG)) {
+      switch (action) {
+        case RELOAD_CHUNKS -> this.initReloadChunks();
+        case SHOW_HITBOXES -> this.initHitboxes();
+        case SHOW_CHUNK_BOUNDARIES -> this.initChunkBoundaries();
+        case COPY_DATA -> this.initCopyData();
+        case RELOAD_RESOURCE_PACKS -> this.initReloadResources();
+        case PAUSE_WITHOUT_PAUSE_MENU -> this.initPause();
+        default -> {}
+      }
+    }
+  }
+
+  private void initReloadChunks() {
+    TBButtonWidget widget = this.iconButton(ActionButton.RELOAD_CHUNKS);
+    widget
+        .getView()
+        .setAction(
             view -> {
               this.mcc.worldRenderer.reload();
               this.mod.debugWarn("debug.reload_chunks.message");
-            }));
+            });
+    this.addWidget(widget);
+  }
+
+  private void initHitboxes() {
+    TBButtonWidget widget = this.iconButton(ActionButton.SHOW_HITBOXES);
     boolean hitboxes = this.mcc.debugHudEntryList.isEntryVisible(DebugHudEntries.ENTITY_HITBOXES);
-    TBButtonWidget showHitboxes =
-        this.createWidget("f3_show_hitboxes", "pixel:frame", ButtonType.MOMENTARY_PUSH_IN);
-    TBButton.setActive(showHitboxes.getView(), hitboxes);
-    showHitboxes
+    TBButton.setActive(widget.getView(), hitboxes);
+    widget
         .getView()
         .setAction(
             view -> {
               boolean newState =
                   this.mcc.debugHudEntryList.toggleVisibility(DebugHudEntries.ENTITY_HITBOXES);
-              TBButton.setActive(showHitboxes.getView(), newState);
+              TBButton.setActive(widget.getView(), newState);
               this.mod.debugWarn(newState ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
             });
-    this.addWidget(showHitboxes);
+    this.addWidget(widget);
+  }
+
+  private void initChunkBoundaries() {
+    TBButtonWidget widget = this.iconButton(ActionButton.SHOW_CHUNK_BOUNDARIES);
     boolean chunkBorders = this.mcc.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_BORDERS);
-    TBButtonWidget chunkBoundaries =
-        this.createWidget(
-            "f3_show_chunk_boundaries", "pixel:grid-2x2-2", ButtonType.MOMENTARY_PUSH_IN);
-    TBButton.setActive(chunkBoundaries.getView(), chunkBorders);
-    chunkBoundaries
+    TBButton.setActive(widget.getView(), chunkBorders);
+    widget
         .getView()
         .setAction(
             view -> {
               boolean show =
                   this.mcc.debugHudEntryList.toggleVisibility(DebugHudEntries.CHUNK_BORDERS);
-              TBButton.setActive(chunkBoundaries.getView(), show);
+              TBButton.setActive(widget.getView(), show);
               this.mod.debugWarn(show ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
             });
-    this.addWidget(chunkBoundaries);
-    this.addWidget(
-        this.createButton(
-            "f3_copy_data",
-            "pixel:copy",
-            ButtonType.MOMENTARY_PUSH_IN,
+    this.addWidget(widget);
+  }
+
+  private void initCopyData() {
+    TBButtonWidget widget = this.iconButton(ActionButton.COPY_DATA);
+    widget
+        .getView()
+        .setAction(
             view -> {
               if (this.mcc.player != null && !this.mcc.player.hasReducedDebugInfo()) {
                 String message =
@@ -84,32 +104,35 @@ public class DebugLayout extends BaseLayout {
               } else {
                 this.mod.debugWarn("mactouchmc.message.nothing_copied");
               }
-            }));
-    this.addWidget(
-        this.createButton(
-            "f3_reload_resource_packs",
-            "pixel:refresh",
-            ButtonType.MOMENTARY_PUSH_IN,
+            });
+    this.addWidget(widget);
+  }
+
+  private void initReloadResources() {
+    TBButtonWidget widget = this.iconButton(ActionButton.RELOAD_RESOURCE_PACKS);
+    widget
+        .getView()
+        .setAction(
             view -> {
               this.mod.debugWarn("debug.reload_resourcepacks.message");
               this.mcc.reloadResources();
               this.mod.reload();
-            }));
+            });
+    this.addWidget(widget);
   }
 
-  private TBButtonWidget createWidget(String id, String icon, ButtonType type) {
+  private void initPause() {
+    TBButtonWidget widget = this.iconButton(ActionButton.PAUSE_WITHOUT_PAUSE_MENU);
+    widget.getView().setAction(view -> this.mcc.setScreen(new GameMenuScreen(true)));
+    this.addWidget(widget);
+  }
+
+  private TBButtonWidget iconButton(ActionButton action) {
     TBButton builder =
-        new TBButton(type)
-            .setImage(IconCatalog.image(icon))
+        new TBButton(ButtonType.MOMENTARY_PUSH_IN)
+            .setImage(IconCatalog.image(action.icon()))
             .setImagePosition(ImagePosition.ONLY)
             .setPreferredWidth(BUTTON_WIDTH);
-    return new TBButtonWidget(id, builder);
-  }
-
-  private TBButtonWidget createButton(
-      String id, String icon, ButtonType type, TouchBarViewAction action) {
-    TBButtonWidget widget = this.createWidget(id, icon, type);
-    widget.getView().setAction(action);
-    return widget;
+    return new TBButtonWidget(action.id(), builder);
   }
 }

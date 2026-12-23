@@ -1,5 +1,9 @@
 package com.roockydev.mactouchmc;
 
+import com.roockydev.mactouchmc.config.ActionSettingsScreen;
+import com.roockydev.mactouchmc.config.ButtonEditorScreen;
+import com.roockydev.mactouchmc.config.ColorPickerScreen;
+import com.roockydev.mactouchmc.config.IconPickerScreen;
 import com.roockydev.mactouchmc.input.KeyReleaseManager;
 import com.roockydev.mactouchmc.layout.ActionsLayout;
 import com.roockydev.mactouchmc.layout.CustomLayout;
@@ -22,6 +26,7 @@ import org.apache.logging.log4j.Level;
 import org.lwjgl.glfw.GLFWNativeCocoa;
 
 public class MacTouchMC implements ClientModInitializer {
+  private static MacTouchMC instance;
   private static MinecraftClient mcClient;
   private static long windowHandle;
   private Screens activeScreen;
@@ -34,7 +39,12 @@ public class MacTouchMC implements ClientModInitializer {
   private ActionsLayout actionsLayout;
   public static boolean IS_MAC = System.getProperty("os.name").toLowerCase().contains("mac");
 
+  public static MacTouchMC getInstance() {
+    return instance;
+  }
+
   public void onInitializeClient() {
+    instance = this;
     if (IS_MAC) {
       Logger.log(Level.INFO, "Initialised MACtouchMC - Validating environment...");
       mcClient = MinecraftClient.getInstance();
@@ -71,7 +81,7 @@ public class MacTouchMC implements ClientModInitializer {
                                 this.reload();
                               }
 
-                              boolean inConfig = isConfigScreen(client.currentScreen);
+                              boolean inConfig = isCustomBarScreen(client.currentScreen);
                               if (inConfig) {
                                 if (!this.configLayoutShown) {
                                   this.customLayout.refresh();
@@ -130,25 +140,48 @@ public class MacTouchMC implements ClientModInitializer {
     LayoutManager layoutManager = LayoutManager.getInstance();
     Screens active = Screens.getActive();
     this.activeScreen = active;
-    if (active != null && active != Screens.INGAME && active != Screens.GAME_MENU) {
+    if (isCustomBarScreen(mcClient.currentScreen)) {
+      this.customLayout.refresh();
+      layoutManager.setLayout(this.customLayout);
+      layoutManager.forceShow();
+    } else if (active != null && active != Screens.INGAME && active != Screens.GAME_MENU) {
       layoutManager.setLayout(this.menuLayout);
     } else {
       layoutManager.setLayout(this.inGameLayout);
-      if (active == null && isConfigScreen(mcClient.currentScreen)) {
-        layoutManager.setLayout(this.customLayout);
-      }
     }
 
     Logger.log(Level.INFO, "Reload complete.");
   }
 
-  /** Screens where the custom buttons replace the normal bar so virtual keys can be bound; Minecraft screens are matched by type because their runtime names are intermediary. */
-  private static boolean isConfigScreen(Screen screen) {
+  /** Rebuilds the custom bar if it is on screen and shows it again, so saved buttons update without flicker. */
+  public void refreshCustomBar() {
+    if (this.customLayout == null) {
+      return;
+    }
+
+    this.customLayout.refresh();
+    LayoutManager layoutManager = LayoutManager.getInstance();
+    if (layoutManager.getCurrentLayout() == this.customLayout) {
+      layoutManager.forceShow();
+    }
+  }
+
+  /**
+   * Screens where the custom bar replaces the normal Touch Bar: Controls/Key Binds for binding, our editor and
+   * pickers, and mod config screens by simple name; Minecraft screens are matched by type because their runtime
+   * class names are intermediary.
+   */
+  private static boolean isCustomBarScreen(Screen screen) {
     if (screen == null) {
       return false;
     }
 
-    if (screen instanceof KeybindsScreen || screen instanceof ControlsOptionsScreen) {
+    if (screen instanceof KeybindsScreen
+        || screen instanceof ControlsOptionsScreen
+        || screen instanceof ButtonEditorScreen
+        || screen instanceof ActionSettingsScreen
+        || screen instanceof IconPickerScreen
+        || screen instanceof ColorPickerScreen) {
       return true;
     }
 

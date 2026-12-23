@@ -10,10 +10,8 @@ import com.thizzer.jtouchbar.common.Image;
 import com.thizzer.jtouchbar.common.ImagePosition;
 import com.thizzer.jtouchbar.item.PopoverTouchBarItem;
 import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -32,7 +30,6 @@ public class InGameLayout extends BaseLayout {
   private static final int SLOT_CANVAS_WIDTH = 80;
   private static final int SLOT_CANVAS_HEIGHT = 60;
   private static final int ITEM_SIZE = 48;
-  private static final int MORE_ICON_SIZE = 56;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
   private final TBButtonWidget[] hotbarWidgets = new TBButtonWidget[HOTBAR_SLOTS];
   private final String[] hotbarSignatures = new String[HOTBAR_SLOTS];
@@ -82,10 +79,14 @@ public class InGameLayout extends BaseLayout {
   }
 
   private void initActionsPopover(ActionsLayout actionsLayout) {
+    if (actionsLayout.isEmpty()) {
+      return;
+    }
+
     PopoverTouchBarItem popover = new PopoverTouchBarItem("more");
     popover.setCollapsedRepresentation(
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-            .setImage(toImage(this.moreIcon()))
+            .setImage(IconCatalog.image("pixel:sliders-horizontal"))
             .setImagePosition(ImagePosition.ONLY)
             .setPreferredWidth(SLOT_WIDTH)
             .build());
@@ -96,6 +97,10 @@ public class InGameLayout extends BaseLayout {
 
   /** Opens the F3 debug actions; a top-level popover because AppKit closes a popover nested in another popover right away. */
   private void initDebugPopover(DebugLayout debugLayout) {
+    if (debugLayout.isEmpty()) {
+      return;
+    }
+
     PopoverTouchBarItem popover = new PopoverTouchBarItem("debug_popover");
     popover.setCollapsedRepresentation(
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
@@ -106,23 +111,6 @@ public class InGameLayout extends BaseLayout {
     popover.setShowsCloseButton(true);
     popover.setPopoverTouchBar(debugLayout.getTouchBar());
     this.touchBar.addItem(popover);
-  }
-
-  private BufferedImage moreIcon() {
-    BufferedImage canvas =
-        new BufferedImage(MORE_ICON_SIZE, MORE_ICON_SIZE, BufferedImage.TYPE_INT_ARGB);
-    Graphics2D graphics = canvas.createGraphics();
-    graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    graphics.setColor(new Color(240, 242, 245, 255));
-    for (int dotIndex = 0; dotIndex < 3; dotIndex++) {
-      float centerX = MORE_ICON_SIZE * 0.25F + dotIndex * MORE_ICON_SIZE * 0.25F;
-      float radius = MORE_ICON_SIZE * 0.09F;
-      graphics.fill(
-          new Ellipse2D.Float(
-              centerX - radius, MORE_ICON_SIZE * 0.5F - radius, radius * 2.0F, radius * 2.0F));
-    }
-    graphics.dispose();
-    return canvas;
   }
 
   private void selectSlot(int slot) {

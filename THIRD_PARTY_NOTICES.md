@@ -1,6 +1,6 @@
 # Third-party notices
 
-This jar bundles [jTouchBar](https://github.com/Thizzer/jtouchbar) 1.0.0 (`libs/jtouchbar-1.0.0.jar`): the Java classes from Maven Central and the native `libJTouchBar.dylib` library, rebuilt for both x86_64 and arm64 from upstream commit `ee71253df2b49c50dc76b5330dd86648f774c4e6` with `scripts/patches/jtouchbar-button-tweaks.patch` (adds `TouchBarButton.setPreferredWidth`, a per-button title colour and clearing the button bezel when no colour is set). `scripts/build-jtouchbar.sh` reproduces the library jar. Upstream publishes the library under the MIT License:
+This jar bundles [jTouchBar](https://github.com/Thizzer/jtouchbar) 1.0.0 (`libs/jtouchbar-1.0.0.jar`): the Java classes from Maven Central and the native `libJTouchBar.dylib` library, rebuilt for both x86_64 and arm64 from upstream commit `ee71253df2b49c50dc76b5330dd86648f774c4e6` with `scripts/patches/jtouchbar-button-tweaks.patch` (adds `TouchBarButton.setPreferredWidth`, a per-button title colour, a transparent bezel and clearing the bezel when no colour is set). `scripts/build-jtouchbar.sh` reproduces the library jar. Upstream publishes the library under the MIT License:
 
 ```
 MIT License
@@ -28,7 +28,7 @@ SOFTWARE.
 
 ## Pixelarticons
 
-All button, editor and popover icons come from [Pixelarticons](https://github.com/halfmage/pixelarticons); the hotbar icons are rendered from Minecraft item models, and the `•••` dots and circular close button are drawn in code (`pixel_icons.txt` and `assets/mactouchmc/textures/gui/icons/pixel/*.png`); the old built-in icons were removed and their config names are mapped to pack icons. Used under the MIT License:
+All button, editor and popover icons come from [Pixelarticons](https://github.com/halfmage/pixelarticons); the hotbar icons are rendered from Minecraft item models, and the circular close button is drawn in code (`pixel_icons.txt` and `assets/mactouchmc/textures/gui/icons/pixel/*.png`); the old built-in icons were removed and their config names are mapped to pack icons. Used under the MIT License:
 
 ```
 MIT License

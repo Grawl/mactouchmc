@@ -20,6 +20,7 @@ public class ModConfig {
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
   private static ModConfig INSTANCE;
   public List<String> buttonDefinitions = new ArrayList<>();
+  public List<String> disabledActionButtons = new ArrayList<>();
 
   public ModConfig() {
     this.buttonDefinitions.add(
@@ -58,7 +59,46 @@ public class ModConfig {
       INSTANCE.buttonDefinitions = new ArrayList<>();
     }
 
+    if (INSTANCE.disabledActionButtons == null) {
+      INSTANCE.disabledActionButtons = new ArrayList<>();
+    }
+
     validateIds();
+  }
+
+  /** True unless the built-in action button was switched off in the action settings; all are on by default. */
+  public static boolean isActionEnabled(String id) {
+    if (INSTANCE == null) {
+      load();
+    }
+
+    return INSTANCE.disabledActionButtons == null || !INSTANCE.disabledActionButtons.contains(id);
+  }
+
+  /** Stores the disabled built-in action ids, writes the config and refreshes the in-memory list. */
+  public static void applyDisabledActions(List<String> ids) {
+    if (INSTANCE == null) {
+      load();
+    }
+
+    INSTANCE.disabledActionButtons = normalizeDisabledActions(ids);
+    save();
+  }
+
+  /** Keeps known action ids only, removes duplicates and restores catalog order. */
+  static List<String> normalizeDisabledActions(List<String> ids) {
+    List<String> normalized = new ArrayList<>();
+    if (ids == null) {
+      return normalized;
+    }
+
+    for (ActionButton button : ActionButton.values()) {
+      if (ids.contains(button.id())) {
+        normalized.add(button.id());
+      }
+    }
+
+    return normalized;
   }
 
   /** Replaces the button list with normalised definitions, writes the config and refreshes the in-memory list. */
@@ -85,6 +125,7 @@ public class ModConfig {
   private static void validateIds() {
     if (INSTANCE != null) {
       INSTANCE.buttonDefinitions = normalizeDefinitions(INSTANCE.buttonDefinitions);
+      INSTANCE.disabledActionButtons = normalizeDisabledActions(INSTANCE.disabledActionButtons);
     }
   }
 

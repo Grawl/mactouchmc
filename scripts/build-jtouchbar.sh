@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds libs/jtouchbar-1.0.0.jar: the upstream jTouchBar Java classes plus a universal
 # (x86_64 + arm64) libJTouchBar.dylib compiled from pinned Thizzer/jtouchbar source.
-# scripts/patches/jtouchbar-button-tweaks.patch adds TouchBarButton.setPreferredWidth, per-button title colour, and clears the bezel when no colour is set.
+# scripts/patches/jtouchbar-button-tweaks.patch adds TouchBarButton.setPreferredWidth, per-button title colour, transparent bezel and clearing the bezel when no colour is set.
 set -euo pipefail
 
 JT_REPO="https://github.com/Thizzer/jtouchbar.git"

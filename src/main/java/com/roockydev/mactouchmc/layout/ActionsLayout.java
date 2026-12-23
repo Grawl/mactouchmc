@@ -4,6 +4,7 @@ import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
+import com.roockydev.mactouchmc.config.ActionButton;
 import com.thizzer.jtouchbar.common.ImagePosition;
 import com.thizzer.jtouchbar.item.view.TouchBarButton.ButtonType;
 import java.util.Locale;
@@ -29,7 +30,23 @@ public class ActionsLayout extends BaseLayout {
   }
 
   private void initWidgets() {
-    TBButtonWidget hudWidget = this.iconButton("toggle_hud", "pixel:eye");
+    for (ActionButton action : ActionButton.enabled(ActionButton.Group.QUICK)) {
+      switch (action) {
+        case HUD -> this.initHud();
+        case SCREENSHOT -> this.initScreenshot();
+        case COPY_LOCATION -> this.initCopyLocation();
+        case CLEAR_CHAT -> this.initClearChat();
+        case RENDER_DISTANCE -> this.initRenderDistance();
+        case ADVANCED_TOOLTIPS -> this.initAdvancedTooltips();
+        case AUTO_PAUSE -> this.initAutoPause();
+        case CYCLE_GAMEMODE -> this.initCycleGamemode();
+        default -> {}
+      }
+    }
+  }
+
+  private void initHud() {
+    TBButtonWidget hudWidget = this.iconButton(ActionButton.HUD);
     TBButton.setActive(hudWidget.getView(), this.mcc.options.hudHidden);
     hudWidget
         .getView()
@@ -38,12 +55,20 @@ public class ActionsLayout extends BaseLayout {
               boolean hidden = !this.mcc.options.hudHidden;
               this.mcc.options.hudHidden = hidden;
               TBButton.setActive(hudWidget.getView(), hidden);
-              this.mod.debugWarn(
-                  hidden ? "mactouchmc.message.hud_hidden" : "mactouchmc.message.hud_shown");
+              this.mcc
+                  .inGameHud
+                  .getChatHud()
+                  .addMessage(
+                      Text.translatable(
+                          hidden
+                              ? "mactouchmc.message.hud_hidden"
+                              : "mactouchmc.message.hud_shown"));
             });
     this.addWidget(hudWidget);
+  }
 
-    TBButtonWidget screenshotWidget = this.iconButton("screenshot", "pixel:camera");
+  private void initScreenshot() {
+    TBButtonWidget screenshotWidget = this.iconButton(ActionButton.SCREENSHOT);
     screenshotWidget
         .getView()
         .setAction(
@@ -52,14 +77,12 @@ public class ActionsLayout extends BaseLayout {
                     this.mcc.runDirectory,
                     this.mcc.getFramebuffer(),
                     text ->
-                        this.mcc.execute(
-                            () -> {
-                              this.mcc.inGameHud.getChatHud().addMessage(text);
-                              this.mcc.inGameHud.setOverlayMessage(text, false);
-                            })));
+                        this.mcc.execute(() -> this.mcc.inGameHud.getChatHud().addMessage(text))));
     this.addWidget(screenshotWidget);
+  }
 
-    TBButtonWidget copyLocationWidget = this.iconButton("copy_location", "pixel:map-pin");
+  private void initCopyLocation() {
+    TBButtonWidget copyLocationWidget = this.iconButton(ActionButton.COPY_LOCATION);
     copyLocationWidget
         .getView()
         .setAction(
@@ -78,8 +101,10 @@ public class ActionsLayout extends BaseLayout {
               }
             });
     this.addWidget(copyLocationWidget);
+  }
 
-    TBButtonWidget clearChatWidget = this.iconButton("clear_chat", "pixel:trash");
+  private void initClearChat() {
+    TBButtonWidget clearChatWidget = this.iconButton(ActionButton.CLEAR_CHAT);
     clearChatWidget
         .getView()
         .setAction(
@@ -88,8 +113,10 @@ public class ActionsLayout extends BaseLayout {
               this.mod.debugWarn("mactouchmc.message.chat_cleared");
             });
     this.addWidget(clearChatWidget);
+  }
 
-    this.renderDistanceWidget = this.iconButton("cycle_render_distance", "pixel:expand");
+  private void initRenderDistance() {
+    this.renderDistanceWidget = this.iconButton(ActionButton.RENDER_DISTANCE);
     this.renderDistanceWidget
         .getView()
         .setAction(
@@ -100,8 +127,10 @@ public class ActionsLayout extends BaseLayout {
               this.mod.debugWarn("mactouchmc.message.render_distance", next);
             });
     this.addWidget(this.renderDistanceWidget);
+  }
 
-    TBButtonWidget tooltipsWidget = this.iconButton("advanced_tooltips", "pixel:info-box");
+  private void initAdvancedTooltips() {
+    TBButtonWidget tooltipsWidget = this.iconButton(ActionButton.ADVANCED_TOOLTIPS);
     TBButton.setActive(tooltipsWidget.getView(), this.mcc.options.advancedItemTooltips);
     tooltipsWidget
         .getView()
@@ -114,8 +143,10 @@ public class ActionsLayout extends BaseLayout {
                   enabled ? "debug.advanced_tooltips.on" : "debug.advanced_tooltips.off");
             });
     this.addWidget(tooltipsWidget);
+  }
 
-    TBButtonWidget autoPauseWidget = this.iconButton("auto_pause", "pixel:pause");
+  private void initAutoPause() {
+    TBButtonWidget autoPauseWidget = this.iconButton(ActionButton.AUTO_PAUSE);
     TBButton.setActive(autoPauseWidget.getView(), this.mcc.options.pauseOnLostFocus);
     autoPauseWidget
         .getView()
@@ -127,8 +158,10 @@ public class ActionsLayout extends BaseLayout {
               this.mod.debugWarn(enabled ? "debug.pause_focus.on" : "debug.pause_focus.off");
             });
     this.addWidget(autoPauseWidget);
+  }
 
-    TBButtonWidget gameModeWidget = this.iconButton("cycle_gamemode", "pixel:shuffle");
+  private void initCycleGamemode() {
+    TBButtonWidget gameModeWidget = this.iconButton(ActionButton.CYCLE_GAMEMODE);
     gameModeWidget
         .getView()
         .setAction(
@@ -142,8 +175,6 @@ public class ActionsLayout extends BaseLayout {
                 } else {
                   String target = nextGamemode(this.mcc.player.isCreative());
                   this.mcc.player.networkHandler.sendChatCommand("gamemode " + target);
-                  this.mod.debugWarn(
-                      "mactouchmc.message.gamemode", Text.translatable("gameMode." + target));
                 }
               }
             });
@@ -187,12 +218,12 @@ public class ActionsLayout extends BaseLayout {
     return decrease ? "pixel:collapse" : "pixel:expand";
   }
 
-  private TBButtonWidget iconButton(String id, String icon) {
+  private TBButtonWidget iconButton(ActionButton action) {
     TBButton builder =
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-            .setImage(IconCatalog.image(icon))
+            .setImage(IconCatalog.image(action.icon()))
             .setImagePosition(ImagePosition.ONLY)
             .setPreferredWidth(BUTTON_WIDTH);
-    return new TBButtonWidget(id, builder);
+    return new TBButtonWidget(action.id(), builder);
   }
 }

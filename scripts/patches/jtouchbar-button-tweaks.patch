@@ -1,12 +1,14 @@
 diff --git a/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java b/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java
-index ee1af16..1e98326 100644
+index ee1af16..84fa134 100644
 --- a/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java
 +++ b/src/main/java/com/thizzer/jtouchbar/item/view/TouchBarButton.java
-@@ -48,12 +48,25 @@ public class TouchBarButton extends TouchBarView {
+@@ -48,12 +48,27 @@ public class TouchBarButton extends TouchBarView {
  	
  	private Color _bezelColor;
  	
 +	private Color _titleColor;
++	
++	private boolean _transparent;
 +	
  	private TouchBarViewAction _action;
  	
@@ -28,7 +30,7 @@ index ee1af16..1e98326 100644
  	public String getTitle() {
  		return _title;
  	}
-@@ -107,6 +120,15 @@ public class TouchBarButton extends TouchBarView {
+@@ -107,6 +122,24 @@ public class TouchBarButton extends TouchBarView {
  		_bezelColor = bezelColor;
  		update();
  	}
@@ -41,11 +43,20 @@ index ee1af16..1e98326 100644
 +		_titleColor = titleColor;
 +		update();
 +	}
++
++	public boolean isTransparent() {
++		return _transparent;
++	}
++
++	public void setTransparent(boolean transparent) {
++		_transparent = transparent;
++		update();
++	}
  	
  	public TouchBarViewAction getAction() {
  		return _action;
 diff --git a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
-index 0975bd5..4308be9 100644
+index 0975bd5..281e66d 100644
 --- a/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
 +++ b/src/main/objective-c++/Bridged/JavaTouchBarItem.mm
 @@ -9,6 +9,9 @@
@@ -58,11 +69,12 @@ index 0975bd5..4308be9 100644
  
  #include <Cocoa/Cocoa.h>
  
-@@ -194,11 +197,13 @@
+@@ -194,11 +197,14 @@
      std::string alternateTitle = JNIContext::CallStringMethod(env, jTouchBarView, "getAlternateTitle");
      
      color_t color = JNIContext::CallColorMethod(env, jTouchBarView, "getBezelColor");
 +    color_t titleColor = JNIContext::CallColorMethod(env, jTouchBarView, "getTitleColor");
++    bool transparent = JNIContext::CallBooleanMethod(env, jTouchBarView, "isTransparent");
      
      image_t image = JNIContext::CallImageMethod(env, jTouchBarView, "getImage");
      image_t alternateImage = JNIContext::CallImageMethod(env, jTouchBarView, "getAlternateImage");
@@ -72,7 +84,7 @@ index 0975bd5..4308be9 100644
      
      NSImage *nsImage = [JTouchBarUtils getNSImage:image];
      NSImage *nsAlternateImage = [JTouchBarUtils getNSImage:alternateImage];
-@@ -211,6 +216,13 @@
+@@ -211,6 +217,13 @@
      dispatch_async(dispatch_get_main_queue(), ^{
          if(!title.empty()) {
              [button setTitle:[NSString stringWithUTF8String:title.c_str()]];
@@ -86,12 +98,13 @@ index 0975bd5..4308be9 100644
          }
          
          if(!alternateTitle.empty()) {
-@@ -227,11 +239,22 @@
+@@ -227,11 +240,23 @@
              [button setImagePosition:(NSCellImagePosition)imagePosition]; // ensure image position has been set
          }
          
 -        [button setBezelColor:[JTouchBarUtils getNSColor:color]];
-+        [button setBezelColor:(color.alpha > 0.0f ? [JTouchBarUtils getNSColor:color] : nil)];
++        [button setBordered:!transparent];
++        [button setBezelColor:(transparent ? [NSColor clearColor] : (color.alpha > 0.0f ? [JTouchBarUtils getNSColor:color] : nil))];
          
          [button setButtonType:(NSButtonType)buttonType];
          [button setAllowsMixedState:allowsMixedState];
