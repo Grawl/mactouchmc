@@ -13,22 +13,20 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 
 /** Form editor for custom Touch Bar buttons: button list, name, icon, colour, press/toggle and virtual key. */
-public class ButtonEditorScreen extends Screen {
-  private static final int PANEL_WIDTH = 440;
+public class ButtonEditorScreen extends SettingsScreen {
   private static final int LIST_WIDTH = 118;
-  private static final int LIST_TOP = 30;
+  private static final int LIST_TOP = 36;
   private static final int LIST_ROW_HEIGHT = 17;
   private static final int LIST_ROW_STEP = 18;
   private static final int LABEL_X_OFFSET = 128;
   private static final int CONTROL_X_OFFSET = 192;
   private static final int KEY_BUTTON_HEIGHT = 18;
-  private static final int PALETTE_TOP = 118;
+  private static final int PALETTE_TOP = 126;
   private static final String[] PALETTE = {
     "000000", "FFFFFF", "808080", "C0C0C0", "FF0000", "FF8000", "FFFF00", "80FF00",
     "00FF00", "00FF80", "00FFFF", "0080FF", "0000FF", "8000FF", "FF00FF", "FF0080"
   };
 
-  private final Screen parent;
   private final ButtonEditorModel model;
   private String draftName;
   private String draftIcon;
@@ -43,8 +41,7 @@ public class ButtonEditorScreen extends Screen {
   private final List<ButtonWidget> keyButtons = new ArrayList<>();
 
   public ButtonEditorScreen(Screen parent) {
-    super(Text.translatable("mactouchmc.editor.title"));
-    this.parent = parent;
+    super(parent, Tab.BUTTONS);
     this.model =
         new ButtonEditorModel(
             ModConfig.getInstance().buttonDefinitions,
@@ -56,20 +53,8 @@ public class ButtonEditorScreen extends Screen {
     return this.height < 280;
   }
 
-  private int panelWidth() {
-    return Math.min(PANEL_WIDTH, this.width - 16);
-  }
-
-  private int panelLeft() {
-    return (this.width - this.panelWidth()) / 2;
-  }
-
   private int controlWidth() {
     return this.panelWidth() - CONTROL_X_OFFSET - 4;
-  }
-
-  private int bottomY() {
-    return Math.max(196, this.height - 28);
   }
 
   private int listStep() {
@@ -115,19 +100,19 @@ public class ButtonEditorScreen extends Screen {
   }
 
   private int yName() {
-    return this.compact() ? 30 : 32;
+    return this.compact() ? 36 : 40;
   }
 
   private int yIcon() {
-    return this.compact() ? 56 : 60;
+    return this.compact() ? 62 : 68;
   }
 
   private int yColor() {
-    return this.compact() ? 84 : 92;
+    return this.compact() ? 90 : 100;
   }
 
   private int yPalette() {
-    return this.compact() ? 106 : PALETTE_TOP;
+    return this.compact() ? 112 : PALETTE_TOP;
   }
 
   private int yType() {
@@ -148,6 +133,7 @@ public class ButtonEditorScreen extends Screen {
 
   @Override
   protected void init() {
+    this.initTabs();
     if (this.draftName == null || this.draftIndex != this.model.selectedIndex()) {
       this.syncDrafts();
     }
@@ -189,12 +175,6 @@ public class ButtonEditorScreen extends Screen {
             .build();
     deleteButton.active = hasSelection;
     this.addDrawableChild(deleteButton);
-    this.addDrawableChild(
-        ButtonWidget.builder(
-                Text.translatable("mactouchmc.editor.actions"), button -> this.openActionSettings())
-            .position(left + panelWidth - 92, 14)
-            .size(88, 16)
-            .build());
     int doneX = left + panelWidth - saveWidth;
     this.addDrawableChild(
         ButtonWidget.builder(
@@ -376,12 +356,7 @@ public class ButtonEditorScreen extends Screen {
     }
   }
 
-  private void openActionSettings() {
-    this.save(false);
-    this.client.setScreen(new ActionSettingsScreen(this));
-  }
-
-  private void save(boolean close) {
+  private void persist() {
     this.commitDrafts();
     ModConfig.applyDefinitions(this.model.normalizedDefinitions());
     this.model.applyNormalized();
@@ -390,7 +365,10 @@ public class ButtonEditorScreen extends Screen {
     if (mod != null) {
       mod.refreshCustomBar();
     }
+  }
 
+  private void save(boolean close) {
+    this.persist();
     this.status = Lang.tr("mactouchmc.editor.saved");
     if (close) {
       this.close();
@@ -400,8 +378,13 @@ public class ButtonEditorScreen extends Screen {
   }
 
   @Override
+  protected void onTabLeaving() {
+    this.persist();
+  }
+
+  @Override
   public void close() {
-    this.client.setScreen(this.parent);
+    this.client.setScreen(this.parent());
   }
 
   private Text iconText() {
@@ -423,15 +406,13 @@ public class ButtonEditorScreen extends Screen {
 
   @Override
   public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-    context.fill(0, 0, this.width, this.height, 0xC0101014);
+    this.drawSettingsBackground(context);
     int left = this.panelLeft();
     int panelWidth = this.panelWidth();
-    int bottom = this.bottomY();
-    context.fill(
-        left - 6, 16, left + panelWidth + 6, Math.min(this.height, bottom + 24), 0x90000000);
     context.drawCenteredTextWithShadow(
         this.textRenderer, this.title, this.width / 2, 2, 0xFFFFFFFF);
     super.render(context, mouseX, mouseY, delta);
+    this.highlightActiveTab(context);
 
     boolean hasSelection = this.model.selected() != null;
     if (hasSelection) {
@@ -506,7 +487,7 @@ public class ButtonEditorScreen extends Screen {
             2);
       }
     } else {
-      int lineY = 36;
+      int lineY = LIST_TOP + 6;
       for (OrderedText line :
           this.textRenderer.wrapLines(
               Text.translatable("mactouchmc.editor.empty_list"), LIST_WIDTH - 6)) {
@@ -527,8 +508,13 @@ public class ButtonEditorScreen extends Screen {
     }
 
     if (this.status != null) {
-      context.drawCenteredTextWithShadow(
-          this.textRenderer, this.status, this.width / 2, 13, 0xFF80FF80);
+      context.drawText(
+          this.textRenderer,
+          this.status,
+          left + panelWidth - this.textRenderer.getWidth(this.status),
+          2,
+          0xFF80FF80,
+          false);
     }
   }
 }

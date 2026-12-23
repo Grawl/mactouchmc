@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.roockydev.mactouchmc.IconCatalog;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +28,33 @@ class ActionButtonTest {
           action.icon(),
           IconCatalog.normalize(action.icon()),
           "non-canonical icon for " + action.id());
+    }
+  }
+
+  @Test
+  void pointsEachActionAtALabelAndDescriptionKey() {
+    for (ActionButton action : ActionButton.values()) {
+      assertEquals("mactouchmc.action." + action.id(), action.labelKey());
+      assertEquals(action.labelKey() + ".description", action.descriptionKey());
+    }
+  }
+
+  @Test
+  void everyActionHasLabelAndDescriptionInBothLocales() throws Exception {
+    for (String locale : List.of("en_us", "ru_ru")) {
+      try (InputStream stream =
+          ActionButtonTest.class.getResourceAsStream(
+              "/assets/mactouchmc/lang/" + locale + ".json")) {
+        String json = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        for (ActionButton action : ActionButton.values()) {
+          assertTrue(
+              json.contains("\"" + action.labelKey() + "\""),
+              locale + " lacks label for " + action.id());
+          assertTrue(
+              json.contains("\"" + action.descriptionKey() + "\""),
+              locale + " lacks description for " + action.id());
+        }
+      }
     }
   }
 

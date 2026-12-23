@@ -66,6 +66,10 @@ public enum ActionButton {
     return this.labelKey;
   }
 
+  public String descriptionKey() {
+    return this.labelKey + ".description";
+  }
+
   public Group group() {
     return this.group;
   }
