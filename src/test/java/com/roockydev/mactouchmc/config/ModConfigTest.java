@@ -56,6 +56,16 @@ class ModConfigTest {
   }
 
   @Test
+  void normalizesTheDefaultTouchBar() {
+    assertEquals("custom", ModConfig.normalizeDefaultTouchBar("custom"));
+    assertEquals("hotbar", ModConfig.normalizeDefaultTouchBar("hotbar"));
+    assertEquals("actions", ModConfig.normalizeDefaultTouchBar("actions"));
+    assertEquals("debug", ModConfig.normalizeDefaultTouchBar("debug"));
+    assertEquals("hotbar", ModConfig.normalizeDefaultTouchBar("nope"));
+    assertEquals("hotbar", ModConfig.normalizeDefaultTouchBar(null));
+  }
+
+  @Test
   void normalizesDisabledActionsToKnownIdsInCatalogOrder() {
     assertEquals(
         List.of("hud", "copy_data", "pause_without_pause_menu"),

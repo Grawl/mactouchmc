@@ -2,6 +2,7 @@ package com.roockydev.mactouchmc.config;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -10,6 +11,7 @@ import net.minecraft.text.Text;
 /** Shared settings shell: title, panel geometry and the Buttons / Actions / Debug tabs. */
 public abstract class SettingsScreen extends Screen {
   public enum Tab {
+    GENERAL("mactouchmc.settings.tab.general"),
     BUTTONS("mactouchmc.settings.tab.buttons"),
     ACTIONS("mactouchmc.settings.tab.actions"),
     DEBUG("mactouchmc.settings.tab.debug");
@@ -34,9 +36,17 @@ public abstract class SettingsScreen extends Screen {
   private final List<ButtonWidget> tabButtons = new ArrayList<>();
 
   protected SettingsScreen(Screen parent, Tab activeTab) {
-    super(Text.translatable("mactouchmc.settings.title"));
+    super(Text.literal(settingsTitle()));
     this.parent = parent;
     this.activeTab = activeTab;
+  }
+
+  /** Title shows the mod name and the running mod version. */
+  private static String settingsTitle() {
+    return FabricLoader.getInstance()
+        .getModContainer("mactouchmc")
+        .map(container -> "MACtouchMC " + container.getMetadata().getVersion().getFriendlyString())
+        .orElse("MACtouchMC");
   }
 
   protected Screen parent() {
@@ -63,8 +73,8 @@ public abstract class SettingsScreen extends Screen {
   protected void initTabs() {
     this.tabButtons.clear();
     int left = this.panelLeft();
-    int tabWidth = (this.panelWidth() - 2 * TAB_GAP) / 3;
     Tab[] tabs = Tab.values();
+    int tabWidth = (this.panelWidth() - (tabs.length - 1) * TAB_GAP) / tabs.length;
     for (int index = 0; index < tabs.length; index++) {
       Tab tab = tabs[index];
       ButtonWidget button =
@@ -89,6 +99,7 @@ public abstract class SettingsScreen extends Screen {
 
   private static Screen openTab(Screen parent, Tab tab) {
     return switch (tab) {
+      case GENERAL -> new GeneralSettingsScreen(parent);
       case BUTTONS -> new ButtonEditorScreen(parent);
       case ACTIONS -> new ActionSettingsScreen(parent);
       case DEBUG -> new DebugSettingsScreen(parent);

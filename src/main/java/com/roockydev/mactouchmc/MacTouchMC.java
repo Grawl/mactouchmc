@@ -6,7 +6,9 @@ import com.roockydev.mactouchmc.config.ActionSettingsScreen;
 import com.roockydev.mactouchmc.config.ButtonEditorScreen;
 import com.roockydev.mactouchmc.config.ColorPickerScreen;
 import com.roockydev.mactouchmc.config.DebugSettingsScreen;
+import com.roockydev.mactouchmc.config.GeneralSettingsScreen;
 import com.roockydev.mactouchmc.config.IconPickerScreen;
+import com.roockydev.mactouchmc.config.ModConfig;
 import com.roockydev.mactouchmc.input.KeyReleaseManager;
 import com.roockydev.mactouchmc.layout.ActionsLayout;
 import com.roockydev.mactouchmc.layout.CustomLayout;
@@ -14,7 +16,6 @@ import com.roockydev.mactouchmc.layout.DebugLayout;
 import com.roockydev.mactouchmc.layout.InGameLayout;
 import com.roockydev.mactouchmc.layout.LayoutManager;
 import com.roockydev.mactouchmc.layout.MenuLayout;
-import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.ClientModInitializer;
@@ -32,8 +33,8 @@ public class MacTouchMC implements ClientModInitializer {
   private static MacTouchMC instance;
   private static MinecraftClient mcClient;
   private static long windowHandle;
-  private Screens activeScreen;
   private TouchBarLayout previewLayout;
+  private TouchBarLayout currentBaseLayout;
   private String previousGamemode;
   private String expectedGamemode;
   private String lastLanguage;
@@ -109,17 +110,14 @@ public class MacTouchMC implements ClientModInitializer {
                               } else {
                                 boolean leftPreview = this.previewLayout != null;
                                 this.previewLayout = null;
-                                Screens active = Screens.getActive();
-                                if (this.activeScreen != active || leftPreview) {
-                                  this.activeScreen = active;
-                                  Logger.log(
-                                      Level.DEBUG, "Screen switched to: " + this.activeScreen);
-                                  if (this.activeScreen != Screens.INGAME
-                                      && this.activeScreen != Screens.GAME_MENU) {
-                                    layoutManager.setLayout(this.menuLayout);
-                                  } else {
-                                    layoutManager.setLayout(this.inGameLayout);
+                                TouchBarLayout base = this.baseLayoutFor(client.currentScreen);
+                                if (base != this.currentBaseLayout || leftPreview) {
+                                  this.currentBaseLayout = base;
+                                  if (base == this.customLayout) {
+                                    this.customLayout.refresh();
                                   }
+
+                                  layoutManager.setLayout(base);
                                 }
 
                                 KeyReleaseManager.tick();
@@ -155,8 +153,6 @@ public class MacTouchMC implements ClientModInitializer {
     LayoutManager layoutManager = LayoutManager.getInstance();
     TouchBarLayout preview = this.previewLayoutFor(mcClient.currentScreen);
     this.previewLayout = preview;
-    Screens active = Screens.getActive();
-    this.activeScreen = active;
     if (preview != null) {
       if (preview == this.customLayout) {
         this.customLayout.refresh();
@@ -164,13 +160,43 @@ public class MacTouchMC implements ClientModInitializer {
 
       layoutManager.setLayout(preview);
       layoutManager.forceShow();
-    } else if (active != null && active != Screens.INGAME && active != Screens.GAME_MENU) {
-      layoutManager.setLayout(this.menuLayout);
     } else {
-      layoutManager.setLayout(this.inGameLayout);
+      this.currentBaseLayout = this.baseLayoutFor(mcClient.currentScreen);
+      if (this.currentBaseLayout == this.customLayout) {
+        this.customLayout.refresh();
+      }
+
+      layoutManager.setLayout(this.currentBaseLayout);
     }
 
     Logger.log(Level.INFO, "Reload complete.");
+  }
+
+  /** Shows the default bar after the General tab changed it. */
+  public void refreshDefaultBar() {
+    if (mcClient == null) {
+      return;
+    }
+
+    LayoutManager layoutManager = LayoutManager.getInstance();
+    TouchBarLayout preview = this.previewLayoutFor(mcClient.currentScreen);
+    if (preview != null) {
+      this.previewLayout = preview;
+      if (preview == this.customLayout) {
+        this.customLayout.refresh();
+      }
+
+      layoutManager.setLayout(preview);
+      layoutManager.forceShow();
+    } else {
+      this.currentBaseLayout = this.baseLayoutFor(mcClient.currentScreen);
+      if (this.currentBaseLayout == this.customLayout) {
+        this.customLayout.refresh();
+      }
+
+      layoutManager.setLayout(this.currentBaseLayout);
+      layoutManager.forceShow();
+    }
   }
 
   /** Rebuilds the custom bar if it is on screen and shows it again, so saved buttons update without flicker. */
@@ -218,24 +244,32 @@ public class MacTouchMC implements ClientModInitializer {
     }
 
     this.inGameLayout = new InGameLayout(this.actionsLayout, this.debugLayout, this.customLayout);
+    LayoutManager layoutManager = LayoutManager.getInstance();
     TouchBarLayout preview =
         this.previewLayoutFor(mcClient == null ? null : mcClient.currentScreen);
     if (preview != null) {
       this.previewLayout = preview;
-      LayoutManager layoutManager = LayoutManager.getInstance();
       layoutManager.setLayout(preview);
+      layoutManager.forceShow();
+    } else if (mcClient != null) {
+      this.currentBaseLayout = this.baseLayoutFor(mcClient.currentScreen);
+      layoutManager.setLayout(this.currentBaseLayout);
       layoutManager.forceShow();
     }
   }
 
   /**
-   * Touch Bar preview for the open screen: the custom bar for the editor, pickers, Controls and mod config screens;
-   * the quick action buttons on the Actions tab; the debug buttons on the Debug tab. Other screens show the
-   * normal in-game or menu bar. YACL screens are not matched.
+   * Touch Bar preview for the open screen: the selected default bar on the General tab; the custom bar for the
+   * editor, pickers and Controls; the quick actions on the Actions tab; the debug buttons on the Debug tab.
+   * Other screens, including other mods' dialogs such as Meteor, use the default bar from the General tab.
    */
   private TouchBarLayout previewLayoutFor(Screen screen) {
     if (screen == null) {
       return null;
+    }
+
+    if (screen instanceof GeneralSettingsScreen) {
+      return this.defaultLayout();
     }
 
     if (screen instanceof ActionSettingsScreen) {
@@ -254,14 +288,37 @@ public class MacTouchMC implements ClientModInitializer {
       return this.customLayout;
     }
 
-    String screenName = screen.getClass().getSimpleName().toLowerCase(Locale.ROOT);
-    if (screenName.contains("config")
-        || screenName.contains("keybind")
-        || screenName.contains("controls")) {
+    return null;
+  }
+
+  /** Vanilla menu screens keep the Minecraft version label; in game, in the pause menu and on other mods' screens the default bar is shown. */
+  private TouchBarLayout baseLayoutFor(Screen screen) {
+    if (screen != null) {
+      Screens active = Screens.getActive();
+      if (active != null && active != Screens.INGAME && active != Screens.GAME_MENU) {
+        return this.menuLayout;
+      }
+    }
+
+    return this.defaultLayout();
+  }
+
+  /** Default bar chosen on the General tab: custom buttons, hotbar, debug or quick actions. */
+  private TouchBarLayout defaultLayout() {
+    String mode = ModConfig.getInstance().defaultTouchBar;
+    if ("custom".equals(mode)) {
       return this.customLayout;
     }
 
-    return null;
+    if ("actions".equals(mode)) {
+      return this.actionsLayout;
+    }
+
+    if ("debug".equals(mode)) {
+      return this.debugLayout;
+    }
+
+    return this.inGameLayout;
   }
 
   private void buildLayouts() {

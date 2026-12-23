@@ -21,6 +21,7 @@ public class ModConfig {
   private static ModConfig INSTANCE;
   public List<String> buttonDefinitions = new ArrayList<>();
   public List<String> disabledActionButtons = new ArrayList<>();
+  public String defaultTouchBar = "hotbar";
 
   public ModConfig() {
     this.buttonDefinitions.add(
@@ -64,6 +65,24 @@ public class ModConfig {
     }
 
     validateIds();
+  }
+
+  public static final List<String> DEFAULT_TOUCH_BARS =
+      List.of("custom", "hotbar", "actions", "debug");
+
+  /** Keeps one of the four supported default bars, or falls back to the in-game hotbar bar. */
+  static String normalizeDefaultTouchBar(String mode) {
+    return mode != null && DEFAULT_TOUCH_BARS.contains(mode) ? mode : "hotbar";
+  }
+
+  /** Stores the default Touch Bar mode and writes the config; the layout switch is driven by the caller. */
+  public static void applyDefaultTouchBar(String mode) {
+    if (INSTANCE == null) {
+      load();
+    }
+
+    INSTANCE.defaultTouchBar = normalizeDefaultTouchBar(mode);
+    save();
   }
 
   /** True unless the built-in action button was switched off in the action settings; all are on by default. */
@@ -126,6 +145,7 @@ public class ModConfig {
     if (INSTANCE != null) {
       INSTANCE.buttonDefinitions = normalizeDefinitions(INSTANCE.buttonDefinitions);
       INSTANCE.disabledActionButtons = normalizeDisabledActions(INSTANCE.disabledActionButtons);
+      INSTANCE.defaultTouchBar = normalizeDefaultTouchBar(INSTANCE.defaultTouchBar);
     }
   }
 
