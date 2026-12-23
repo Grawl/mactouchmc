@@ -2,6 +2,7 @@ package com.roockydev.mactouchmc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.image.BufferedImage;
@@ -51,6 +52,22 @@ class IconCatalogTest {
     assertTrue(names.contains("tag"));
     assertTrue(names.contains("tag-outline"));
     assertTrue(names.contains("instagram"));
+  }
+
+  @Test
+  void acceptsMinecraftItemKeysByIdShape() {
+    // The item list itself comes from the running game (1,505 items in game); unit tests have no
+    // registries,
+    // so the catalog validates the id shape and keeps the key for image/draw fallbacks.
+    assertTrue(IconCatalog.isIcon("minecraft:name_tag"));
+    assertEquals("minecraft:name_tag", IconCatalog.normalize("minecraft:name_tag"));
+    assertEquals("minecraft:name_tag", IconCatalog.normalize("MINECRAFT:Name_Tag"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("minecraft:not a tag!"));
+    String display = IconCatalog.displayName("minecraft:name_tag");
+    assertTrue(display.contains("name_tag"), display);
+    assertTrue(IconCatalog.matches("minecraft:name_tag", "tag"));
+    assertTrue(IconCatalog.matches("minecraft:name_tag", "name"));
+    assertFalse(IconCatalog.matches("minecraft:name_tag", "xyz"));
   }
 
   @Test
@@ -107,6 +124,45 @@ class IconCatalogTest {
     assertEquals(
         Identifier.of("mactouchmc", "textures/gui/icons/mdi/tag.png"),
         IconCatalog.texture("mdi:tag"));
+  }
+
+  @Test
+  void rendersMdiIconsForLightAndDarkBezels() throws Exception {
+    byte[] source;
+    try (var stream =
+        IconCatalog.class.getResourceAsStream(
+            "/assets/mactouchmc/textures/gui/icons/mdi/tag.png")) {
+      assertNotNull(stream);
+      source = stream.readAllBytes();
+    }
+    BufferedImage light =
+        ImageIO.read(new ByteArrayInputStream(IconCatalog.mdiTouchBarPng(source, false)));
+    assertEquals(48, light.getWidth());
+    assertEquals(48, light.getHeight());
+    int whitePixels = 0;
+    for (int y = 0; y < light.getHeight(); y++) {
+      for (int x = 0; x < light.getWidth(); x++) {
+        int pixel = light.getRGB(x, y);
+        if ((pixel >>> 24) > 0) {
+          assertEquals(0xFFFFFF, pixel & 0xFFFFFF);
+          whitePixels++;
+        }
+      }
+    }
+    assertTrue(whitePixels > 500, "tag icon should cover a visible area, got " + whitePixels);
+    BufferedImage dark =
+        ImageIO.read(new ByteArrayInputStream(IconCatalog.mdiTouchBarPng(source, true)));
+    int darkPixels = 0;
+    for (int y = 0; y < dark.getHeight(); y++) {
+      for (int x = 0; x < dark.getWidth(); x++) {
+        int pixel = dark.getRGB(x, y);
+        if ((pixel >>> 24) > 0) {
+          assertEquals(0x121216, pixel & 0xFFFFFF);
+          darkPixels++;
+        }
+      }
+    }
+    assertEquals(whitePixels, darkPixels);
   }
 
   @Test

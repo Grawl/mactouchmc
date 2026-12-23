@@ -45,6 +45,8 @@ public final class IconCatalog {
   private static final int TOUCH_BAR_SCALE = 2;
   private static final int TOUCH_BAR_DPI = 144;
   private static final float DARK_FOREGROUND_THRESHOLD = 0.55F;
+  private static final java.util.regex.Pattern MINECRAFT_ID =
+      java.util.regex.Pattern.compile("[a-z0-9_]+");
   private static final Map<String, String> LEGACY_ALIASES = buildLegacyAliases();
 
   /** Pixelarticons instagram glyphs look broken at button size; the MDI logo replaces them and old keys map there. */
@@ -54,6 +56,7 @@ public final class IconCatalog {
   private static List<String> pixelNames;
   private static List<String> mdiNames;
   private static List<String> minecraftNames;
+  private static final Map<String, String> MINECRAFT_DISPLAY_NAMES = new HashMap<>();
   private static final Map<String, Image> images = new HashMap<>();
   private static Image popoverClose;
 
@@ -161,8 +164,8 @@ public final class IconCatalog {
     }
 
     if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
-      return minecraftNames()
-          .contains(candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT));
+      return isMinecraftName(
+          candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT));
     }
 
     return LEGACY_ALIASES.containsKey(candidate.toUpperCase(Locale.ROOT));
@@ -189,7 +192,7 @@ public final class IconCatalog {
         }
       } else if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
         String name = candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT);
-        if (minecraftNames().contains(name)) {
+        if (isMinecraftName(name)) {
           return MINECRAFT_PREFIX + name;
         }
       } else {
@@ -203,13 +206,29 @@ public final class IconCatalog {
     return DEFAULT_ICON;
   }
 
+  /** Valid item id: checked against the item registry when it is available, and by id shape before that. */
+  private static boolean isMinecraftName(String name) {
+    if (!MINECRAFT_ID.matcher(name).matches()) {
+      return false;
+    }
+
+    List<String> names = minecraftNames();
+    return names.isEmpty() || names.contains(name);
+  }
+
   /** Short label for the editor: the icon name without its prefix; Minecraft items show their localized name. */
   public static String displayName(String key) {
     String normalized = normalize(key);
     if (normalized.startsWith(MINECRAFT_PREFIX)) {
       String name = normalized.substring(MINECRAFT_PREFIX.length());
-      ItemStack stack = minecraftStack(name);
-      return stack.isEmpty() ? name : stack.getName().getString() + " (" + name + ")";
+      return MINECRAFT_DISPLAY_NAMES.computeIfAbsent(
+          name,
+          ignored -> {
+            ItemStack stack = minecraftStack(name);
+            return stack == null || stack.isEmpty()
+                ? name
+                : stack.getName().getString() + " (" + name + ")";
+          });
     }
 
     int separator = normalized.indexOf(':');
@@ -222,9 +241,19 @@ public final class IconCatalog {
     return text.toLowerCase(Locale.ROOT);
   }
 
-  /** True when the picker query matches the key, its name or a Minecraft item's localized name. */
+  /** True when the picker query matches the canonical key or a Minecraft item's localized name. */
   public static boolean matches(String key, String needle) {
-    return needle.isEmpty() || searchText(key).contains(needle);
+    if (needle.isEmpty()) {
+      return true;
+    }
+
+    String lowerKey = key.toLowerCase(Locale.ROOT);
+    if (lowerKey.contains(needle)) {
+      return true;
+    }
+
+    return key.startsWith(MINECRAFT_PREFIX)
+        && displayName(key).toLowerCase(Locale.ROOT).contains(needle);
   }
 
   /** Texture identifier of the source icon used by Minecraft screens; Minecraft items are drawn as stacks. */
@@ -247,14 +276,22 @@ public final class IconCatalog {
     String normalized = normalize(key);
     if (normalized.startsWith(MINECRAFT_PREFIX)) {
       ItemStack stack = minecraftStack(normalized.substring(MINECRAFT_PREFIX.length()));
-      if (!stack.isEmpty()) {
-        float scale = size / 16.0F;
-        context.getMatrices().pushMatrix();
-        context.getMatrices().translate(x, y);
-        context.getMatrices().scale(scale, scale);
-        context.drawItem(stack, 0, 0);
-        context.getMatrices().popMatrix();
-        return;
+      if (stack != null && !stack.isEmpty()) {
+        try {
+          float scale = size / 16.0F;
+          context.getMatrices().pushMatrix();
+          try {
+            context.getMatrices().translate(x, y);
+            context.getMatrices().scale(scale, scale);
+            context.drawItem(stack, 0, 0);
+          } finally {
+            context.getMatrices().popMatrix();
+          }
+
+          return;
+        } catch (RuntimeException | LinkageError error) {
+          Logger.log(Level.WARN, "Unable to draw Minecraft icon " + normalized, error);
+        }
       }
 
       normalized = DEFAULT_ICON;
@@ -339,7 +376,7 @@ public final class IconCatalog {
   }
 
   /** 48 px MDI source reused as a 144 dpi Touch Bar image; dark recolours the white foreground. */
-  private static byte[] mdiTouchBarPng(byte[] source, boolean dark) throws IOException {
+  static byte[] mdiTouchBarPng(byte[] source, boolean dark) throws IOException {
     BufferedImage original = ImageIO.read(new ByteArrayInputStream(source));
     if (original == null) {
       return new byte[0];
@@ -366,7 +403,7 @@ public final class IconCatalog {
   private static Image minecraftImage(String normalized, String cacheKey) {
     String name = normalized.substring(MINECRAFT_PREFIX.length());
     ItemStack stack = minecraftStack(name);
-    if (stack.isEmpty()) {
+    if (stack == null || stack.isEmpty()) {
       return null;
     }
 
@@ -384,16 +421,17 @@ public final class IconCatalog {
     }
   }
 
+  /** Item stack for a Minecraft icon id, or null while registries or item rendering are unavailable. */
   private static ItemStack minecraftStack(String name) {
     try {
       Identifier id = Identifier.of("minecraft", name);
       if (!Registries.ITEM.containsId(id)) {
-        return ItemStack.EMPTY;
+        return null;
       }
 
       return new ItemStack(Registries.ITEM.get(id));
     } catch (RuntimeException | LinkageError error) {
-      return ItemStack.EMPTY;
+      return null;
     }
   }
 

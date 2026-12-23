@@ -30,8 +30,8 @@ public class InGameLayout extends BaseLayout {
   private static final int HOTBAR_SLOTS = 9;
   private static final int SLOT_WIDTH = 40;
   private static final int SLOT_CANVAS_WIDTH = 80;
-  private static final int SLOT_CANVAS_HEIGHT = 64;
-  private static final int ITEM_SIZE = 64;
+  private static final int SLOT_CANVAS_HEIGHT = 60;
+  private static final int ITEM_SIZE = 56;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
   private final TBButtonWidget[] hotbarWidgets = new TBButtonWidget[HOTBAR_SLOTS];
   private final String[] hotbarSignatures = new String[HOTBAR_SLOTS];
@@ -41,8 +41,7 @@ public class InGameLayout extends BaseLayout {
 
   private final ActionsLayout actionsLayout;
 
-  public InGameLayout(
-      ActionsLayout actionsLayout, DebugLayout debugLayout, CustomLayout customLayout) {
+  public InGameLayout(ActionsLayout actionsLayout, DebugLayout debugLayout) {
     super("inGame");
     this.actionsLayout = actionsLayout;
     this.initCustomButton();

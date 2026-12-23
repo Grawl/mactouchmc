@@ -210,9 +210,9 @@ public class MacTouchMC implements ClientModInitializer {
     this.applyBarLayout();
   }
 
-  /** Back cross on a bar: returns to the menu bar on menu screens and to the hotbar elsewhere. */
+  /** Back cross on a bar: returns to the menu bar on menu screens and to the hotbar elsewhere; previews stay as they are. */
   public void leaveBar() {
-    if (mcClient == null) {
+    if (mcClient == null || this.previewLayoutFor(mcClient.currentScreen) != null) {
       return;
     }
 
@@ -303,8 +303,7 @@ public class MacTouchMC implements ClientModInitializer {
     }
 
     this.inGameLayout =
-        new InGameLayout(
-            new ActionsLayout(this, false), new DebugLayout(this, false), this.customLayout);
+        new InGameLayout(new ActionsLayout(this, false), new DebugLayout(this, false));
     LayoutManager layoutManager = LayoutManager.getInstance();
     TouchBarLayout preview =
         this.previewLayoutFor(mcClient == null ? null : mcClient.currentScreen);
@@ -390,8 +389,7 @@ public class MacTouchMC implements ClientModInitializer {
     this.actionsLayout = new ActionsLayout(this, true);
     this.debugLayout = new DebugLayout(this, true);
     this.inGameLayout =
-        new InGameLayout(
-            new ActionsLayout(this, false), new DebugLayout(this, false), this.customLayout);
+        new InGameLayout(new ActionsLayout(this, false), new DebugLayout(this, false));
   }
 
   public void debugWarn(String string, Object... arr) {
@@ -400,9 +398,5 @@ public class MacTouchMC implements ClientModInitializer {
       mcClient.inGameHud.setOverlayMessage(message, false);
       Logger.log(Level.INFO, "[Debug] " + message.getString());
     }
-  }
-
-  public InGameLayout getInGameLayout() {
-    return this.inGameLayout;
   }
 }
