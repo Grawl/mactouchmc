@@ -21,7 +21,9 @@ public class ActionsLayout extends BaseLayout {
   private final MacTouchMC mod;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
   private TBButtonWidget renderDistanceWidget;
-  private boolean renderDistanceDecrease;
+  private TBButtonWidget gameModeWidget;
+  private boolean shiftDown;
+  private String previousGamemode;
 
   public ActionsLayout(MacTouchMC mod) {
     super("actions");
@@ -130,7 +132,7 @@ public class ActionsLayout extends BaseLayout {
         .setAction(
             view -> {
               SimpleOption<Integer> option = this.mcc.options.getViewDistance();
-              int next = nextRenderDistance(option.getValue(), this.renderDistanceDecrease);
+              int next = nextRenderDistance(option.getValue(), this.shiftDown);
               option.setValue(next);
               this.mod.debugWarn("mactouchmc.message.render_distance", next);
             });
@@ -169,8 +171,8 @@ public class ActionsLayout extends BaseLayout {
   }
 
   private void initCycleGamemode() {
-    TBButtonWidget gameModeWidget = this.iconButton(ActionButton.CYCLE_GAMEMODE);
-    gameModeWidget
+    this.gameModeWidget = this.iconButton(ActionButton.CYCLE_GAMEMODE);
+    this.gameModeWidget
         .getView()
         .setAction(
             view -> {
@@ -181,12 +183,14 @@ public class ActionsLayout extends BaseLayout {
                     .hasPermission(DefaultPermissions.GAMEMASTERS)) {
                   this.mod.debugWarn("debug.creative_spectator.error");
                 } else {
-                  String target = nextGamemode(this.mcc.player.isCreative());
+                  String current = this.mcc.player.getGameMode().getId();
+                  String target = gamemodeTarget(current, this.shiftDown, this.previousGamemode);
+                  this.previousGamemode = current;
                   this.mcc.player.networkHandler.sendChatCommand("gamemode " + target);
                 }
               }
             });
-    this.addWidget(gameModeWidget);
+    this.addWidget(this.gameModeWidget);
   }
 
   /** Switches the render-distance button to decrease with the opposite icon while Shift is held. */
@@ -199,12 +203,18 @@ public class ActionsLayout extends BaseLayout {
     boolean shift =
         GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
             || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
-    if (shift == this.renderDistanceDecrease) {
+    if (shift == this.shiftDown) {
       return;
     }
 
-    this.renderDistanceDecrease = shift;
-    this.renderDistanceWidget.getView().setImage(IconCatalog.image(renderDistanceIcon(shift)));
+    this.shiftDown = shift;
+    if (this.renderDistanceWidget != null) {
+      this.renderDistanceWidget.getView().setImage(IconCatalog.image(renderDistanceIcon(shift)));
+    }
+
+    if (this.gameModeWidget != null) {
+      this.gameModeWidget.getView().setImage(IconCatalog.image(gamemodeIcon(shift)));
+    }
   }
 
   /** Command copied by the coordinates button, in the same format as vanilla F3+C. */
@@ -230,9 +240,18 @@ public class ActionsLayout extends BaseLayout {
     return current >= 32 ? 2 : current + 1;
   }
 
-  /** Gamemode to switch to: creative and spectator alternate. */
-  static String nextGamemode(boolean creative) {
-    return creative ? "spectator" : "creative";
+  /** Gamemode for a tap: creative and spectator alternate; with Shift the previous gamemode comes back. */
+  static String gamemodeTarget(String current, boolean shift, String previous) {
+    if (shift && previous != null && !previous.equals(current)) {
+      return previous;
+    }
+
+    return "creative".equals(current) ? "spectator" : "creative";
+  }
+
+  /** Icon of the game mode button: shuffle normally, undo while Shift brings the previous mode back. */
+  static String gamemodeIcon(boolean shift) {
+    return shift ? "pixel:undo" : "pixel:shuffle";
   }
 
   /** Icon that matches the current render-distance action. */
