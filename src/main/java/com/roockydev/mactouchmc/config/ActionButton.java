@@ -1,7 +1,7 @@
 package com.roockydev.mactouchmc.config;
 
-import com.roockydev.mactouchmc.IconCatalog;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /** Built-in Touch Bar action buttons in the popovers; each one can be toggled in the action settings. */
@@ -57,8 +57,9 @@ public enum ActionButton {
     return this.id;
   }
 
+  /** Raw pack icon key; consumers normalize it, and the tests verify that it is a bundled icon. */
   public String icon() {
-    return IconCatalog.normalize(this.icon);
+    return this.icon;
   }
 
   public String labelKey() {
@@ -86,23 +87,18 @@ public enum ActionButton {
 
   /** Enabled buttons of a popover group in catalog order. */
   public static List<ActionButton> enabled(Group group) {
+    return enabled(group, ModConfig.getInstance().disabledActionButtons);
+  }
+
+  /** Buttons of a group that are not in the disabled list, in catalog order. */
+  public static List<ActionButton> enabled(Group group, Collection<String> disabledIds) {
     List<ActionButton> buttons = new ArrayList<>();
     for (ActionButton button : inGroup(group)) {
-      if (button.isEnabled()) {
+      if (disabledIds == null || !disabledIds.contains(button.id)) {
         buttons.add(button);
       }
     }
 
     return buttons;
-  }
-
-  public static ActionButton byId(String id) {
-    for (ActionButton button : values()) {
-      if (button.id.equals(id)) {
-        return button;
-      }
-    }
-
-    return null;
   }
 }

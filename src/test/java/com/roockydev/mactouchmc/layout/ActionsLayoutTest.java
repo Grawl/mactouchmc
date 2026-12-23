@@ -26,6 +26,16 @@ class ActionsLayoutTest {
   }
 
   @Test
+  void copiesCoordinatesInTheVanillaF3CFormat() {
+    assertEquals(
+        "/execute in minecraft:overworld run tp @s 1.50 64.00 -2.25 90.00 -15.00",
+        ActionsLayout.copyLocationCommand("minecraft:overworld", 1.5, 64.0, -2.25, 90.0, -15.0));
+    assertEquals(
+        "/execute in minecraft:the_nether run tp @s 0.00 128.00 0.00 180.00 45.00",
+        ActionsLayout.copyLocationCommand("minecraft:the_nether", 0.0, 128.0, 0.0, 180.0, 45.0));
+  }
+
+  @Test
   void flipsTheRenderDistanceIconWithShift() {
     assertEquals("pixel:expand", ActionsLayout.renderDistanceIcon(false));
     assertEquals("pixel:collapse", ActionsLayout.renderDistanceIcon(true));

@@ -168,8 +168,9 @@ public class MacTouchMC implements ClientModInitializer {
 
   /**
    * Screens where the custom bar replaces the normal Touch Bar: Controls/Key Binds for binding, our editor and
-   * pickers, and mod config screens by simple name; Minecraft screens are matched by type because their runtime
-   * class names are intermediary.
+   * pickers, and other mod config screens whose simple class name contains config, keybind or controls (YACL
+   * screens are not matched); Minecraft screens are matched by type because their runtime class names are
+   * intermediary.
    */
   private static boolean isCustomBarScreen(Screen screen) {
     if (screen == null) {

@@ -4,10 +4,8 @@ import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.Lang;
 import com.roockydev.mactouchmc.MacTouchMC;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -25,16 +23,15 @@ public class ActionSettingsScreen extends Screen {
   private static final int ICON_SIZE = 16;
   private static final int TEXT_OFFSET = 20;
 
-  private final Screen parent;
+  private final ButtonEditorScreen editor;
   private final Set<String> disabled = new HashSet<>();
-  private final Map<String, ButtonWidget> toggles = new HashMap<>();
   private final List<ActionButton> quick = ActionButton.inGroup(ActionButton.Group.QUICK);
   private final List<ActionButton> debug = ActionButton.inGroup(ActionButton.Group.DEBUG);
   private final List<ActionButton> order = new ArrayList<>();
 
-  public ActionSettingsScreen(Screen parent) {
+  public ActionSettingsScreen(ButtonEditorScreen editor) {
     super(Text.translatable("mactouchmc.actions.title"));
-    this.parent = parent;
+    this.editor = editor;
     List<String> stored = ModConfig.getInstance().disabledActionButtons;
     if (stored != null) {
       this.disabled.addAll(stored);
@@ -97,7 +94,6 @@ public class ActionSettingsScreen extends Screen {
 
   @Override
   protected void init() {
-    this.toggles.clear();
     int left = this.panelLeft();
     int bottom = this.bottomY();
     for (ActionButton action : this.order) {
@@ -106,7 +102,6 @@ public class ActionSettingsScreen extends Screen {
               .position(this.toggleX(action), this.rowY(action))
               .size(TOGGLE_WIDTH, TOGGLE_HEIGHT)
               .build();
-      this.toggles.put(action.id(), toggle);
       this.addDrawableChild(toggle);
     }
 
@@ -162,12 +157,12 @@ public class ActionSettingsScreen extends Screen {
 
   private void openCustom() {
     this.apply();
-    this.client.setScreen(new ButtonEditorScreen(this.parent));
+    this.client.setScreen(this.editor);
   }
 
   @Override
   public void close() {
-    this.client.setScreen(this.parent);
+    this.client.setScreen(this.editor);
   }
 
   @Override

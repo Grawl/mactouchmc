@@ -1,11 +1,11 @@
 package com.roockydev.mactouchmc.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.roockydev.mactouchmc.IconCatalog;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +22,26 @@ class ActionButtonTest {
   void everyActionUsesABundledIcon() {
     for (ActionButton action : ActionButton.values()) {
       assertTrue(IconCatalog.isIcon(action.icon()), "missing icon for " + action.id());
+      assertEquals(
+          action.icon(),
+          IconCatalog.normalize(action.icon()),
+          "non-canonical icon for " + action.id());
     }
+  }
+
+  @Test
+  void filtersDisabledActionsOutOfAGroup() {
+    List<ActionButton> quick =
+        ActionButton.enabled(ActionButton.Group.QUICK, List.of("hud", "cycle_gamemode"));
+    assertEquals(6, quick.size());
+    assertTrue(
+        quick.stream()
+            .noneMatch(
+                action -> action == ActionButton.HUD || action == ActionButton.CYCLE_GAMEMODE));
+    List<String> allDebug =
+        ActionButton.inGroup(ActionButton.Group.DEBUG).stream().map(ActionButton::id).toList();
+    assertTrue(ActionButton.enabled(ActionButton.Group.DEBUG, allDebug).isEmpty());
+    assertEquals(8, ActionButton.enabled(ActionButton.Group.QUICK, null).size());
   }
 
   @Test
@@ -33,13 +52,5 @@ class ActionButtonTest {
         ActionButton.values().length,
         ActionButton.inGroup(ActionButton.Group.QUICK).size()
             + ActionButton.inGroup(ActionButton.Group.DEBUG).size());
-  }
-
-  @Test
-  void findsActionsById() {
-    assertEquals(ActionButton.HUD, ActionButton.byId("hud"));
-    assertEquals(
-        ActionButton.PAUSE_WITHOUT_PAUSE_MENU, ActionButton.byId("pause_without_pause_menu"));
-    assertNull(ActionButton.byId("nope"));
   }
 }

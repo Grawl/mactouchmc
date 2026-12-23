@@ -378,7 +378,7 @@ public class ButtonEditorScreen extends Screen {
 
   private void openActionSettings() {
     this.save(false);
-    this.client.setScreen(new ActionSettingsScreen(this.parent));
+    this.client.setScreen(new ActionSettingsScreen(this));
   }
 
   private void save(boolean close) {

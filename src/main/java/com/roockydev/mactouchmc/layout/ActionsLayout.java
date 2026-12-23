@@ -87,7 +87,16 @@ public class ActionsLayout extends BaseLayout {
         .getView()
         .setAction(
             view -> {
-              if (this.mcc.player != null) {
+              if (this.mcc.player != null && this.mcc.world != null) {
+                String command =
+                    copyLocationCommand(
+                        this.mcc.world.getRegistryKey().getValue().toString(),
+                        this.mcc.player.getX(),
+                        this.mcc.player.getY(),
+                        this.mcc.player.getZ(),
+                        this.mcc.player.getYaw(),
+                        this.mcc.player.getPitch());
+                this.mcc.keyboard.setClipboard(command);
                 String coordinates =
                     String.format(
                         Locale.ROOT,
@@ -95,7 +104,6 @@ public class ActionsLayout extends BaseLayout {
                         this.mcc.player.getX(),
                         this.mcc.player.getY(),
                         this.mcc.player.getZ());
-                this.mcc.keyboard.setClipboard(coordinates);
                 this.mcc.player.sendMessage(
                     Text.translatable("mactouchmc.message.copied_location", coordinates), true);
               }
@@ -197,6 +205,20 @@ public class ActionsLayout extends BaseLayout {
 
     this.renderDistanceDecrease = shift;
     this.renderDistanceWidget.getView().setImage(IconCatalog.image(renderDistanceIcon(shift)));
+  }
+
+  /** Command copied by the coordinates button, in the same format as vanilla F3+C. */
+  static String copyLocationCommand(
+      String dimension, double x, double y, double z, double yaw, double pitch) {
+    return String.format(
+        Locale.ROOT,
+        "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
+        dimension,
+        x,
+        y,
+        z,
+        yaw,
+        pitch);
   }
 
   /** Next render distance for a tap: +1 normally, -1 with Shift; wraps between 2 and 32. */
