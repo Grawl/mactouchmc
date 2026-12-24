@@ -30,17 +30,14 @@ import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.Level;
 
-/** Single source of icons: the bundled pixel packs, Minecraft items and contrast helpers. */
+/** Single source of icons: the bundled HackerNoon pixel pack, Minecraft items and contrast helpers. */
 public final class IconCatalog {
-  public static final String PIXEL_PREFIX = "pixel:";
   public static final String HACKERNOON_PREFIX = "hn:";
   public static final String MINECRAFT_PREFIX = "minecraft:";
-  public static final String DEFAULT_ICON = "pixel:eye";
+  public static final String DEFAULT_ICON = "hn:eye";
   public static final Color DARK_FOREGROUND =
       new Color(18.0F / 255.0F, 18.0F / 255.0F, 22.0F / 255.0F);
-  private static final String PIXEL_INDEX = "/assets/mactouchmc/pixel_icons.txt";
   private static final String HACKERNOON_INDEX = "/assets/mactouchmc/hn_icons.txt";
-  private static final String ICON_DIRECTORY = "textures/gui/icons/pixel/";
   private static final String HACKERNOON_DIRECTORY = "textures/gui/icons/hn/";
   private static final int ICON_SOURCE_SIZE = 24;
   private static final int TOUCH_BAR_SCALE = 2;
@@ -50,7 +47,6 @@ public final class IconCatalog {
   private static final java.util.regex.Pattern MINECRAFT_ID =
       java.util.regex.Pattern.compile("[a-z0-9_]+");
 
-  private static List<String> pixelNames;
   private static List<String> hackernoonNames;
   private static List<String> minecraftNames;
   private static final Map<String, String> MINECRAFT_DISPLAY_NAMES = new HashMap<>();
@@ -60,15 +56,6 @@ public final class IconCatalog {
   private static Image disabledPopoverClose;
 
   private IconCatalog() {}
-
-  /** Names of the bundled Pixelarticons, without the {@code pixel:} prefix. */
-  public static List<String> pixelNames() {
-    if (pixelNames == null) {
-      pixelNames = loadNames(PIXEL_INDEX, "pixel icon index");
-    }
-
-    return pixelNames;
-  }
 
   /** Names of the bundled HackerNoon Pixel Icon Library, without the {@code hn:} prefix. */
   public static List<String> hackernoonNames() {
@@ -88,13 +75,9 @@ public final class IconCatalog {
     return minecraftNames;
   }
 
-  /** Every selectable icon key in the picker: both bundled pixel packs plus Minecraft items. */
+  /** Every selectable icon key in the picker: bundled pixel icons plus Minecraft items. */
   public static List<String> allKeys() {
     List<String> keys = new ArrayList<>();
-    for (String name : pixelNames()) {
-      keys.add(PIXEL_PREFIX + name);
-    }
-
     for (String name : hackernoonNames()) {
       keys.add(HACKERNOON_PREFIX + name);
     }
@@ -106,18 +89,13 @@ public final class IconCatalog {
     return keys;
   }
 
-  /** True for a bundled icon of either pack or a Minecraft item. */
+  /** True for a bundled HackerNoon icon or a Minecraft item. */
   public static boolean isIcon(String key) {
     if (key == null || key.isBlank()) {
       return false;
     }
 
     String candidate = key.trim();
-    if (candidate.regionMatches(true, 0, PIXEL_PREFIX, 0, PIXEL_PREFIX.length())) {
-      String name = candidate.substring(PIXEL_PREFIX.length()).toLowerCase(Locale.ROOT);
-      return pixelNames().contains(name);
-    }
-
     if (candidate.regionMatches(true, 0, HACKERNOON_PREFIX, 0, HACKERNOON_PREFIX.length())) {
       return hackernoonNames()
           .contains(candidate.substring(HACKERNOON_PREFIX.length()).toLowerCase(Locale.ROOT));
@@ -135,13 +113,7 @@ public final class IconCatalog {
   public static String normalize(String key) {
     if (key != null) {
       String candidate = key.trim();
-      if (candidate.regionMatches(true, 0, PIXEL_PREFIX, 0, PIXEL_PREFIX.length())) {
-        String name = candidate.substring(PIXEL_PREFIX.length()).toLowerCase(Locale.ROOT);
-        if (pixelNames().contains(name)) {
-          return PIXEL_PREFIX + name;
-        }
-      } else if (candidate.regionMatches(
-          true, 0, HACKERNOON_PREFIX, 0, HACKERNOON_PREFIX.length())) {
+      if (candidate.regionMatches(true, 0, HACKERNOON_PREFIX, 0, HACKERNOON_PREFIX.length())) {
         String name = candidate.substring(HACKERNOON_PREFIX.length()).toLowerCase(Locale.ROOT);
         if (hackernoonNames().contains(name)) {
           return HACKERNOON_PREFIX + name;
@@ -214,13 +186,9 @@ public final class IconCatalog {
       normalized = DEFAULT_ICON;
     }
 
-    if (normalized.startsWith(HACKERNOON_PREFIX)) {
-      return Identifier.of(
-          "mactouchmc",
-          HACKERNOON_DIRECTORY + normalized.substring(HACKERNOON_PREFIX.length()) + ".png");
-    }
-
-    return Identifier.of("mactouchmc", ICON_DIRECTORY + displayName(normalized) + ".png");
+    return Identifier.of(
+        "mactouchmc",
+        HACKERNOON_DIRECTORY + normalized.substring(HACKERNOON_PREFIX.length()) + ".png");
   }
 
   /** Draws the source icon at {@code size}x{@code size} screen pixels; Minecraft items are scaled items. */
@@ -331,16 +299,9 @@ public final class IconCatalog {
   }
 
   private static String iconPath(String normalized) {
-    if (normalized.startsWith(HACKERNOON_PREFIX)) {
-      return "/assets/mactouchmc/"
-          + HACKERNOON_DIRECTORY
-          + normalized.substring(HACKERNOON_PREFIX.length())
-          + ".png";
-    }
-
     return "/assets/mactouchmc/"
-        + ICON_DIRECTORY
-        + normalized.substring(PIXEL_PREFIX.length())
+        + HACKERNOON_DIRECTORY
+        + normalized.substring(HACKERNOON_PREFIX.length())
         + ".png";
   }
 

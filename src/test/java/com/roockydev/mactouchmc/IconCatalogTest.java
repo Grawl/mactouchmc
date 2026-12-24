@@ -15,34 +15,19 @@ import org.junit.jupiter.api.Test;
 
 class IconCatalogTest {
   @Test
-  void loadsTheBundledPixelPack() {
-    List<String> names = IconCatalog.pixelNames();
-    assertTrue(names.size() > 1000);
-    assertTrue(names.contains("home"));
-    assertTrue(names.contains("gamepad"));
-    assertTrue(names.contains("bug"));
-    assertTrue(names.contains("close"));
-    assertFalse(names.contains("tool-case-sharp"));
-  }
-
-  @Test
-  void listsBothPixelPacksAndMinecraftItems() {
+  void listsHackerNoonAndMinecraftItems() {
     List<String> keys = IconCatalog.allKeys();
     assertEquals(
-        IconCatalog.pixelNames().size()
-            + IconCatalog.hackernoonNames().size()
-            + IconCatalog.minecraftNames().size(),
-        keys.size());
-    assertTrue(keys.contains("pixel:home"));
+        IconCatalog.hackernoonNames().size() + IconCatalog.minecraftNames().size(), keys.size());
+    assertTrue(keys.contains("hn:home"));
     assertTrue(keys.contains("hn:tag"));
     assertTrue(keys.contains("hn:instagram"));
-    assertFalse(keys.stream().anyMatch(key -> key.startsWith("mdi:")));
+    assertFalse(keys.stream().anyMatch(key -> key.startsWith("pixel:") || key.startsWith("mdi:")));
     assertTrue(
         keys.stream()
             .allMatch(
                 key ->
-                    key.startsWith(IconCatalog.PIXEL_PREFIX)
-                        || key.startsWith(IconCatalog.HACKERNOON_PREFIX)
+                    key.startsWith(IconCatalog.HACKERNOON_PREFIX)
                         || key.startsWith(IconCatalog.MINECRAFT_PREFIX)));
   }
 
@@ -85,42 +70,38 @@ class IconCatalogTest {
   }
 
   @Test
-  void resolvesPixelAndHackerNoonKeys() {
-    assertTrue(IconCatalog.isIcon("pixel:home"));
+  void resolvesHackerNoonKeys() {
+    assertTrue(IconCatalog.isIcon("hn:home"));
+    assertFalse(IconCatalog.isIcon("pixel:home"));
     assertFalse(IconCatalog.isIcon("GAME_SWAP_HANDS"));
     assertFalse(IconCatalog.isIcon("F3_PAUSE_WITHOUT_PAUSE_MENU"));
-    assertFalse(IconCatalog.isIcon("pixel:nope"));
+    assertFalse(IconCatalog.isIcon("hn:nope"));
     assertFalse(IconCatalog.isIcon("NOPE"));
-    assertEquals("pixel:home", IconCatalog.normalize("pixel:home"));
-    assertEquals("pixel:home", IconCatalog.normalize("PIXEL:Home"));
+    assertEquals("hn:home", IconCatalog.normalize("hn:home"));
+    assertEquals("hn:home", IconCatalog.normalize("HN:Home"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("pixel:home"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("GAME_SWAP_HANDS"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("toggle_hud"));
-    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("F3_TOGGLE_AUTO_PAUSE"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("nope"));
-    assertEquals("home", IconCatalog.displayName("pixel:home"));
+    assertEquals("home", IconCatalog.displayName("hn:home"));
     assertTrue(IconCatalog.isIcon("hn:tag"));
     assertEquals("hn:tag", IconCatalog.normalize("HN:Tag"));
     assertEquals("tag", IconCatalog.displayName("hn:tag"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("hn:nope"));
-    assertFalse(IconCatalog.isIcon("pixel:instagram"));
-    assertFalse(IconCatalog.isIcon("pixel:instagram-solid"));
-    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("pixel:instagram"));
-    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("PIXEL:Instagram"));
-    assertFalse(IconCatalog.allKeys().contains("pixel:instagram"));
-    assertFalse(IconCatalog.allKeys().contains("pixel:instagram-solid"));
+    assertTrue(IconCatalog.isIcon("hn:instagram"));
+    assertEquals("hn:instagram", IconCatalog.normalize("hn:instagram"));
     assertFalse(IconCatalog.isIcon("mdi:tag"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:tag"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("MDI:Tag"));
-    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:instagram"));
   }
 
   @Test
   void resolvesTexturePaths() {
     assertEquals(
-        Identifier.of("mactouchmc", "textures/gui/icons/pixel/home.png"),
-        IconCatalog.texture("pixel:home"));
+        Identifier.of("mactouchmc", "textures/gui/icons/hn/home.png"),
+        IconCatalog.texture("hn:home"));
     assertEquals(
-        Identifier.of("mactouchmc", "textures/gui/icons/pixel/eye.png"),
+        Identifier.of("mactouchmc", "textures/gui/icons/hn/eye.png"),
         IconCatalog.texture("GAME_SWAP_HANDS"));
     assertEquals(
         Identifier.of("mactouchmc", "textures/gui/icons/hn/tag.png"),
@@ -129,9 +110,6 @@ class IconCatalogTest {
 
   @Test
   void everyBundledIconNameResolvesToABundledTexture() throws Exception {
-    for (String name : IconCatalog.pixelNames()) {
-      assertTextureExists(IconCatalog.PIXEL_PREFIX + name);
-    }
     for (String name : IconCatalog.hackernoonNames()) {
       assertTextureExists(IconCatalog.HACKERNOON_PREFIX + name);
     }
@@ -148,12 +126,10 @@ class IconCatalogTest {
       assertNotNull(image, "unreadable texture for " + key);
       assertEquals(24, image.getWidth(), "width for " + key);
       assertEquals(24, image.getHeight(), "height for " + key);
-      if (key.startsWith(IconCatalog.HACKERNOON_PREFIX)) {
-        for (int y = 0; y < image.getHeight(); y++) {
-          for (int x = 0; x < image.getWidth(); x++) {
-            int alpha = image.getRGB(x, y) >>> 24;
-            assertTrue(alpha == 0 || alpha == 255, "soft pixel in " + key);
-          }
+      for (int y = 0; y < image.getHeight(); y++) {
+        for (int x = 0; x < image.getWidth(); x++) {
+          int alpha = image.getRGB(x, y) >>> 24;
+          assertTrue(alpha == 0 || alpha == 255, "soft pixel in " + key);
         }
       }
     }

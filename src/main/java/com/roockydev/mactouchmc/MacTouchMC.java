@@ -124,8 +124,7 @@ public class MacTouchMC implements ClientModInitializer {
 
     try {
       Helper.init(this);
-      Logger.log(
-          Level.INFO, "Loading icons from textures/gui/icons/pixel and textures/gui/icons/hn...");
+      Logger.log(Level.INFO, "Loading HackerNoon icons from textures/gui/icons/hn...");
       Logger.log(Level.INFO, "Creating TouchBar layouts...");
       LayoutManager layoutManager = LayoutManager.getInstance();
       this.buildLayouts();

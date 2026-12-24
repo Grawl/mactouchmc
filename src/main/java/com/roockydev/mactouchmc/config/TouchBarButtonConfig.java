@@ -7,7 +7,7 @@ public class TouchBarButtonConfig {
   public static final int VIRTUAL_KEY_BASE = 302;
 
   public String name = "";
-  public String icon = "pixel:eye";
+  public String icon = "hn:eye";
   public String color = "FFFFFF";
   public int keyId = -1;
   public TouchBarButtonConfig.ActionType type = TouchBarButtonConfig.ActionType.PRESS;

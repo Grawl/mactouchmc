@@ -6,33 +6,26 @@ import java.util.List;
 
 /** Built-in Touch Bar action buttons in the popovers; each one can be toggled in the action settings. */
 public enum ActionButton {
-  HUD("hud", "pixel:eye", "mactouchmc.action.hud", Group.QUICK),
-  SCREENSHOT("screenshot", "pixel:camera", "mactouchmc.action.screenshot", Group.QUICK),
-  COPY_LOCATION("copy_location", "pixel:map-pin", "mactouchmc.action.copy_location", Group.QUICK),
-  CLEAR_CHAT("clear_chat", "pixel:trash", "mactouchmc.action.clear_chat", Group.QUICK),
-  RENDER_DISTANCE(
-      "render_distance", "pixel:expand", "mactouchmc.action.render_distance", Group.QUICK),
+  HUD("hud", "hn:eye", "mactouchmc.action.hud", Group.QUICK),
+  SCREENSHOT("screenshot", "hn:camera", "mactouchmc.action.screenshot", Group.QUICK),
+  COPY_LOCATION("copy_location", "hn:location-pin", "mactouchmc.action.copy_location", Group.QUICK),
+  CLEAR_CHAT("clear_chat", "hn:trash", "mactouchmc.action.clear_chat", Group.QUICK),
+  RENDER_DISTANCE("render_distance", "hn:expand", "mactouchmc.action.render_distance", Group.QUICK),
   ADVANCED_TOOLTIPS(
-      "advanced_tooltips", "pixel:info-box", "mactouchmc.action.advanced_tooltips", Group.QUICK),
-  AUTO_PAUSE("auto_pause", "pixel:pause", "mactouchmc.action.auto_pause", Group.QUICK),
-  CYCLE_GAMEMODE(
-      "cycle_gamemode", "pixel:shuffle", "mactouchmc.action.cycle_gamemode", Group.QUICK),
-  RELOAD_CHUNKS("reload_chunks", "pixel:reload", "mactouchmc.action.reload_chunks", Group.DEBUG),
-  SHOW_HITBOXES("show_hitboxes", "pixel:frame", "mactouchmc.action.show_hitboxes", Group.DEBUG),
+      "advanced_tooltips", "hn:info-circle", "mactouchmc.action.advanced_tooltips", Group.QUICK),
+  AUTO_PAUSE("auto_pause", "hn:pause", "mactouchmc.action.auto_pause", Group.QUICK),
+  CYCLE_GAMEMODE("cycle_gamemode", "hn:shuffle", "mactouchmc.action.cycle_gamemode", Group.QUICK),
+  RELOAD_CHUNKS("reload_chunks", "hn:refresh", "mactouchmc.action.reload_chunks", Group.DEBUG),
+  SHOW_HITBOXES(
+      "show_hitboxes", "hn:bracket-square", "mactouchmc.action.show_hitboxes", Group.DEBUG),
   SHOW_CHUNK_BOUNDARIES(
-      "show_chunk_boundaries",
-      "pixel:grid-2x2-2",
-      "mactouchmc.action.show_chunk_boundaries",
-      Group.DEBUG),
-  COPY_DATA("copy_data", "pixel:copy", "mactouchmc.action.copy_data", Group.DEBUG),
+      "show_chunk_boundaries", "hn:grid", "mactouchmc.action.show_chunk_boundaries", Group.DEBUG),
+  COPY_DATA("copy_data", "hn:copy", "mactouchmc.action.copy_data", Group.DEBUG),
   RELOAD_RESOURCE_PACKS(
-      "reload_resource_packs",
-      "pixel:image",
-      "mactouchmc.action.reload_resource_packs",
-      Group.DEBUG),
+      "reload_resource_packs", "hn:image", "mactouchmc.action.reload_resource_packs", Group.DEBUG),
   PAUSE_WITHOUT_PAUSE_MENU(
       "pause_without_pause_menu",
-      "pixel:menu",
+      "hn:bars",
       "mactouchmc.action.pause_without_pause_menu",
       Group.DEBUG),
   GAME_MODE_SWITCHER(
@@ -40,12 +33,12 @@ public enum ActionButton {
   DEBUG_OPTIONS("debug_options", "hn:cog", "mactouchmc.action.debug_options", Group.DEBUG),
   DUMP_DYNAMIC_TEXTURES(
       "dump_dynamic_textures", "hn:image", "mactouchmc.action.dump_dynamic_textures", Group.DEBUG),
-  PROFILING("profiling", "pixel:chart-line", "mactouchmc.action.profiling", Group.DEBUG),
+  PROFILING("profiling", "hn:chart-line", "mactouchmc.action.profiling", Group.DEBUG),
   VERSION_INFO("version_info", "hn:info-circle", "mactouchmc.action.version_info", Group.DEBUG),
   PROFILING_CHART(
-      "profiling_chart", "pixel:chart", "mactouchmc.action.profiling_chart", Group.DEBUG),
-  FPS_CHARTS("fps_charts", "pixel:chart-bar-big", "mactouchmc.action.fps_charts", Group.DEBUG),
-  NETWORK_CHARTS("network_charts", "pixel:wifi", "mactouchmc.action.network_charts", Group.DEBUG);
+      "profiling_chart", "hn:analytics", "mactouchmc.action.profiling_chart", Group.DEBUG),
+  FPS_CHARTS("fps_charts", "hn:chart-network", "mactouchmc.action.fps_charts", Group.DEBUG),
+  NETWORK_CHARTS("network_charts", "hn:wifi", "mactouchmc.action.network_charts", Group.DEBUG);
 
   public enum Group {
     QUICK,

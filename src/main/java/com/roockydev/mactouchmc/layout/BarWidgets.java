@@ -20,9 +20,9 @@ final class BarWidgets {
   /** Buttons for the Buttons, Actions and Debug bars, in settings-tab order. */
   static List<TBButtonWidget> tabs(MacTouchMC mod) {
     List<TBButtonWidget> widgets = new ArrayList<>();
-    widgets.add(tab(mod, DefaultTouchBar.CUSTOM, "bar_tab_custom", "pixel:gamepad"));
-    widgets.add(tab(mod, DefaultTouchBar.ACTIONS, "bar_tab_actions", "pixel:sliders-horizontal"));
-    widgets.add(tab(mod, DefaultTouchBar.DEBUG, "bar_tab_debug", "pixel:bug"));
+    widgets.add(tab(mod, DefaultTouchBar.CUSTOM, "bar_tab_custom", "hn:gaming"));
+    widgets.add(tab(mod, DefaultTouchBar.ACTIONS, "bar_tab_actions", "hn:ellipses-horizontal"));
+    widgets.add(tab(mod, DefaultTouchBar.DEBUG, "bar_tab_debug", "hn:bug"));
     return widgets;
   }
 

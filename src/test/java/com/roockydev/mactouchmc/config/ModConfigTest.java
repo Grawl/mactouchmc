@@ -11,9 +11,8 @@ class ModConfigTest {
   void keepsValidKeyIds() {
     List<String> normalized =
         ModConfig.normalizeDefinitions(
-            List.of("A,pixel:gamepad,FF0000,PRESS,5", "B,pixel:gamepad,FFFFFF,PRESS,7"));
-    assertEquals(
-        List.of("A,pixel:gamepad,FF0000,PRESS,5", "B,pixel:gamepad,FFFFFF,PRESS,7"), normalized);
+            List.of("A,hn:gaming,FF0000,PRESS,5", "B,hn:gaming,FFFFFF,PRESS,7"));
+    assertEquals(List.of("A,hn:gaming,FF0000,PRESS,5", "B,hn:gaming,FFFFFF,PRESS,7"), normalized);
   }
 
   @Test
@@ -21,14 +20,14 @@ class ModConfigTest {
     List<String> normalized =
         ModConfig.normalizeDefinitions(
             List.of(
-                "A,pixel:gamepad,FF0000,PRESS,5",
-                "B,pixel:gamepad,FFFFFF,PRESS,5",
-                "C,pixel:gamepad,00FF00,PRESS,0"));
+                "A,hn:gaming,FF0000,PRESS,5",
+                "B,hn:gaming,FFFFFF,PRESS,5",
+                "C,hn:gaming,00FF00,PRESS,0"));
     assertEquals(
         List.of(
-            "A,pixel:gamepad,FF0000,PRESS,5",
-            "B,pixel:gamepad,FFFFFF,PRESS,1",
-            "C,pixel:gamepad,00FF00,PRESS,0"),
+            "A,hn:gaming,FF0000,PRESS,5",
+            "B,hn:gaming,FFFFFF,PRESS,1",
+            "C,hn:gaming,00FF00,PRESS,0"),
         normalized);
   }
 
@@ -36,18 +35,16 @@ class ModConfigTest {
   void dropsOutOfRangeKeyIds() {
     List<String> normalized =
         ModConfig.normalizeDefinitions(
-            List.of("A,pixel:gamepad,FF0000,PRESS,13", "B,pixel:gamepad,FFFFFF,PRESS,-5"));
-    assertEquals(
-        List.of("A,pixel:gamepad,FF0000,PRESS,0", "B,pixel:gamepad,FFFFFF,PRESS,1"), normalized);
+            List.of("A,hn:gaming,FF0000,PRESS,13", "B,hn:gaming,FFFFFF,PRESS,-5"));
+    assertEquals(List.of("A,hn:gaming,FF0000,PRESS,0", "B,hn:gaming,FFFFFF,PRESS,1"), normalized);
   }
 
   @Test
   void assignsTheLowestFreeKeyIdsWhenMissing() {
     List<String> normalized =
         ModConfig.normalizeDefinitions(
-            List.of("A,pixel:gamepad,FF0000,PRESS", "B,pixel:gamepad,FFFFFF,PRESS"));
-    assertEquals(
-        List.of("A,pixel:gamepad,FF0000,PRESS,0", "B,pixel:gamepad,FFFFFF,PRESS,1"), normalized);
+            List.of("A,hn:gaming,FF0000,PRESS", "B,hn:gaming,FFFFFF,PRESS"));
+    assertEquals(List.of("A,hn:gaming,FF0000,PRESS,0", "B,hn:gaming,FFFFFF,PRESS,1"), normalized);
   }
 
   @Test
@@ -79,19 +76,19 @@ class ModConfigTest {
   void dropsButtonsBeyondThirteen() {
     List<String> definitions = new ArrayList<>();
     for (int index = 0; index < 14; index++) {
-      definitions.add("Button" + index + ",pixel:gamepad,FF0000,PRESS");
+      definitions.add("Button" + index + ",hn:gaming,FF0000,PRESS");
     }
 
     List<String> normalized = ModConfig.normalizeDefinitions(definitions);
     assertEquals(13, normalized.size());
-    assertEquals("Button0,pixel:gamepad,FF0000,PRESS,0", normalized.get(0));
-    assertEquals("Button12,pixel:gamepad,FF0000,PRESS,12", normalized.get(12));
+    assertEquals("Button0,hn:gaming,FF0000,PRESS,0", normalized.get(0));
+    assertEquals("Button12,hn:gaming,FF0000,PRESS,12", normalized.get(12));
   }
 
   @Test
   void preservesNamesWithCommas() {
     List<String> normalized =
-        ModConfig.normalizeDefinitions(List.of("Hello, world,pixel:gamepad,FF0000,PRESS,4"));
-    assertEquals(List.of("Hello, world,pixel:gamepad,FF0000,PRESS,4"), normalized);
+        ModConfig.normalizeDefinitions(List.of("Hello, world,hn:gaming,FF0000,PRESS,4"));
+    assertEquals(List.of("Hello, world,hn:gaming,FF0000,PRESS,4"), normalized);
   }
 }

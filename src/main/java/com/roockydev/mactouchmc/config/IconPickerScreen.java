@@ -12,7 +12,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
-/** Scrollable icon grid over the Pixelarticons pack: wheel, draggable scrollbar and a name filter. */
+/** Scrollable icon grid over the bundled HackerNoon pack and Minecraft items: wheel, draggable scrollbar and a name filter. */
 public class IconPickerScreen extends Screen {
   private static final int CELL_SIZE = 28;
   private static final int CELL_STEP = 34;
