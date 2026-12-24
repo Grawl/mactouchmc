@@ -20,5 +20,7 @@ public class MenuLayout extends BaseLayout {
     for (TBButtonWidget widget : BarWidgets.tabs(mod)) {
       this.addWidget(widget);
     }
+
+    this.addWidget(BarWidgets.settings(mod));
   }
 }

@@ -38,6 +38,19 @@ final class BarWidgets {
     return widget;
   }
 
+  /** Gear that opens the mod settings from any bar. */
+  static TBButtonWidget settings(MacTouchMC mod) {
+    TBButtonWidget widget =
+        new TBButtonWidget(
+            "mod_settings",
+            new TBButton(ButtonType.MOMENTARY_PUSH_IN)
+                .setImage(IconCatalog.image("pixel:gear"))
+                .setImagePosition(ImagePosition.ONLY)
+                .setPreferredWidth(TAB_WIDTH));
+    widget.getView().setAction(view -> mod.openSettings());
+    return widget;
+  }
+
   /** Circular cross that returns to the menu bar on menu screens and to the hotbar elsewhere. */
   static TBButtonWidget back(MacTouchMC mod) {
     TBButtonWidget widget =

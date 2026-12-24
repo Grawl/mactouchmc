@@ -10,6 +10,7 @@ import com.roockydev.mactouchmc.config.DefaultTouchBar;
 import com.roockydev.mactouchmc.config.GeneralSettingsScreen;
 import com.roockydev.mactouchmc.config.IconPickerScreen;
 import com.roockydev.mactouchmc.config.ModConfig;
+import com.roockydev.mactouchmc.config.SettingsScreen;
 import com.roockydev.mactouchmc.input.KeyReleaseManager;
 import com.roockydev.mactouchmc.layout.ActionsLayout;
 import com.roockydev.mactouchmc.layout.CustomLayout;
@@ -275,6 +276,15 @@ public class MacTouchMC implements ClientModInitializer {
     Logger.log(Level.INFO, "Reload complete.");
   }
 
+  /** Opens the mod settings from the Touch Bar, returning to the current screen when they close. */
+  public void openSettings() {
+    if (mcClient == null || mcClient.currentScreen instanceof SettingsScreen) {
+      return;
+    }
+
+    mcClient.setScreen(new GeneralSettingsScreen(mcClient.currentScreen));
+  }
+
   /** Shows the requested bar from a Touch Bar tab; the saved default bar is not changed. */
   public void showBar(DefaultTouchBar bar) {
     this.barOverride = bar;
@@ -375,8 +385,7 @@ public class MacTouchMC implements ClientModInitializer {
       this.debugLayout = new DebugLayout(this, true);
     }
 
-    this.inGameLayout =
-        new InGameLayout(new ActionsLayout(this, false), new DebugLayout(this, false));
+    this.inGameLayout = new InGameLayout(new ActionsLayout(this, false));
     LayoutManager layoutManager = LayoutManager.getInstance();
     TouchBarLayout preview =
         this.previewLayoutFor(mcClient == null ? null : mcClient.currentScreen);
@@ -462,8 +471,7 @@ public class MacTouchMC implements ClientModInitializer {
     this.customLayout = new CustomLayout(this);
     this.actionsLayout = new ActionsLayout(this, true);
     this.debugLayout = new DebugLayout(this, true);
-    this.inGameLayout =
-        new InGameLayout(new ActionsLayout(this, false), new DebugLayout(this, false));
+    this.inGameLayout = new InGameLayout(new ActionsLayout(this, false));
   }
 
   public void debugWarn(String string, Object... arr) {

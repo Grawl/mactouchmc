@@ -30,7 +30,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.Level;
 
-/** Single source of icons: the bundled pixel packs, Minecraft items, legacy aliases and contrast helpers. */
+/** Single source of icons: the bundled pixel packs, Minecraft items and contrast helpers. */
 public final class IconCatalog {
   public static final String PIXEL_PREFIX = "pixel:";
   public static final String HACKERNOON_PREFIX = "hn:";
@@ -49,15 +49,6 @@ public final class IconCatalog {
   private static final float DARK_FOREGROUND_THRESHOLD = 0.55F;
   private static final java.util.regex.Pattern MINECRAFT_ID =
       java.util.regex.Pattern.compile("[a-z0-9_]+");
-  private static final Map<String, String> LEGACY_ALIASES = buildLegacyAliases();
-
-  /** Pixelarticons instagram glyphs look broken at button size; the HackerNoon logo replaces them and old keys map there. */
-  private static final Map<String, String> REPLACED_PIXEL_ICONS =
-      Map.of(
-          "instagram",
-          HACKERNOON_PREFIX + "instagram",
-          "instagram-solid",
-          HACKERNOON_PREFIX + "instagram");
 
   private static List<String> pixelNames;
   private static List<String> hackernoonNames;
@@ -70,50 +61,10 @@ public final class IconCatalog {
 
   private IconCatalog() {}
 
-  private static Map<String, String> buildLegacyAliases() {
-    Map<String, String> aliases = new HashMap<>();
-    aliases.put("GAME_SWAP_HANDS", "arrows-horizontal");
-    aliases.put("TOGGLE_HUD", "eye");
-    aliases.put("SCREENSHOT", "camera");
-    aliases.put("DEBUG_SCREEN", "bug");
-    aliases.put("CUSTOM_BUTTONS", "gamepad");
-    aliases.put("F3_HELP", "info-box");
-    aliases.put("F3_RELOAD_CHUNKS", "reload");
-    aliases.put("F3_SHOW_HITBOXES", "frame");
-    aliases.put("F3_COPY_LOCATION", "map-pin");
-    aliases.put("F3_CLEAR_CHAT", "trash");
-    aliases.put("F3_CYCLE_RENDER_DISTANCE", "expand");
-    aliases.put("F3_SHOW_CHUNK_BOUNDARIES", "grid-2x2-2");
-    aliases.put("F3_ADVANCED_TOOLTIPS", "info-box");
-    aliases.put("F3_COPY_DATA", "copy");
-    aliases.put("F3_CYCLE_GAMEMODE", "shuffle");
-    aliases.put("F3_TOGGLE_AUTO_PAUSE", "pause");
-    aliases.put("F3_PAUSE_WITHOUT_PAUSE_MENU", "pause");
-    aliases.put("F3_RELOAD_RESOURCE_PACKS", "refresh");
-    aliases.put("DISABLE_SHADERS", "power-off");
-    aliases.put("CYCLE_CAMERA", "camera");
-    aliases.put("STREAM_ON_OF", "video");
-    aliases.put("PAUSE_STREAM", "pause");
-    aliases.put("TOGGLE_FULLSCREEN", "expand");
-    return Collections.unmodifiableMap(aliases);
-  }
-
-  /** Legacy config icon names mapped to their Pixelarticons targets. */
-  public static Map<String, String> legacyAliases() {
-    return LEGACY_ALIASES;
-  }
-
   /** Names of the bundled Pixelarticons, without the {@code pixel:} prefix. */
   public static List<String> pixelNames() {
     if (pixelNames == null) {
-      List<String> names = new ArrayList<>();
-      for (String name : loadNames(PIXEL_INDEX, "pixel icon index")) {
-        if (!REPLACED_PIXEL_ICONS.containsKey(name)) {
-          names.add(name);
-        }
-      }
-
-      pixelNames = Collections.unmodifiableList(names);
+      pixelNames = loadNames(PIXEL_INDEX, "pixel icon index");
     }
 
     return pixelNames;
@@ -155,7 +106,7 @@ public final class IconCatalog {
     return keys;
   }
 
-  /** True for a bundled icon of either pack, a Minecraft item, a legacy built-in name or a legacy config alias. */
+  /** True for a bundled icon of either pack or a Minecraft item. */
   public static boolean isIcon(String key) {
     if (key == null || key.isBlank()) {
       return false;
@@ -164,7 +115,7 @@ public final class IconCatalog {
     String candidate = key.trim();
     if (candidate.regionMatches(true, 0, PIXEL_PREFIX, 0, PIXEL_PREFIX.length())) {
       String name = candidate.substring(PIXEL_PREFIX.length()).toLowerCase(Locale.ROOT);
-      return REPLACED_PIXEL_ICONS.containsKey(name) || pixelNames().contains(name);
+      return pixelNames().contains(name);
     }
 
     if (candidate.regionMatches(true, 0, HACKERNOON_PREFIX, 0, HACKERNOON_PREFIX.length())) {
@@ -177,20 +128,15 @@ public final class IconCatalog {
           candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT));
     }
 
-    return LEGACY_ALIASES.containsKey(candidate.toUpperCase(Locale.ROOT));
+    return false;
   }
 
-  /** Returns a canonical key; legacy names map to bundled icons and unknown values fall back to the default icon. */
+  /** Returns a canonical key; unknown values fall back to the default icon. */
   public static String normalize(String key) {
     if (key != null) {
       String candidate = key.trim();
       if (candidate.regionMatches(true, 0, PIXEL_PREFIX, 0, PIXEL_PREFIX.length())) {
         String name = candidate.substring(PIXEL_PREFIX.length()).toLowerCase(Locale.ROOT);
-        String replacement = REPLACED_PIXEL_ICONS.get(name);
-        if (replacement != null) {
-          return replacement;
-        }
-
         if (pixelNames().contains(name)) {
           return PIXEL_PREFIX + name;
         }
@@ -204,11 +150,6 @@ public final class IconCatalog {
         String name = candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT);
         if (isMinecraftName(name)) {
           return MINECRAFT_PREFIX + name;
-        }
-      } else {
-        String alias = LEGACY_ALIASES.get(candidate.toUpperCase(Locale.ROOT));
-        if (alias != null) {
-          return PIXEL_PREFIX + alias;
         }
       }
     }

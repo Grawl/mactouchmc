@@ -7,6 +7,7 @@ import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.PngDpi;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
+import com.roockydev.mactouchmc.config.ActionButton;
 import com.roockydev.mactouchmc.config.DefaultTouchBar;
 import com.thizzer.jtouchbar.common.Image;
 import com.thizzer.jtouchbar.common.ImagePosition;
@@ -41,13 +42,14 @@ public class InGameLayout extends BaseLayout {
 
   private final ActionsLayout actionsLayout;
 
-  public InGameLayout(ActionsLayout actionsLayout, DebugLayout debugLayout) {
+  public InGameLayout(ActionsLayout actionsLayout) {
     super("inGame");
     this.actionsLayout = actionsLayout;
     this.initCustomButton();
     this.initHotbar();
     this.initActionsPopover(actionsLayout);
-    this.initDebugPopover(debugLayout);
+    this.initDebugButton();
+    this.initSettingsButton();
   }
 
   /** Keeps the quick actions in the sliders popover in sync with Shift while in game. */
@@ -98,22 +100,25 @@ public class InGameLayout extends BaseLayout {
     this.touchBar.addItem(popover);
   }
 
-  /** Opens the F3 debug actions; a top-level popover because AppKit closes a popover nested in another popover right away. */
-  private void initDebugPopover(DebugLayout debugLayout) {
-    if (debugLayout.isEmpty()) {
+  /** Opens the full Debug bar, where every F3 action fits; its cross returns to the hotbar. */
+  private void initDebugButton() {
+    if (ActionButton.enabled(ActionButton.Group.DEBUG).isEmpty()) {
       return;
     }
 
-    PopoverTouchBarItem popover = new PopoverTouchBarItem("debug_popover");
-    popover.setCollapsedRepresentation(
+    TBButton builder =
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
             .setImage(IconCatalog.image("pixel:bug"))
             .setImagePosition(ImagePosition.ONLY)
-            .setPreferredWidth(SLOT_WIDTH)
-            .build());
-    popover.setShowsCloseButton(true);
-    popover.setPopoverTouchBar(debugLayout.getTouchBar());
-    this.touchBar.addItem(popover);
+            .setPreferredWidth(SLOT_WIDTH);
+    TBButtonWidget widget = new TBButtonWidget("debug_menu", builder);
+    widget.getView().setAction(view -> MacTouchMC.getInstance().showBar(DefaultTouchBar.DEBUG));
+    this.addWidget(widget);
+  }
+
+  private void initSettingsButton() {
+    TBButtonWidget widget = BarWidgets.settings(MacTouchMC.getInstance());
+    this.addWidget(widget);
   }
 
   private void selectSlot(int slot) {

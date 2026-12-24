@@ -131,11 +131,13 @@ class ConfigParserTest {
   }
 
   @Test
-  void mapsLegacyIconsToPackIcons() {
+  void usesDefaultIconForUnknownAndLegacyNames() {
     TouchBarButtonConfig swap = ConfigParser.parse("Name,GAME_SWAP_HANDS,FF0000,PRESS");
-    assertEquals("pixel:arrows-horizontal", swap.icon);
+    assertEquals("pixel:eye", swap.icon);
     TouchBarButtonConfig hud = ConfigParser.parse("Name,TOGGLE_HUD,FF0000,PRESS");
     assertEquals("pixel:eye", hud.icon);
+    TouchBarButtonConfig instagram = ConfigParser.parse("Name,pixel:instagram,FF0000,PRESS");
+    assertEquals("pixel:eye", instagram.icon);
   }
 
   @Test

@@ -21,6 +21,7 @@ public class ActionsLayout extends BaseLayout {
   private TBButtonWidget renderDistanceWidget;
   private TBButtonWidget gameModeWidget;
   private boolean shiftDown;
+  private String gamemodeIconKey;
 
   public ActionsLayout(MacTouchMC mod, boolean standalone) {
     super("actions");
@@ -201,10 +202,12 @@ public class ActionsLayout extends BaseLayout {
               }
             });
     this.addWidget(this.gameModeWidget);
+    this.updateGameModeIcon();
   }
 
-  /** Switches the render-distance button to decrease with the opposite icon while Shift is held. */
+  /** Updates the render-distance and game-mode icons as Shift and the game mode change. */
   public void updateModifiers() {
+    this.updateGameModeIcon();
     long window = this.mcc.getWindow() == null ? 0L : this.mcc.getWindow().getHandle();
     if (window == 0L || (this.renderDistanceWidget == null && this.gameModeWidget == null)) {
       return;
@@ -222,8 +225,19 @@ public class ActionsLayout extends BaseLayout {
       this.renderDistanceWidget.getView().setImage(IconCatalog.image(renderDistanceIcon(shift)));
     }
 
-    if (this.gameModeWidget != null) {
-      this.gameModeWidget.getView().setImage(IconCatalog.image(gamemodeIcon(shift)));
+    this.updateGameModeIcon();
+  }
+
+  private void updateGameModeIcon() {
+    if (this.gameModeWidget == null) {
+      return;
+    }
+
+    String current = this.mcc.player == null ? null : this.mcc.player.getGameMode().getId();
+    String icon = gamemodeIcon(current, this.shiftDown, this.mod.previousGamemode());
+    if (!icon.equals(this.gamemodeIconKey)) {
+      this.gamemodeIconKey = icon;
+      this.gameModeWidget.getView().setImage(IconCatalog.image(icon));
     }
   }
 
@@ -265,9 +279,25 @@ public class ActionsLayout extends BaseLayout {
     };
   }
 
-  /** Icon of the game mode button: shuffle normally, undo while Shift brings the previous mode back. */
-  static String gamemodeIcon(boolean shift) {
-    return shift ? "pixel:undo" : "pixel:shuffle";
+  /** Icon of the mode the button is about to act on: current mode normally, previous mode while Shift returns to it. */
+  static String gamemodeIcon(String current, boolean shift, String previous) {
+    String mode = shift && previous != null && !previous.equals(current) ? previous : current;
+    return gamemodeIcon(mode);
+  }
+
+  /** Icon for a game mode, with a neutral fallback before the player is known. */
+  static String gamemodeIcon(String mode) {
+    if (mode == null) {
+      return "pixel:shuffle";
+    }
+
+    return switch (mode) {
+      case "survival" -> "pixel:heart";
+      case "creative" -> "pixel:wand";
+      case "adventure" -> "pixel:map";
+      case "spectator" -> "pixel:eye";
+      default -> "pixel:shuffle";
+    };
   }
 
   /** Icon that matches the current render-distance action. */

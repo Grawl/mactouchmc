@@ -85,28 +85,28 @@ class IconCatalogTest {
   }
 
   @Test
-  void resolvesPixelAndLegacyKeys() {
+  void resolvesPixelAndHackerNoonKeys() {
     assertTrue(IconCatalog.isIcon("pixel:home"));
-    assertTrue(IconCatalog.isIcon("GAME_SWAP_HANDS"));
-    assertTrue(IconCatalog.isIcon("F3_PAUSE_WITHOUT_PAUSE_MENU"));
+    assertFalse(IconCatalog.isIcon("GAME_SWAP_HANDS"));
+    assertFalse(IconCatalog.isIcon("F3_PAUSE_WITHOUT_PAUSE_MENU"));
     assertFalse(IconCatalog.isIcon("pixel:nope"));
     assertFalse(IconCatalog.isIcon("NOPE"));
     assertEquals("pixel:home", IconCatalog.normalize("pixel:home"));
     assertEquals("pixel:home", IconCatalog.normalize("PIXEL:Home"));
-    assertEquals("pixel:arrows-horizontal", IconCatalog.normalize("GAME_SWAP_HANDS"));
-    assertEquals("pixel:eye", IconCatalog.normalize("toggle_hud"));
-    assertEquals("pixel:pause", IconCatalog.normalize("F3_TOGGLE_AUTO_PAUSE"));
-    assertEquals("pixel:pause", IconCatalog.normalize("F3_PAUSE_WITHOUT_PAUSE_MENU"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("GAME_SWAP_HANDS"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("toggle_hud"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("F3_TOGGLE_AUTO_PAUSE"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("nope"));
     assertEquals("home", IconCatalog.displayName("pixel:home"));
     assertTrue(IconCatalog.isIcon("hn:tag"));
     assertEquals("hn:tag", IconCatalog.normalize("HN:Tag"));
     assertEquals("tag", IconCatalog.displayName("hn:tag"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("hn:nope"));
-    assertTrue(IconCatalog.isIcon("pixel:instagram-solid"));
-    assertEquals("hn:instagram", IconCatalog.normalize("pixel:instagram-solid"));
-    assertEquals("hn:instagram", IconCatalog.normalize("PIXEL:Instagram"));
-    assertFalse(IconCatalog.pixelNames().contains("instagram-solid"));
+    assertFalse(IconCatalog.isIcon("pixel:instagram"));
+    assertFalse(IconCatalog.isIcon("pixel:instagram-solid"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("pixel:instagram"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("PIXEL:Instagram"));
+    assertFalse(IconCatalog.allKeys().contains("pixel:instagram"));
     assertFalse(IconCatalog.allKeys().contains("pixel:instagram-solid"));
     assertFalse(IconCatalog.isIcon("mdi:tag"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:tag"));
@@ -115,19 +115,12 @@ class IconCatalogTest {
   }
 
   @Test
-  void everyLegacyAliasPointsToABundledIcon() {
-    for (String target : IconCatalog.legacyAliases().values()) {
-      assertTrue(IconCatalog.pixelNames().contains(target), "missing alias target: " + target);
-    }
-  }
-
-  @Test
   void resolvesTexturePaths() {
     assertEquals(
         Identifier.of("mactouchmc", "textures/gui/icons/pixel/home.png"),
         IconCatalog.texture("pixel:home"));
     assertEquals(
-        Identifier.of("mactouchmc", "textures/gui/icons/pixel/arrows-horizontal.png"),
+        Identifier.of("mactouchmc", "textures/gui/icons/pixel/eye.png"),
         IconCatalog.texture("GAME_SWAP_HANDS"));
     assertEquals(
         Identifier.of("mactouchmc", "textures/gui/icons/hn/tag.png"),
@@ -151,6 +144,18 @@ class IconCatalogTest {
     try (var stream =
         IconCatalog.class.getResourceAsStream("/assets/mactouchmc/" + texture.getPath())) {
       assertNotNull(stream, "missing texture for " + key);
+      BufferedImage image = ImageIO.read(stream);
+      assertNotNull(image, "unreadable texture for " + key);
+      assertEquals(24, image.getWidth(), "width for " + key);
+      assertEquals(24, image.getHeight(), "height for " + key);
+      if (key.startsWith(IconCatalog.HACKERNOON_PREFIX)) {
+        for (int y = 0; y < image.getHeight(); y++) {
+          for (int x = 0; x < image.getWidth(); x++) {
+            int alpha = image.getRGB(x, y) >>> 24;
+            assertTrue(alpha == 0 || alpha == 255, "soft pixel in " + key);
+          }
+        }
+      }
     }
   }
 

@@ -34,8 +34,14 @@ class ActionsLayoutTest {
     assertEquals("creative", ActionsLayout.gamemodeTarget("spectator", true, "creative"));
     assertEquals("adventure", ActionsLayout.gamemodeTarget("creative", true, null));
     assertEquals("adventure", ActionsLayout.gamemodeTarget("creative", true, "creative"));
-    assertEquals("pixel:undo", ActionsLayout.gamemodeIcon(true));
-    assertEquals("pixel:shuffle", ActionsLayout.gamemodeIcon(false));
+    assertEquals("pixel:heart", ActionsLayout.gamemodeIcon("survival"));
+    assertEquals("pixel:wand", ActionsLayout.gamemodeIcon("creative"));
+    assertEquals("pixel:map", ActionsLayout.gamemodeIcon("adventure"));
+    assertEquals("pixel:eye", ActionsLayout.gamemodeIcon("spectator"));
+    assertEquals("pixel:shuffle", ActionsLayout.gamemodeIcon("unknown"));
+    assertEquals("pixel:heart", ActionsLayout.gamemodeIcon("creative", true, "survival"));
+    assertEquals("pixel:wand", ActionsLayout.gamemodeIcon("creative", true, "creative"));
+    assertEquals("pixel:wand", ActionsLayout.gamemodeIcon("creative", false, "survival"));
   }
 
   @Test
