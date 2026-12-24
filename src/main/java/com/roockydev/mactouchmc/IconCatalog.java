@@ -16,9 +16,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import javax.imageio.ImageIO;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -28,37 +30,44 @@ import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.Level;
 
-/** Single source of icons: the Pixelarticons and Material Design Icons packs, Minecraft items, legacy aliases and contrast helpers. */
+/** Single source of icons: the bundled pixel packs, Minecraft items, legacy aliases and contrast helpers. */
 public final class IconCatalog {
   public static final String PIXEL_PREFIX = "pixel:";
-  public static final String MDI_PREFIX = "mdi:";
+  public static final String HACKERNOON_PREFIX = "hn:";
   public static final String MINECRAFT_PREFIX = "minecraft:";
   public static final String DEFAULT_ICON = "pixel:eye";
   public static final Color DARK_FOREGROUND =
       new Color(18.0F / 255.0F, 18.0F / 255.0F, 22.0F / 255.0F);
   private static final String PIXEL_INDEX = "/assets/mactouchmc/pixel_icons.txt";
-  private static final String MDI_INDEX = "/assets/mactouchmc/mdi_icons.txt";
+  private static final String HACKERNOON_INDEX = "/assets/mactouchmc/hn_icons.txt";
   private static final String ICON_DIRECTORY = "textures/gui/icons/pixel/";
-  private static final String MDI_DIRECTORY = "textures/gui/icons/mdi/";
+  private static final String HACKERNOON_DIRECTORY = "textures/gui/icons/hn/";
   private static final int ICON_SOURCE_SIZE = 24;
-  private static final int MDI_SOURCE_SIZE = 48;
   private static final int TOUCH_BAR_SCALE = 2;
+  private static final int TOUCH_BAR_ICON_SIZE = ICON_SOURCE_SIZE * TOUCH_BAR_SCALE;
   private static final int TOUCH_BAR_DPI = 144;
   private static final float DARK_FOREGROUND_THRESHOLD = 0.55F;
+  private static final String LEGACY_MDI_PREFIX = "mdi:";
   private static final java.util.regex.Pattern MINECRAFT_ID =
       java.util.regex.Pattern.compile("[a-z0-9_]+");
   private static final Map<String, String> LEGACY_ALIASES = buildLegacyAliases();
 
-  /** Pixelarticons instagram glyphs look broken at button size; the MDI logo replaces them and old keys map there. */
+  /** Pixelarticons instagram glyphs look broken at button size; the HackerNoon logo replaces them and old keys map there. */
   private static final Map<String, String> REPLACED_PIXEL_ICONS =
-      Map.of("instagram", "mdi:instagram", "instagram-solid", "mdi:instagram");
+      Map.of(
+          "instagram",
+          HACKERNOON_PREFIX + "instagram",
+          "instagram-solid",
+          HACKERNOON_PREFIX + "instagram");
 
   private static List<String> pixelNames;
-  private static List<String> mdiNames;
+  private static List<String> hackernoonNames;
   private static List<String> minecraftNames;
   private static final Map<String, String> MINECRAFT_DISPLAY_NAMES = new HashMap<>();
   private static final Map<String, Image> images = new HashMap<>();
+  private static final Set<String> pendingMinecraftIcons = new HashSet<>();
   private static Image popoverClose;
+  private static Image disabledPopoverClose;
 
   private IconCatalog() {}
 
@@ -95,7 +104,7 @@ public final class IconCatalog {
     return LEGACY_ALIASES;
   }
 
-  /** Names of the bundled pixel icons, without the {@code pixel:} prefix. */
+  /** Names of the bundled Pixelarticons, without the {@code pixel:} prefix. */
   public static List<String> pixelNames() {
     if (pixelNames == null) {
       List<String> names = new ArrayList<>();
@@ -111,13 +120,13 @@ public final class IconCatalog {
     return pixelNames;
   }
 
-  /** Names of the bundled Material Design Icons, without the {@code mdi:} prefix. */
-  public static List<String> mdiNames() {
-    if (mdiNames == null) {
-      mdiNames = loadNames(MDI_INDEX, "MDI icon index");
+  /** Names of the bundled HackerNoon Pixel Icon Library, without the {@code hn:} prefix. */
+  public static List<String> hackernoonNames() {
+    if (hackernoonNames == null) {
+      hackernoonNames = loadNames(HACKERNOON_INDEX, "HackerNoon icon index");
     }
 
-    return mdiNames;
+    return hackernoonNames;
   }
 
   /** Item ids of Minecraft items usable as button icons, without the {@code minecraft:} prefix. */
@@ -129,15 +138,15 @@ public final class IconCatalog {
     return minecraftNames;
   }
 
-  /** Every selectable icon key in the picker: bundled pixel and MDI icons plus Minecraft items. */
+  /** Every selectable icon key in the picker: both bundled pixel packs plus Minecraft items. */
   public static List<String> allKeys() {
     List<String> keys = new ArrayList<>();
     for (String name : pixelNames()) {
       keys.add(PIXEL_PREFIX + name);
     }
 
-    for (String name : mdiNames()) {
-      keys.add(MDI_PREFIX + name);
+    for (String name : hackernoonNames()) {
+      keys.add(HACKERNOON_PREFIX + name);
     }
 
     for (String name : minecraftNames()) {
@@ -159,8 +168,14 @@ public final class IconCatalog {
       return REPLACED_PIXEL_ICONS.containsKey(name) || pixelNames().contains(name);
     }
 
-    if (candidate.regionMatches(true, 0, MDI_PREFIX, 0, MDI_PREFIX.length())) {
-      return mdiNames().contains(candidate.substring(MDI_PREFIX.length()).toLowerCase(Locale.ROOT));
+    if (candidate.regionMatches(true, 0, HACKERNOON_PREFIX, 0, HACKERNOON_PREFIX.length())) {
+      return hackernoonNames()
+          .contains(candidate.substring(HACKERNOON_PREFIX.length()).toLowerCase(Locale.ROOT));
+    }
+
+    if (candidate.regionMatches(true, 0, LEGACY_MDI_PREFIX, 0, LEGACY_MDI_PREFIX.length())) {
+      String name = candidate.substring(LEGACY_MDI_PREFIX.length()).toLowerCase(Locale.ROOT);
+      return legacyMdiIcon(name) != null;
     }
 
     if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
@@ -171,7 +186,7 @@ public final class IconCatalog {
     return LEGACY_ALIASES.containsKey(candidate.toUpperCase(Locale.ROOT));
   }
 
-  /** Returns a canonical key; legacy names map to Pixelarticons and unknown values fall back to the default icon. */
+  /** Returns a canonical key; legacy names map to bundled icons and unknown values fall back to the default icon. */
   public static String normalize(String key) {
     if (key != null) {
       String candidate = key.trim();
@@ -185,10 +200,18 @@ public final class IconCatalog {
         if (pixelNames().contains(name)) {
           return PIXEL_PREFIX + name;
         }
-      } else if (candidate.regionMatches(true, 0, MDI_PREFIX, 0, MDI_PREFIX.length())) {
-        String name = candidate.substring(MDI_PREFIX.length()).toLowerCase(Locale.ROOT);
-        if (mdiNames().contains(name)) {
-          return MDI_PREFIX + name;
+      } else if (candidate.regionMatches(
+          true, 0, HACKERNOON_PREFIX, 0, HACKERNOON_PREFIX.length())) {
+        String name = candidate.substring(HACKERNOON_PREFIX.length()).toLowerCase(Locale.ROOT);
+        if (hackernoonNames().contains(name)) {
+          return HACKERNOON_PREFIX + name;
+        }
+      } else if (candidate.regionMatches(
+          true, 0, LEGACY_MDI_PREFIX, 0, LEGACY_MDI_PREFIX.length())) {
+        String replacement =
+            legacyMdiIcon(candidate.substring(LEGACY_MDI_PREFIX.length()).toLowerCase(Locale.ROOT));
+        if (replacement != null) {
+          return replacement;
         }
       } else if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
         String name = candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT);
@@ -204,6 +227,19 @@ public final class IconCatalog {
     }
 
     return DEFAULT_ICON;
+  }
+
+  /** Replaces an old {@code mdi:} key with a bundled pixel icon of the same name when one exists. */
+  private static String legacyMdiIcon(String name) {
+    if (hackernoonNames().contains(name)) {
+      return HACKERNOON_PREFIX + name;
+    }
+
+    if (pixelNames().contains(name)) {
+      return PIXEL_PREFIX + name;
+    }
+
+    return null;
   }
 
   /** Valid item id: checked against the item registry when it is available, and by id shape before that. */
@@ -263,9 +299,10 @@ public final class IconCatalog {
       normalized = DEFAULT_ICON;
     }
 
-    if (normalized.startsWith(MDI_PREFIX)) {
+    if (normalized.startsWith(HACKERNOON_PREFIX)) {
       return Identifier.of(
-          "mactouchmc", MDI_DIRECTORY + normalized.substring(MDI_PREFIX.length()) + ".png");
+          "mactouchmc",
+          HACKERNOON_DIRECTORY + normalized.substring(HACKERNOON_PREFIX.length()) + ".png");
     }
 
     return Identifier.of("mactouchmc", ICON_DIRECTORY + displayName(normalized) + ".png");
@@ -297,7 +334,6 @@ public final class IconCatalog {
       normalized = DEFAULT_ICON;
     }
 
-    int source = normalized.startsWith(MDI_PREFIX) ? MDI_SOURCE_SIZE : ICON_SOURCE_SIZE;
     context.drawTexture(
         RenderPipelines.GUI_TEXTURED,
         texture(normalized),
@@ -307,10 +343,10 @@ public final class IconCatalog {
         0.0F,
         size,
         size,
-        source,
-        source,
-        source,
-        source);
+        ICON_SOURCE_SIZE,
+        ICON_SOURCE_SIZE,
+        ICON_SOURCE_SIZE,
+        ICON_SOURCE_SIZE);
   }
 
   /** White Touch Bar image for a button icon, rendered as a crisp 2x image at 144 dpi. */
@@ -321,24 +357,20 @@ public final class IconCatalog {
   /** Touch Bar image for a button icon; {@code dark} turns white pixels dark for light bezel colours. */
   public static Image image(String key, boolean dark) {
     String normalized = normalize(key);
-    String cacheKey = (dark ? "dark:" : "light:") + normalized;
-    Image cached = images.get(cacheKey);
-    if (cached != null) {
-      return cached;
-    }
-
     if (normalized.startsWith(MINECRAFT_PREFIX)) {
-      Image itemImage = minecraftImage(normalized, cacheKey);
+      Image itemImage = minecraftImage(normalized);
       if (itemImage != null) {
         return itemImage;
       }
 
-      normalized = DEFAULT_ICON;
-      cacheKey = (dark ? "dark:" : "light:") + normalized;
-      cached = images.get(cacheKey);
-      if (cached != null) {
-        return cached;
-      }
+      pendingMinecraftIcons.add(normalized);
+      return image(DEFAULT_ICON, dark);
+    }
+
+    String cacheKey = (dark ? "dark:" : "light:") + normalized;
+    Image cached = images.get(cacheKey);
+    if (cached != null) {
+      return cached;
     }
 
     try (InputStream stream = IconCatalog.class.getResourceAsStream(iconPath(normalized))) {
@@ -348,10 +380,7 @@ public final class IconCatalog {
       }
 
       byte[] source = stream.readAllBytes();
-      byte[] png =
-          normalized.startsWith(MDI_PREFIX)
-              ? mdiTouchBarPng(source, dark)
-              : toTouchBarPng(source, dark);
+      byte[] png = toTouchBarPng(source, dark);
       Image image = new Image(new ByteArrayInputStream(png));
       images.put(cacheKey, image);
       return image;
@@ -361,11 +390,36 @@ public final class IconCatalog {
     }
   }
 
+  /** Drops cached images so a resource reload picks up new textures and item models. */
+  public static void clearCaches() {
+    images.clear();
+    pendingMinecraftIcons.clear();
+    MINECRAFT_DISPLAY_NAMES.clear();
+    popoverClose = null;
+    disabledPopoverClose = null;
+  }
+
+  /** Retries Minecraft item icons that could not be rendered yet; true when at least one became available. */
+  public static boolean retryPendingMinecraftIcons() {
+    if (pendingMinecraftIcons.isEmpty()) {
+      return false;
+    }
+
+    boolean rendered = false;
+    for (String key : new ArrayList<>(pendingMinecraftIcons)) {
+      if (minecraftImage(key) != null) {
+        rendered = true;
+      }
+    }
+
+    return rendered;
+  }
+
   private static String iconPath(String normalized) {
-    if (normalized.startsWith(MDI_PREFIX)) {
+    if (normalized.startsWith(HACKERNOON_PREFIX)) {
       return "/assets/mactouchmc/"
-          + MDI_DIRECTORY
-          + normalized.substring(MDI_PREFIX.length())
+          + HACKERNOON_DIRECTORY
+          + normalized.substring(HACKERNOON_PREFIX.length())
           + ".png";
     }
 
@@ -375,45 +429,31 @@ public final class IconCatalog {
         + ".png";
   }
 
-  /** 48 px MDI source reused as a 144 dpi Touch Bar image; dark recolours the white foreground. */
-  static byte[] mdiTouchBarPng(byte[] source, boolean dark) throws IOException {
-    BufferedImage original = ImageIO.read(new ByteArrayInputStream(source));
-    if (original == null) {
-      return new byte[0];
-    }
-
-    if (dark) {
-      for (int y = 0; y < original.getHeight(); y++) {
-        for (int x = 0; x < original.getWidth(); x++) {
-          int pixel = original.getRGB(x, y);
-          int alpha = pixel >>> 24;
-          if (alpha > 0) {
-            original.setRGB(x, y, (alpha << 24) | 0x121216);
-          }
-        }
-      }
-    }
-
-    ByteArrayOutputStream output = new ByteArrayOutputStream();
-    ImageIO.write(original, "png", output);
-    return PngDpi.withDpi(output.toByteArray(), TOUCH_BAR_DPI);
-  }
-
   /** Renders a Minecraft item as a Touch Bar image, or returns null when item rendering is not available yet. */
-  private static Image minecraftImage(String normalized, String cacheKey) {
-    String name = normalized.substring(MINECRAFT_PREFIX.length());
-    ItemStack stack = minecraftStack(name);
+  private static Image minecraftImage(String normalized) {
+    String cacheKey = "item:" + normalized;
+    Image cached = images.get(cacheKey);
+    if (cached != null) {
+      return cached;
+    }
+
+    ItemStack stack = minecraftStack(normalized.substring(MINECRAFT_PREFIX.length()));
     if (stack == null || stack.isEmpty()) {
       return null;
     }
 
     try {
-      BufferedImage rendered = HotbarIconRenderer.render(stack, MDI_SOURCE_SIZE);
+      BufferedImage rendered = HotbarIconRenderer.render(stack, TOUCH_BAR_ICON_SIZE);
+      if (rendered == null) {
+        return null;
+      }
+
       ByteArrayOutputStream output = new ByteArrayOutputStream();
       ImageIO.write(rendered, "png", output);
       Image image =
           new Image(new ByteArrayInputStream(PngDpi.withDpi(output.toByteArray(), TOUCH_BAR_DPI)));
       images.put(cacheKey, image);
+      pendingMinecraftIcons.remove(normalized);
       return image;
     } catch (IOException | RuntimeException | LinkageError error) {
       Logger.log(Level.WARN, "Unable to render Minecraft icon " + normalized, error);
@@ -435,23 +475,35 @@ public final class IconCatalog {
     }
   }
 
-  /** Native-style circular cross for closing the custom bar, matching the popover close button. */
+  /** Native-style circular cross for closing a bar, matching the popover close button. */
   public static Image popoverCloseImage() {
-    if (popoverClose != null) {
-      return popoverClose;
+    return popoverCloseImage(false);
+  }
+
+  /** Circular cross image; the disabled variant is pale grey for previews where tapping the cross does nothing. */
+  public static Image popoverCloseImage(boolean disabled) {
+    Image cached = disabled ? disabledPopoverClose : popoverClose;
+    if (cached != null) {
+      return cached;
     }
 
     try {
-      popoverClose = new Image(new ByteArrayInputStream(popoverClosePng()));
-      return popoverClose;
+      Image image = new Image(new ByteArrayInputStream(popoverClosePng(disabled)));
+      if (disabled) {
+        disabledPopoverClose = image;
+      } else {
+        popoverClose = image;
+      }
+
+      return image;
     } catch (IOException error) {
       Logger.log(Level.ERROR, "Unable to build the popover close image.", error);
       return new Image(new byte[0]);
     }
   }
 
-  /** PNG bytes of the circular close image: a smooth dark circle with a white cross, sized from the icon constants. */
-  static byte[] popoverClosePng() throws IOException {
+  /** PNG bytes of the circular close image: a dark circle with a white cross, or a pale grey disabled variant. */
+  static byte[] popoverClosePng(boolean disabled) throws IOException {
     int size = ICON_SOURCE_SIZE * TOUCH_BAR_SCALE;
     float circleInset = size * 0.0625F;
     float crossInset = size * 0.3542F;
@@ -460,13 +512,16 @@ public final class IconCatalog {
     Graphics2D graphics = image.createGraphics();
     graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-    graphics.setColor(new java.awt.Color(0x5A5A5E));
+    graphics.setColor(
+        disabled
+            ? new java.awt.Color(0x8E, 0x8E, 0x93, 0x66)
+            : new java.awt.Color(0x5A, 0x5A, 0x5E));
     graphics.fillOval(
         Math.round(circleInset),
         Math.round(circleInset),
         Math.round(size - 2.0F * circleInset),
         Math.round(size - 2.0F * circleInset));
-    graphics.setColor(java.awt.Color.WHITE);
+    graphics.setColor(disabled ? new java.awt.Color(0xC7, 0xC7, 0xCC, 0x99) : java.awt.Color.WHITE);
     graphics.setStroke(
         new BasicStroke(size * 0.09375F, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
     graphics.drawLine(

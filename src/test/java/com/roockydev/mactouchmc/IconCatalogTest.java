@@ -26,32 +26,37 @@ class IconCatalogTest {
   }
 
   @Test
-  void listsBothIconPacksAndMinecraftItems() {
+  void listsBothPixelPacksAndMinecraftItems() {
     List<String> keys = IconCatalog.allKeys();
     assertEquals(
         IconCatalog.pixelNames().size()
-            + IconCatalog.mdiNames().size()
+            + IconCatalog.hackernoonNames().size()
             + IconCatalog.minecraftNames().size(),
         keys.size());
     assertTrue(keys.contains("pixel:home"));
-    assertTrue(keys.contains("mdi:tag"));
-    assertTrue(keys.contains("mdi:instagram"));
+    assertTrue(keys.contains("hn:tag"));
+    assertTrue(keys.contains("hn:instagram"));
+    assertFalse(keys.stream().anyMatch(key -> key.startsWith("mdi:")));
     assertTrue(
         keys.stream()
             .allMatch(
                 key ->
                     key.startsWith(IconCatalog.PIXEL_PREFIX)
-                        || key.startsWith(IconCatalog.MDI_PREFIX)
+                        || key.startsWith(IconCatalog.HACKERNOON_PREFIX)
                         || key.startsWith(IconCatalog.MINECRAFT_PREFIX)));
   }
 
   @Test
-  void loadsTheMaterialDesignPackWithTagAndInstagram() {
-    List<String> names = IconCatalog.mdiNames();
-    assertTrue(names.size() > 5000);
+  void loadsTheHackerNoonPackWithTagBugAndInstagram() {
+    List<String> names = IconCatalog.hackernoonNames();
+    assertTrue(names.size() > 500);
     assertTrue(names.contains("tag"));
-    assertTrue(names.contains("tag-outline"));
+    assertTrue(names.contains("tag-solid"));
+    assertTrue(names.contains("bug"));
+    assertTrue(names.contains("camera"));
+    assertTrue(names.contains("copy"));
     assertTrue(names.contains("instagram"));
+    assertTrue(names.contains("hackernoon-purcat"));
   }
 
   @Test
@@ -72,11 +77,11 @@ class IconCatalogTest {
 
   @Test
   void findsTagAndMinecraftNameTagBySearch() {
-    assertTrue(IconCatalog.matches("mdi:tag", "tag"));
-    assertTrue(IconCatalog.matches("mdi:tag-outline", "tag"));
+    assertTrue(IconCatalog.matches("hn:tag", "tag"));
+    assertTrue(IconCatalog.matches("hn:tag-solid", "tag"));
     assertTrue(IconCatalog.matches("minecraft:name_tag", "tag"));
-    assertFalse(IconCatalog.matches("mdi:bug", "tag"));
-    assertTrue(IconCatalog.matches("mdi:bug", ""));
+    assertFalse(IconCatalog.matches("hn:bug", "tag"));
+    assertTrue(IconCatalog.matches("hn:bug", ""));
   }
 
   @Test
@@ -94,16 +99,20 @@ class IconCatalogTest {
     assertEquals("pixel:pause", IconCatalog.normalize("F3_PAUSE_WITHOUT_PAUSE_MENU"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("nope"));
     assertEquals("home", IconCatalog.displayName("pixel:home"));
-    assertTrue(IconCatalog.isIcon("mdi:tag"));
-    assertEquals("mdi:tag", IconCatalog.normalize("MDI:Tag"));
-    assertEquals("tag", IconCatalog.displayName("mdi:tag"));
-    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:nope"));
+    assertTrue(IconCatalog.isIcon("hn:tag"));
+    assertEquals("hn:tag", IconCatalog.normalize("HN:Tag"));
+    assertEquals("tag", IconCatalog.displayName("hn:tag"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("hn:nope"));
     assertTrue(IconCatalog.isIcon("pixel:instagram-solid"));
-    assertEquals("mdi:instagram", IconCatalog.normalize("pixel:instagram-solid"));
-    assertEquals("mdi:instagram", IconCatalog.normalize("PIXEL:Instagram"));
-    assertEquals("mdi:instagram", IconCatalog.normalize("mdi:instagram"));
+    assertEquals("hn:instagram", IconCatalog.normalize("pixel:instagram-solid"));
+    assertEquals("hn:instagram", IconCatalog.normalize("PIXEL:Instagram"));
+    assertEquals("hn:instagram", IconCatalog.normalize("mdi:instagram"));
     assertFalse(IconCatalog.pixelNames().contains("instagram-solid"));
     assertFalse(IconCatalog.allKeys().contains("pixel:instagram-solid"));
+    assertTrue(IconCatalog.isIcon("mdi:tag"));
+    assertEquals("hn:tag", IconCatalog.normalize("MDI:Tag"));
+    assertEquals("pixel:reload", IconCatalog.normalize("mdi:reload"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:nope"));
   }
 
   @Test
@@ -122,52 +131,39 @@ class IconCatalogTest {
         Identifier.of("mactouchmc", "textures/gui/icons/pixel/arrows-horizontal.png"),
         IconCatalog.texture("GAME_SWAP_HANDS"));
     assertEquals(
-        Identifier.of("mactouchmc", "textures/gui/icons/mdi/tag.png"),
+        Identifier.of("mactouchmc", "textures/gui/icons/hn/tag.png"),
+        IconCatalog.texture("hn:tag"));
+    assertEquals(
+        Identifier.of("mactouchmc", "textures/gui/icons/hn/tag.png"),
         IconCatalog.texture("mdi:tag"));
   }
 
   @Test
-  void rendersMdiIconsForLightAndDarkBezels() throws Exception {
-    byte[] source;
-    try (var stream =
-        IconCatalog.class.getResourceAsStream(
-            "/assets/mactouchmc/textures/gui/icons/mdi/tag.png")) {
-      assertNotNull(stream);
-      source = stream.readAllBytes();
-    }
-    BufferedImage light =
-        ImageIO.read(new ByteArrayInputStream(IconCatalog.mdiTouchBarPng(source, false)));
-    assertEquals(48, light.getWidth());
-    assertEquals(48, light.getHeight());
-    int whitePixels = 0;
-    for (int y = 0; y < light.getHeight(); y++) {
-      for (int x = 0; x < light.getWidth(); x++) {
-        int pixel = light.getRGB(x, y);
-        if ((pixel >>> 24) > 0) {
-          assertEquals(0xFFFFFF, pixel & 0xFFFFFF);
-          whitePixels++;
+  void rendersHackerNoonIconsForLightAndDarkBezels() throws Exception {
+    for (boolean dark : new boolean[] {false, true}) {
+      BufferedImage image =
+          ImageIO.read(new ByteArrayInputStream(IconCatalog.image("hn:tag", dark).getData()));
+      assertNotNull(image);
+      assertEquals(48, image.getWidth());
+      assertEquals(48, image.getHeight());
+      int expected = dark ? 0x121216 : 0xFFFFFF;
+      int visiblePixels = 0;
+      for (int y = 0; y < image.getHeight(); y++) {
+        for (int x = 0; x < image.getWidth(); x++) {
+          int pixel = image.getRGB(x, y);
+          if ((pixel >>> 24) > 0) {
+            assertEquals(expected, pixel & 0xFFFFFF);
+            visiblePixels++;
+          }
         }
       }
+      assertTrue(visiblePixels > 100, "tag icon should cover a visible area, got " + visiblePixels);
     }
-    assertTrue(whitePixels > 500, "tag icon should cover a visible area, got " + whitePixels);
-    BufferedImage dark =
-        ImageIO.read(new ByteArrayInputStream(IconCatalog.mdiTouchBarPng(source, true)));
-    int darkPixels = 0;
-    for (int y = 0; y < dark.getHeight(); y++) {
-      for (int x = 0; x < dark.getWidth(); x++) {
-        int pixel = dark.getRGB(x, y);
-        if ((pixel >>> 24) > 0) {
-          assertEquals(0x121216, pixel & 0xFFFFFF);
-          darkPixels++;
-        }
-      }
-    }
-    assertEquals(whitePixels, darkPixels);
   }
 
   @Test
   void buildsThePopoverCloseImageFromTheIconSize() throws Exception {
-    byte[] png = IconCatalog.popoverClosePng();
+    byte[] png = IconCatalog.popoverClosePng(false);
     String raw = new String(png, StandardCharsets.ISO_8859_1);
     assertTrue(raw.contains("pHYs"));
     BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
@@ -181,6 +177,19 @@ class IconCatalogTest {
     assertEquals(0xFFFFFF, whiteCross & 0xFFFFFF);
     int transparentCorner = image.getRGB(0, 0);
     assertEquals(0, transparentCorner >>> 24);
+  }
+
+  @Test
+  void buildsAPaleDisabledCrossForPreviewBars() throws Exception {
+    BufferedImage image = ImageIO.read(new ByteArrayInputStream(IconCatalog.popoverClosePng(true)));
+    assertEquals(48, image.getWidth());
+    assertEquals(48, image.getHeight());
+    int circle = image.getRGB(9, 24);
+    int cross = image.getRGB(24, 24);
+    assertTrue((circle >>> 24) < 0xFF, "disabled circle should be translucent");
+    assertTrue((cross >>> 24) < 0xFF, "disabled cross should be translucent");
+    assertTrue((cross & 0xFFFFFF) != 0xFFFFFF, "disabled cross should be grey rather than white");
+    assertEquals(0, image.getRGB(0, 0) >>> 24);
   }
 
   @Test

@@ -54,6 +54,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Material Design Icons
+## HackerNoon Pixel Icon Library
 
-The 48 px white icon pack comes from [Material Design Icons](https://github.com/Templarian/MaterialDesign) by Pictogrammers (`mdi_icons.txt`, `assets/mactouchmc/textures/gui/icons/mdi/*.png` and the license texts in `assets/mactouchmc/LICENSE-mdi.txt`). Upstream package metadata declares Apache-2.0 while the repository ships the Pictogrammers Free License; `LICENSE-mdi.txt` includes the source header, the Pictogrammers notice and the full Apache License 2.0 text. The icons are rasterized from the `@mdi/svg` 7.4.47 package.
+The second 24 px white icon pack comes from [HackerNoon Pixel Icon Library](https://github.com/hackernoon/pixel-icon-library) by HackerNoon (`hn_icons.txt`, `assets/mactouchmc/textures/gui/icons/hn/*.png` and the license text in `assets/mactouchmc/LICENSE-hn.txt`). The icons are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/); the non-icon files of that repository are MIT. The PNG files were taken from the `icons/PNG/for-dark-mode/24px` directory of the upstream repository; one duplicate name (`purcats/hackernoon.png`) is bundled as `hackernoon-purcat.png`. The license text is included in the jar.

@@ -201,8 +201,7 @@ public abstract class ActionGroupScreen extends SettingsScreen {
   @Override
   public void render(DrawContext context, int mouseX, int mouseY, float delta) {
     this.drawSettingsBackground(context);
-    context.drawCenteredTextWithShadow(
-        this.textRenderer, this.title, this.width / 2, 2, 0xFFFFFFFF);
+    this.drawSettingsTitle(context);
     super.render(context, mouseX, mouseY, delta);
     this.highlightActiveTab(context);
 

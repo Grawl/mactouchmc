@@ -63,6 +63,11 @@ public class IconPickerScreen extends Screen {
     return (this.filtered.size() + this.columns() - 1) / this.columns();
   }
 
+  /** Switches the editor to the tapped custom button, closing this picker without picking a value. */
+  public void openButton(int definitionIndex) {
+    this.parent.selectButton(definitionIndex);
+  }
+
   @Override
   protected void init() {
     int center = this.width / 2;

@@ -1,6 +1,7 @@
 package com.roockydev.mactouchmc.layout;
 
 import com.roockydev.mactouchmc.Helper;
+import com.roockydev.mactouchmc.IconCatalog;
 import com.roockydev.mactouchmc.MacTouchMC;
 import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
@@ -14,13 +15,22 @@ import net.minecraft.command.DefaultPermissions;
 public class DebugLayout extends BaseLayout {
   private final MacTouchMC mod;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
+  private TBButtonWidget backWidget;
 
   public DebugLayout(MacTouchMC mod, boolean standalone) {
     super("debug");
     this.mod = mod;
     this.initWidgets();
     if (standalone) {
-      this.addWidget(BarWidgets.back(mod));
+      this.backWidget = BarWidgets.back(mod);
+      this.addWidget(this.backWidget);
+    }
+  }
+
+  /** Shows the back cross dimmed while this bar is only a preview of a settings tab. */
+  public void setBackDisabled(boolean disabled) {
+    if (this.backWidget != null) {
+      this.backWidget.getView().setImage(IconCatalog.popoverCloseImage(disabled));
     }
   }
 

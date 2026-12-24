@@ -125,6 +125,10 @@ public class InGameLayout extends BaseLayout {
 
   /** Mirrors the nine hotbar stacks on the Touch Bar and highlights the selected slot. Safe to call every tick. */
   public void updateHotbar() {
+    if (this.mcc.getOverlay() != null) {
+      return;
+    }
+
     PlayerInventory inventory = this.mcc.player == null ? null : this.mcc.player.getInventory();
     int selected = inventory == null ? -1 : inventory.getSelectedSlot();
     long dynamicBucket = this.mcc.world == null ? 0L : this.mcc.world.getTimeOfDay() / 20L;
@@ -146,12 +150,14 @@ public class InGameLayout extends BaseLayout {
         continue;
       }
 
-      this.hotbarSignatures[slotIndex] = signature;
-      this.hotbarWidgets[slotIndex]
-          .getView()
-          .setImage(this.iconFor(stack, stateKey, itemId, dynamic));
+      IconResult icon = this.iconFor(stack, stateKey, itemId, dynamic);
+      this.hotbarWidgets[slotIndex].getView().setImage(icon.image());
+      this.hotbarSignatures[slotIndex] =
+          icon.ready() ? signature : signature + "|retry:" + dynamicBucket;
     }
   }
+
+  private record IconResult(Image image, boolean ready) {}
 
   /** Compass, clock and recovery compass models depend on the world or player state and are re-rendered once a second. */
   private static boolean isDynamic(String itemId) {
@@ -160,16 +166,17 @@ public class InGameLayout extends BaseLayout {
         || "minecraft:recovery_compass".equals(itemId);
   }
 
-  private Image iconFor(ItemStack stack, String stateKey, String itemId, boolean dynamic) {
+  private IconResult iconFor(ItemStack stack, String stateKey, String itemId, boolean dynamic) {
     if (!dynamic) {
       Image cached = this.iconCache.get(stateKey);
       if (cached != null) {
-        return cached;
+        return new IconResult(cached, true);
       }
     }
 
     BufferedImage canvas =
         new BufferedImage(SLOT_CANVAS_WIDTH, SLOT_CANVAS_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+    boolean ready = true;
     if (!itemId.isEmpty()) {
       BufferedImage icon;
       if (dynamic) {
@@ -178,6 +185,11 @@ public class InGameLayout extends BaseLayout {
         icon =
             this.itemIcons.computeIfAbsent(
                 stateKey, ignored -> HotbarIconRenderer.render(stack, ITEM_SIZE));
+      }
+
+      ready = icon != null;
+      if (!ready) {
+        icon = HotbarIconRenderer.placeholder(ITEM_SIZE);
       }
 
       Graphics2D graphics = canvas.createGraphics();
@@ -190,11 +202,11 @@ public class InGameLayout extends BaseLayout {
     }
 
     Image image = toImage(canvas);
-    if (!dynamic) {
+    if (!dynamic && ready) {
       this.iconCache.put(stateKey, image);
     }
 
-    return image;
+    return new IconResult(image, ready);
   }
 
   private static Image toImage(BufferedImage image) {

@@ -61,7 +61,7 @@ import org.joml.Vector3fc;
 public final class HotbarIconRenderer {
   private HotbarIconRenderer() {}
 
-  /** Returns an ARGB icon of the given square size with a transparent background. */
+  /** Returns an ARGB icon of the given square size with a transparent background, or null when rendering is not ready. */
   public static BufferedImage render(ItemStack stack, int size) {
     if (stack == null || stack.isEmpty()) {
       return new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
@@ -77,7 +77,7 @@ public final class HotbarIconRenderer {
       Logger.log(Level.WARN, "Model icon failed for " + id, error);
     }
 
-    return placeholder(size);
+    return null;
   }
 
   private static BufferedImage renderFromModel(ItemStack stack, int outSize) {
@@ -347,7 +347,8 @@ public final class HotbarIconRenderer {
     };
   }
 
-  private static BufferedImage placeholder(int size) {
+  /** Neutral placeholder shown until the item model can be rendered. */
+  public static BufferedImage placeholder(int size) {
     BufferedImage canvas = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
     Graphics2D graphics = canvas.createGraphics();
     graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

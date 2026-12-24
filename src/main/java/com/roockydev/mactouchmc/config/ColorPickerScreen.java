@@ -51,6 +51,11 @@ public class ColorPickerScreen extends Screen {
     return TOP + this.squareSize() + 12;
   }
 
+  /** Switches the editor to the tapped custom button, closing this picker without picking a value. */
+  public void openButton(int definitionIndex) {
+    this.parent.selectButton(definitionIndex);
+  }
+
   @Override
   protected void init() {
     int left = this.gridLeft();

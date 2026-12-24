@@ -28,7 +28,9 @@ public abstract class SettingsScreen extends Screen {
   }
 
   private static final int PANEL_WIDTH = 440;
-  private static final int TAB_TOP = 14;
+  protected static final int TITLE_Y = 5;
+  private static final int PANEL_TOP = 17;
+  private static final int TAB_TOP = 20;
   private static final int TAB_HEIGHT = 16;
   private static final int TAB_GAP = 4;
   private final Screen parent;
@@ -112,10 +114,16 @@ public abstract class SettingsScreen extends Screen {
     int panelWidth = this.panelWidth();
     context.fill(
         left - 6,
-        12,
+        PANEL_TOP,
         left + panelWidth + 6,
         Math.min(this.height, this.bottomY() + 24),
         0x90000000);
+  }
+
+  /** Draws the window title with a margin from the top edge and from the panel below it. */
+  protected void drawSettingsTitle(DrawContext context) {
+    context.drawCenteredTextWithShadow(
+        this.textRenderer, this.title, this.width / 2, TITLE_Y, 0xFFFFFFFF);
   }
 
   /** Highlights the active tab after the widgets are drawn. */

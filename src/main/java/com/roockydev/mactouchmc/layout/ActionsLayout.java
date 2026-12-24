@@ -17,6 +17,7 @@ import org.lwjgl.glfw.GLFW;
 public class ActionsLayout extends BaseLayout {
   private final MacTouchMC mod;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
+  private TBButtonWidget backWidget;
   private TBButtonWidget renderDistanceWidget;
   private TBButtonWidget gameModeWidget;
   private boolean shiftDown;
@@ -26,7 +27,15 @@ public class ActionsLayout extends BaseLayout {
     this.mod = mod;
     this.initWidgets();
     if (standalone) {
-      this.addWidget(BarWidgets.back(mod));
+      this.backWidget = BarWidgets.back(mod);
+      this.addWidget(this.backWidget);
+    }
+  }
+
+  /** Shows the back cross dimmed while this bar is only a preview of a settings tab. */
+  public void setBackDisabled(boolean disabled) {
+    if (this.backWidget != null) {
+      this.backWidget.getView().setImage(IconCatalog.popoverCloseImage(disabled));
     }
   }
 
@@ -241,13 +250,19 @@ public class ActionsLayout extends BaseLayout {
     return current >= 32 ? 2 : current + 1;
   }
 
-  /** Gamemode for a tap: creative and spectator alternate; with Shift the previous gamemode comes back. */
+  /** Gamemode for a tap: survival, creative, adventure and spectator cycle; with Shift the previous gamemode comes back. */
   static String gamemodeTarget(String current, boolean shift, String previous) {
     if (shift && previous != null && !previous.equals(current)) {
       return previous;
     }
 
-    return "creative".equals(current) ? "spectator" : "creative";
+    return switch (current) {
+      case "survival" -> "creative";
+      case "creative" -> "adventure";
+      case "adventure" -> "spectator";
+      case "spectator" -> "survival";
+      default -> "creative";
+    };
   }
 
   /** Icon of the game mode button: shuffle normally, undo while Shift brings the previous mode back. */

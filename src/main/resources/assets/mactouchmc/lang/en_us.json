@@ -48,7 +48,7 @@
 	"mactouchmc.action.auto_pause": "Auto-pause (F3+P)",
 	"mactouchmc.action.auto_pause.description": "Pauses the game when the window loses focus (F3+P).",
 	"mactouchmc.action.cycle_gamemode": "Game mode (F3+N)",
-	"mactouchmc.action.cycle_gamemode.description": "Creative ↔ spectator; Shift returns to the previous mode (F3+N).",
+	"mactouchmc.action.cycle_gamemode.description": "Cycles all four game modes; Shift returns to the previous one (F3+N).",
 	"mactouchmc.action.reload_chunks": "Reload chunks (F3+A)",
 	"mactouchmc.action.reload_chunks.description": "Reloads world chunks and resources (F3+A).",
 	"mactouchmc.action.show_hitboxes": "Hitboxes (F3+B)",

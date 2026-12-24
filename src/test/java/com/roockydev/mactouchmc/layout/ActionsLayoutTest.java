@@ -20,18 +20,20 @@ class ActionsLayoutTest {
   }
 
   @Test
-  void alternatesCreativeAndSpectator() {
-    assertEquals("spectator", ActionsLayout.gamemodeTarget("creative", false, null));
-    assertEquals("creative", ActionsLayout.gamemodeTarget("spectator", false, null));
+  void cyclesAllFourGamemodesOnATap() {
     assertEquals("creative", ActionsLayout.gamemodeTarget("survival", false, null));
+    assertEquals("adventure", ActionsLayout.gamemodeTarget("creative", false, null));
+    assertEquals("spectator", ActionsLayout.gamemodeTarget("adventure", false, null));
+    assertEquals("survival", ActionsLayout.gamemodeTarget("spectator", false, null));
+    assertEquals("creative", ActionsLayout.gamemodeTarget("unknown", false, null));
   }
 
   @Test
   void returnsToThePreviousGamemodeWithShift() {
     assertEquals("survival", ActionsLayout.gamemodeTarget("creative", true, "survival"));
     assertEquals("creative", ActionsLayout.gamemodeTarget("spectator", true, "creative"));
-    assertEquals("spectator", ActionsLayout.gamemodeTarget("creative", true, null));
-    assertEquals("spectator", ActionsLayout.gamemodeTarget("creative", true, "creative"));
+    assertEquals("adventure", ActionsLayout.gamemodeTarget("creative", true, null));
+    assertEquals("adventure", ActionsLayout.gamemodeTarget("creative", true, "creative"));
     assertEquals("pixel:undo", ActionsLayout.gamemodeIcon(true));
     assertEquals("pixel:shuffle", ActionsLayout.gamemodeIcon(false));
   }

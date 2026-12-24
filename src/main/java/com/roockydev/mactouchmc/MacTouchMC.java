@@ -17,16 +17,18 @@ import com.roockydev.mactouchmc.layout.DebugLayout;
 import com.roockydev.mactouchmc.layout.InGameLayout;
 import com.roockydev.mactouchmc.layout.LayoutManager;
 import com.roockydev.mactouchmc.layout.MenuLayout;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.reloader.SimpleResourceReloader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.ControlsOptionsScreen;
 import net.minecraft.client.gui.screen.option.KeybindsScreen;
+import net.minecraft.resource.ResourceReloader;
+import net.minecraft.resource.ResourceType;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.Level;
 import org.lwjgl.glfw.GLFWNativeCocoa;
 
@@ -38,6 +40,10 @@ public class MacTouchMC implements ClientModInitializer {
   private TouchBarLayout currentBaseLayout;
   private DefaultTouchBar barOverride;
   private boolean lastMenuScreen;
+  private boolean initialized;
+  private boolean initializationFailed;
+  private int retryTicks;
+  private volatile boolean resourceReloadPending;
   private String previousGamemode;
   private String expectedGamemode;
   private String lastLanguage;
@@ -55,124 +61,188 @@ public class MacTouchMC implements ClientModInitializer {
 
   public void onInitializeClient() {
     instance = this;
-    if (IS_MAC) {
-      Logger.log(Level.INFO, "Initialised MACtouchMC - Validating environment...");
-      mcClient = MinecraftClient.getInstance();
-      Logger.log(Level.INFO, "Waiting for Minecraft Window to be ready...");
-      Executors.newSingleThreadScheduledExecutor()
-          .schedule(
-              () -> {
-                try {
-                  Helper.init(this);
-                  Logger.log(Level.INFO, "Loading icons from textures/gui/icons/pixel...");
-                  Logger.log(Level.INFO, "Creating TouchBar layouts...");
-                  LayoutManager layoutManager = LayoutManager.getInstance();
-                  this.buildLayouts();
-                  this.lastLanguage = mcClient.getLanguageManager().getLanguage();
-                  Logger.log(Level.INFO, "TouchBar content created successfully.");
-                  if (mcClient.getWindow() != null) {
-                    windowHandle =
-                        GLFWNativeCocoa.glfwGetCocoaWindow(mcClient.getWindow().getHandle());
-                    layoutManager.setWindowHandle(windowHandle);
-                    Logger.log(Level.INFO, "Showing Default Info TouchBar.");
-                    layoutManager.setLayout(this.menuLayout);
-                    ClientTickEvents.END_CLIENT_TICK.register(
-                        (EndTick)
-                            client -> {
-                              String language = client.getLanguageManager().getLanguage();
-                              if (!this.languageReady) {
-                                if (Lang.isReady()) {
-                                  this.languageReady = true;
-                                  this.lastLanguage = language;
-                                  this.reload();
-                                }
-                              } else if (!language.equals(this.lastLanguage)) {
-                                this.lastLanguage = language;
-                                this.reload();
-                              }
-
-                              Screens activeScreen = Screens.of(client.currentScreen);
-                              boolean menuScreen =
-                                  activeScreen != null
-                                      && activeScreen != Screens.INGAME
-                                      && activeScreen != Screens.GAME_MENU;
-                              if (menuScreen != this.lastMenuScreen) {
-                                this.lastMenuScreen = menuScreen;
-                                this.barOverride = null;
-                              }
-
-                              TouchBarLayout preview = this.previewLayoutFor(client.currentScreen);
-                              if (preview != null) {
-                                if (preview != this.previewLayout) {
-                                  this.previewLayout = preview;
-                                  if (preview == this.customLayout) {
-                                    this.customLayout.refresh();
-                                  }
-
-                                  layoutManager.setLayout(preview);
-                                  layoutManager.forceShow();
-                                } else {
-                                  layoutManager.setLayout(preview);
-                                }
-
-                                if (this.actionsLayout != null) {
-                                  this.actionsLayout.updateModifiers();
-                                }
-
-                                if (this.inGameLayout != null) {
-                                  this.inGameLayout.updateModifiers();
-                                  if (preview == this.inGameLayout) {
-                                    this.inGameLayout.updateHotbar();
-                                  }
-                                }
-
-                                KeyReleaseManager.tick();
-                              } else {
-                                boolean leftPreview = this.previewLayout != null;
-                                this.previewLayout = null;
-                                TouchBarLayout base = this.baseLayoutFor(client.currentScreen);
-                                if (base != this.currentBaseLayout || leftPreview) {
-                                  this.currentBaseLayout = base;
-                                  boolean refreshed = base == this.customLayout;
-                                  if (refreshed) {
-                                    this.customLayout.refresh();
-                                  }
-
-                                  layoutManager.setLayout(base);
-                                  if (refreshed && layoutManager.getCurrentLayout() == base) {
-                                    layoutManager.forceShow();
-                                  }
-                                }
-
-                                KeyReleaseManager.tick();
-                                if (this.inGameLayout != null) {
-                                  this.inGameLayout.updateHotbar();
-                                }
-
-                                if (this.actionsLayout != null) {
-                                  this.actionsLayout.updateModifiers();
-                                }
-
-                                if (this.inGameLayout != null) {
-                                  this.inGameLayout.updateModifiers();
-                                }
-                              }
-                            });
-                  } else {
-                    Logger.log(
-                        Level.ERROR,
-                        "CRITICAL: Minecraft Window handle is null. Touch Bar cannot be attached.");
-                  }
-                } catch (Exception var3) {
-                  Logger.log(Level.ERROR, "Failed to initialize Touch Bar: " + var3.getMessage());
-                  var3.printStackTrace();
-                }
-              },
-              5L,
-              TimeUnit.SECONDS);
-    } else {
+    if (!IS_MAC) {
       Logger.log(Level.FATAL, "Aborting MACtouchMC initialization: OS is not macOS.");
+      return;
     }
+
+    Logger.log(Level.INFO, "Initialised MACtouchMC - Validating environment...");
+    mcClient = MinecraftClient.getInstance();
+    Logger.log(Level.INFO, "Waiting for Minecraft Window to be ready...");
+    ClientTickEvents.END_CLIENT_TICK.register(client -> this.onClientTick(client));
+    ResourceLoader.get(ResourceType.CLIENT_RESOURCES)
+        .registerReloader(
+            Identifier.of("mactouchmc", "resources"),
+            new SimpleResourceReloader<Void>() {
+              @Override
+              protected Void prepare(ResourceReloader.Store store) {
+                return null;
+              }
+
+              @Override
+              protected void apply(Void prepared, ResourceReloader.Store store) {
+                MacTouchMC.this.resourceReloadPending = true;
+              }
+            });
+  }
+
+  private void onClientTick(MinecraftClient client) {
+    if (!this.initialized) {
+      if (!this.initializationFailed) {
+        this.tryInitialize(client);
+      }
+
+      return;
+    }
+
+    if (this.resourceReloadPending && client.getOverlay() == null && client.isFinishedLoading()) {
+      this.resourceReloadPending = false;
+      IconCatalog.clearCaches();
+      this.reload();
+    }
+
+    if (client.getOverlay() == null
+        && client.isFinishedLoading()
+        && this.retryTicks++ % 20 == 0
+        && IconCatalog.retryPendingMinecraftIcons()) {
+      this.customLayout.refresh();
+      LayoutManager layoutManager = LayoutManager.getInstance();
+      if (layoutManager.getCurrentLayout() == this.customLayout) {
+        layoutManager.forceShow();
+      }
+    }
+
+    this.tick(client);
+  }
+
+  /** Builds the layouts on the render thread once the game has loaded its resources and item models. */
+  private void tryInitialize(MinecraftClient client) {
+    if (client.getWindow() == null || !client.isFinishedLoading() || client.getOverlay() != null) {
+      return;
+    }
+
+    try {
+      Helper.init(this);
+      Logger.log(
+          Level.INFO, "Loading icons from textures/gui/icons/pixel and textures/gui/icons/hn...");
+      Logger.log(Level.INFO, "Creating TouchBar layouts...");
+      LayoutManager layoutManager = LayoutManager.getInstance();
+      this.buildLayouts();
+      this.lastLanguage = client.getLanguageManager().getLanguage();
+      Logger.log(Level.INFO, "TouchBar content created successfully.");
+      windowHandle = GLFWNativeCocoa.glfwGetCocoaWindow(client.getWindow().getHandle());
+      layoutManager.setWindowHandle(windowHandle);
+      Logger.log(Level.INFO, "Showing Default Info TouchBar.");
+      layoutManager.setLayout(this.menuLayout);
+      this.resourceReloadPending = false;
+      this.initialized = true;
+    } catch (Exception error) {
+      this.initializationFailed = true;
+      Logger.log(Level.ERROR, "Failed to initialize Touch Bar: " + error.getMessage());
+      error.printStackTrace();
+    }
+  }
+
+  private void tick(MinecraftClient client) {
+    String language = client.getLanguageManager().getLanguage();
+    if (!this.languageReady) {
+      if (Lang.isReady()) {
+        this.languageReady = true;
+        this.lastLanguage = language;
+        this.reload();
+      }
+    } else if (!language.equals(this.lastLanguage)) {
+      this.lastLanguage = language;
+      this.reload();
+    }
+
+    Screens activeScreen = Screens.of(client.currentScreen);
+    boolean menuScreen =
+        activeScreen != null && activeScreen != Screens.INGAME && activeScreen != Screens.GAME_MENU;
+    if (menuScreen != this.lastMenuScreen) {
+      this.lastMenuScreen = menuScreen;
+      this.barOverride = null;
+    }
+
+    LayoutManager layoutManager = LayoutManager.getInstance();
+    TouchBarLayout preview = this.previewLayoutFor(client.currentScreen);
+    if (preview != null) {
+      if (preview != this.previewLayout) {
+        this.previewLayout = preview;
+        this.updatePreviewBack();
+        if (preview == this.customLayout) {
+          this.customLayout.refresh();
+        }
+
+        layoutManager.setLayout(preview);
+        layoutManager.forceShow();
+      } else {
+        layoutManager.setLayout(preview);
+      }
+
+      if (this.actionsLayout != null) {
+        this.actionsLayout.updateModifiers();
+      }
+
+      if (this.inGameLayout != null) {
+        this.inGameLayout.updateModifiers();
+        if (preview == this.inGameLayout) {
+          this.inGameLayout.updateHotbar();
+        }
+      }
+
+      KeyReleaseManager.tick();
+    } else {
+      boolean leftPreview = this.previewLayout != null;
+      this.previewLayout = null;
+      if (leftPreview) {
+        this.updatePreviewBack();
+      }
+
+      TouchBarLayout base = this.baseLayoutFor(client.currentScreen);
+      if (base != this.currentBaseLayout || leftPreview) {
+        this.currentBaseLayout = base;
+        boolean refreshed = base == this.customLayout;
+        if (refreshed) {
+          this.customLayout.refresh();
+        }
+
+        layoutManager.setLayout(base);
+        if (refreshed && layoutManager.getCurrentLayout() == base) {
+          layoutManager.forceShow();
+        }
+      }
+
+      KeyReleaseManager.tick();
+      if (this.inGameLayout != null) {
+        this.inGameLayout.updateHotbar();
+      }
+
+      if (this.actionsLayout != null) {
+        this.actionsLayout.updateModifiers();
+      }
+
+      if (this.inGameLayout != null) {
+        this.inGameLayout.updateModifiers();
+      }
+    }
+  }
+
+  /** The cross looks disabled on preview bars of the settings screens, where tapping it does nothing. */
+  private void updatePreviewBack() {
+    TouchBarLayout preview = this.previewLayout;
+    if (this.actionsLayout != null) {
+      this.actionsLayout.setBackDisabled(preview == this.actionsLayout);
+    }
+
+    if (this.debugLayout != null) {
+      this.debugLayout.setBackDisabled(preview == this.debugLayout);
+    }
+  }
+
+  /** True while a settings screen or picker shows a preview bar on the Touch Bar. */
+  public boolean isPreviewActive() {
+    return this.previewLayout != null;
   }
 
   public void reload() {
@@ -181,6 +251,7 @@ public class MacTouchMC implements ClientModInitializer {
     LayoutManager layoutManager = LayoutManager.getInstance();
     TouchBarLayout preview = this.previewLayoutFor(mcClient.currentScreen);
     this.previewLayout = preview;
+    this.updatePreviewBack();
     if (preview != null) {
       if (preview == this.customLayout) {
         this.customLayout.refresh();
@@ -238,6 +309,7 @@ public class MacTouchMC implements ClientModInitializer {
     TouchBarLayout preview = this.previewLayoutFor(mcClient.currentScreen);
     if (preview != null) {
       this.previewLayout = preview;
+      this.updatePreviewBack();
       if (preview == this.customLayout) {
         this.customLayout.refresh();
       }
@@ -248,6 +320,7 @@ public class MacTouchMC implements ClientModInitializer {
     }
 
     this.previewLayout = null;
+    this.updatePreviewBack();
     TouchBarLayout base = this.baseLayoutFor(mcClient.currentScreen);
     this.currentBaseLayout = base;
     if (base == this.customLayout) {
@@ -307,8 +380,9 @@ public class MacTouchMC implements ClientModInitializer {
     LayoutManager layoutManager = LayoutManager.getInstance();
     TouchBarLayout preview =
         this.previewLayoutFor(mcClient == null ? null : mcClient.currentScreen);
+    this.previewLayout = preview;
+    this.updatePreviewBack();
     if (preview != null) {
-      this.previewLayout = preview;
       layoutManager.setLayout(preview);
       layoutManager.forceShow();
     } else if (mcClient != null) {

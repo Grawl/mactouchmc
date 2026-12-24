@@ -15,13 +15,11 @@ import net.minecraft.text.Text;
 /** Form editor for custom Touch Bar buttons: button list, name, icon, colour, press/toggle and virtual key. */
 public class ButtonEditorScreen extends SettingsScreen {
   private static final int LIST_WIDTH = 118;
-  private static final int LIST_TOP = 36;
   private static final int LIST_ROW_HEIGHT = 17;
   private static final int LIST_ROW_STEP = 18;
   private static final int LABEL_X_OFFSET = 128;
   private static final int CONTROL_X_OFFSET = 192;
   private static final int KEY_BUTTON_HEIGHT = 18;
-  private static final int PALETTE_TOP = 126;
   private static final String[] PALETTE = {
     "000000", "FFFFFF", "808080", "C0C0C0", "FF0000", "FF8000", "FFFF00", "80FF00",
     "00FF00", "00FF80", "00FFFF", "0080FF", "0000FF", "8000FF", "FF00FF", "FF0080"
@@ -53,6 +51,10 @@ public class ButtonEditorScreen extends SettingsScreen {
     return this.height < 280;
   }
 
+  private int listTop() {
+    return this.contentTop();
+  }
+
   private int controlWidth() {
     return this.panelWidth() - CONTROL_X_OFFSET - 4;
   }
@@ -60,7 +62,7 @@ public class ButtonEditorScreen extends SettingsScreen {
   private int listStep() {
     return Math.min(
         LIST_ROW_STEP,
-        Math.max(13, (this.bottomY() - LIST_TOP - 2) / Math.max(1, this.model.size())));
+        Math.max(13, (this.bottomY() - this.listTop() - 2) / Math.max(1, this.model.size())));
   }
 
   private boolean narrow() {
@@ -100,19 +102,19 @@ public class ButtonEditorScreen extends SettingsScreen {
   }
 
   private int yName() {
-    return this.compact() ? 36 : 40;
+    return this.contentTop() + (this.compact() ? 0 : 4);
   }
 
   private int yIcon() {
-    return this.compact() ? 62 : 68;
+    return this.contentTop() + (this.compact() ? 26 : 32);
   }
 
   private int yColor() {
-    return this.compact() ? 90 : 100;
+    return this.contentTop() + (this.compact() ? 54 : 64);
   }
 
   private int yPalette() {
-    return this.compact() ? 112 : PALETTE_TOP;
+    return this.contentTop() + (this.compact() ? 76 : 90);
   }
 
   private int yType() {
@@ -151,7 +153,7 @@ public class ButtonEditorScreen extends SettingsScreen {
       String label = this.textRenderer.trimToWidth(this.model.button(index).name, LIST_WIDTH - 10);
       ButtonWidget row =
           ButtonWidget.builder(Text.literal(label), button -> this.selectButton(buttonIndex))
-              .position(left, LIST_TOP + index * listStep)
+              .position(left, this.listTop() + index * listStep)
               .size(LIST_WIDTH, listStep - 1)
               .build();
       this.listButtons.add(row);
@@ -298,7 +300,8 @@ public class ButtonEditorScreen extends SettingsScreen {
     this.syncDrafts();
   }
 
-  private void selectButton(int index) {
+  /** Opens a button in the editor from the Touch Bar preview. */
+  public void selectButton(int index) {
     this.commitDrafts();
     this.model.select(index);
     this.syncDrafts();
@@ -409,8 +412,7 @@ public class ButtonEditorScreen extends SettingsScreen {
     this.drawSettingsBackground(context);
     int left = this.panelLeft();
     int panelWidth = this.panelWidth();
-    context.drawCenteredTextWithShadow(
-        this.textRenderer, this.title, this.width / 2, 2, 0xFFFFFFFF);
+    this.drawSettingsTitle(context);
     super.render(context, mouseX, mouseY, delta);
     this.highlightActiveTab(context);
 
@@ -487,7 +489,7 @@ public class ButtonEditorScreen extends SettingsScreen {
             2);
       }
     } else {
-      int lineY = LIST_TOP + 6;
+      int lineY = this.listTop() + 6;
       for (OrderedText line :
           this.textRenderer.wrapLines(
               Text.translatable("mactouchmc.editor.empty_list"), LIST_WIDTH - 6)) {
