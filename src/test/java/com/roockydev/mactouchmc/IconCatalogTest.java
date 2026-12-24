@@ -15,33 +15,31 @@ import org.junit.jupiter.api.Test;
 
 class IconCatalogTest {
   @Test
-  void listsHackerNoonAndMinecraftItems() {
+  void listsLucidePixelAndMinecraftItems() {
     List<String> keys = IconCatalog.allKeys();
     assertEquals(
-        IconCatalog.hackernoonNames().size() + IconCatalog.minecraftNames().size(), keys.size());
-    assertTrue(keys.contains("hn:home"));
-    assertTrue(keys.contains("hn:tag"));
-    assertTrue(keys.contains("hn:instagram"));
+        IconCatalog.lucideNames().size() + IconCatalog.minecraftNames().size(), keys.size());
+    assertTrue(keys.contains("lucide:home"));
+    assertTrue(keys.contains("lucide:tag"));
+    assertTrue(keys.contains("lucide:camera"));
     assertFalse(keys.stream().anyMatch(key -> key.startsWith("pixel:") || key.startsWith("mdi:")));
     assertTrue(
         keys.stream()
             .allMatch(
                 key ->
-                    key.startsWith(IconCatalog.HACKERNOON_PREFIX)
+                    key.startsWith(IconCatalog.LUCIDE_PREFIX)
                         || key.startsWith(IconCatalog.MINECRAFT_PREFIX)));
   }
 
   @Test
-  void loadsTheHackerNoonPackWithTagBugAndInstagram() {
-    List<String> names = IconCatalog.hackernoonNames();
-    assertTrue(names.size() > 500);
+  void loadsTheLucidePixelPackWithTagBugAndCamera() {
+    List<String> names = IconCatalog.lucideNames();
+    assertTrue(names.size() > 1000);
     assertTrue(names.contains("tag"));
-    assertTrue(names.contains("tag-solid"));
     assertTrue(names.contains("bug"));
     assertTrue(names.contains("camera"));
     assertTrue(names.contains("copy"));
-    assertTrue(names.contains("instagram"));
-    assertTrue(names.contains("hackernoon-purcat"));
+    assertTrue(names.contains("home"));
   }
 
   @Test
@@ -62,34 +60,33 @@ class IconCatalogTest {
 
   @Test
   void findsTagAndMinecraftNameTagBySearch() {
-    assertTrue(IconCatalog.matches("hn:tag", "tag"));
-    assertTrue(IconCatalog.matches("hn:tag-solid", "tag"));
+    assertTrue(IconCatalog.matches("lucide:tag", "tag"));
     assertTrue(IconCatalog.matches("minecraft:name_tag", "tag"));
-    assertFalse(IconCatalog.matches("hn:bug", "tag"));
-    assertTrue(IconCatalog.matches("hn:bug", ""));
+    assertFalse(IconCatalog.matches("lucide:bug", "tag"));
+    assertTrue(IconCatalog.matches("lucide:bug", ""));
   }
 
   @Test
-  void resolvesHackerNoonKeys() {
-    assertTrue(IconCatalog.isIcon("hn:home"));
+  void resolvesLucidePixelKeys() {
+    assertTrue(IconCatalog.isIcon("lucide:home"));
     assertFalse(IconCatalog.isIcon("pixel:home"));
     assertFalse(IconCatalog.isIcon("GAME_SWAP_HANDS"));
     assertFalse(IconCatalog.isIcon("F3_PAUSE_WITHOUT_PAUSE_MENU"));
-    assertFalse(IconCatalog.isIcon("hn:nope"));
+    assertFalse(IconCatalog.isIcon("lucide:nope"));
     assertFalse(IconCatalog.isIcon("NOPE"));
-    assertEquals("hn:home", IconCatalog.normalize("hn:home"));
-    assertEquals("hn:home", IconCatalog.normalize("HN:Home"));
+    assertEquals("lucide:home", IconCatalog.normalize("lucide:home"));
+    assertEquals("lucide:home", IconCatalog.normalize("LUCIDE:Home"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("pixel:home"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("GAME_SWAP_HANDS"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("toggle_hud"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("nope"));
-    assertEquals("home", IconCatalog.displayName("hn:home"));
-    assertTrue(IconCatalog.isIcon("hn:tag"));
-    assertEquals("hn:tag", IconCatalog.normalize("HN:Tag"));
-    assertEquals("tag", IconCatalog.displayName("hn:tag"));
-    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("hn:nope"));
-    assertTrue(IconCatalog.isIcon("hn:instagram"));
-    assertEquals("hn:instagram", IconCatalog.normalize("hn:instagram"));
+    assertEquals("home", IconCatalog.displayName("lucide:home"));
+    assertTrue(IconCatalog.isIcon("lucide:tag"));
+    assertEquals("lucide:tag", IconCatalog.normalize("LUCIDE:Tag"));
+    assertEquals("tag", IconCatalog.displayName("lucide:tag"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("lucide:nope"));
+    assertTrue(IconCatalog.isIcon("lucide:camera"));
+    assertEquals("lucide:camera", IconCatalog.normalize("lucide:camera"));
     assertFalse(IconCatalog.isIcon("mdi:tag"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:tag"));
     assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("MDI:Tag"));
@@ -98,20 +95,20 @@ class IconCatalogTest {
   @Test
   void resolvesTexturePaths() {
     assertEquals(
-        Identifier.of("mactouchmc", "textures/gui/icons/hn/home.png"),
-        IconCatalog.texture("hn:home"));
+        Identifier.of("mactouchmc", "textures/gui/icons/lucide/home.png"),
+        IconCatalog.texture("lucide:home"));
     assertEquals(
-        Identifier.of("mactouchmc", "textures/gui/icons/hn/eye.png"),
+        Identifier.of("mactouchmc", "textures/gui/icons/lucide/eye.png"),
         IconCatalog.texture("GAME_SWAP_HANDS"));
     assertEquals(
-        Identifier.of("mactouchmc", "textures/gui/icons/hn/tag.png"),
-        IconCatalog.texture("hn:tag"));
+        Identifier.of("mactouchmc", "textures/gui/icons/lucide/tag.png"),
+        IconCatalog.texture("lucide:tag"));
   }
 
   @Test
   void everyBundledIconNameResolvesToABundledTexture() throws Exception {
-    for (String name : IconCatalog.hackernoonNames()) {
-      assertTextureExists(IconCatalog.HACKERNOON_PREFIX + name);
+    for (String name : IconCatalog.lucideNames()) {
+      assertTextureExists(IconCatalog.LUCIDE_PREFIX + name);
     }
   }
 
@@ -136,10 +133,10 @@ class IconCatalogTest {
   }
 
   @Test
-  void rendersHackerNoonIconsForLightAndDarkBezels() throws Exception {
+  void rendersLucidePixelIconsForLightAndDarkBezels() throws Exception {
     for (boolean dark : new boolean[] {false, true}) {
       BufferedImage image =
-          ImageIO.read(new ByteArrayInputStream(IconCatalog.image("hn:tag", dark).getData()));
+          ImageIO.read(new ByteArrayInputStream(IconCatalog.image("lucide:tag", dark).getData()));
       assertNotNull(image);
       assertEquals(48, image.getWidth());
       assertEquals(48, image.getHeight());

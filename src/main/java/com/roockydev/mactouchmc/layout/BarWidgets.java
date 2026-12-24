@@ -20,9 +20,9 @@ final class BarWidgets {
   /** Buttons for the Buttons, Actions and Debug bars, in settings-tab order. */
   static List<TBButtonWidget> tabs(MacTouchMC mod) {
     List<TBButtonWidget> widgets = new ArrayList<>();
-    widgets.add(tab(mod, DefaultTouchBar.CUSTOM, "bar_tab_custom", "hn:gaming"));
-    widgets.add(tab(mod, DefaultTouchBar.ACTIONS, "bar_tab_actions", "hn:ellipses-horizontal"));
-    widgets.add(tab(mod, DefaultTouchBar.DEBUG, "bar_tab_debug", "hn:bug"));
+    widgets.add(tab(mod, DefaultTouchBar.CUSTOM, "bar_tab_custom", "lucide:gamepad-2"));
+    widgets.add(tab(mod, DefaultTouchBar.ACTIONS, "bar_tab_actions", "lucide:sliders-horizontal"));
+    widgets.add(tab(mod, DefaultTouchBar.DEBUG, "bar_tab_debug", "lucide:bug"));
     return widgets;
   }
 
@@ -44,7 +44,7 @@ final class BarWidgets {
         new TBButtonWidget(
             "mod_settings",
             new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-                .setImage(IconCatalog.image("hn:cog"))
+                .setImage(IconCatalog.image("lucide:settings"))
                 .setImagePosition(ImagePosition.ONLY)
                 .setPreferredWidth(TAB_WIDTH));
     widget.getView().setAction(view -> mod.openSettings());

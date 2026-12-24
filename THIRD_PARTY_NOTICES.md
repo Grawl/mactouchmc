@@ -26,6 +26,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## HackerNoon Pixel Icon Library
+## Lucide Pixel
 
-The 24 px white icon pack comes from [HackerNoon Pixel Icon Library](https://github.com/hackernoon/pixel-icon-library) by HackerNoon (`hn_icons.txt`, `assets/mactouchmc/textures/gui/icons/hn/*.png` and the license text in `assets/mactouchmc/LICENSE-hn.txt`). The icons are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/); the non-icon files of that repository are MIT. The PNG files were taken from the `icons/PNG/for-dark-mode/24px` directory of the upstream repository; one duplicate name (`purcats/hackernoon.png`) is bundled as `hackernoon-purcat.png`, names with spaces use hyphens, every icon is normalized to a 24x24 square with binary transparency, and four undersized icons plus the broken `mastodon.png` were re-rendered from the upstream SVGs. The license text is included in the jar.
+The 24 px white icon pack comes from [Lucide Pixel](https://github.com/Steellgold/lucide-pixel) (`@lucide-pixel/react` 0.2.3, `lucide_icons.txt`, `assets/mactouchmc/textures/gui/icons/lucide/*.png` and the license text in `assets/mactouchmc/LICENSE-lucide-pixel.txt`). Lucide Pixel is an independent fork of [Lucide](https://lucide.dev) and is distributed under the ISC License; some icons are derived from [Feather Icons](https://feathericons.com) under the MIT License. The PNG files were rendered at 24x24 from the 24px icon nodes with crisp edges and binary transparency; two icons without visible geometry (`ellipse`, `torus`) were omitted. The full license text is included in the jar.

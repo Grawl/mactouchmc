@@ -44,7 +44,7 @@ public class ButtonEditorScreen extends SettingsScreen {
         new ButtonEditorModel(
             ModConfig.getInstance().buttonDefinitions,
             Lang.tr("mactouchmc.editor.new_button"),
-            "hn:gaming");
+            "lucide:gamepad-2");
   }
 
   private boolean compact() {

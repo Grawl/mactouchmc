@@ -34,14 +34,14 @@ class ActionsLayoutTest {
     assertEquals("creative", ActionsLayout.gamemodeTarget("spectator", true, "creative"));
     assertEquals("adventure", ActionsLayout.gamemodeTarget("creative", true, null));
     assertEquals("adventure", ActionsLayout.gamemodeTarget("creative", true, "creative"));
-    assertEquals("hn:heart", ActionsLayout.gamemodeIcon("survival"));
-    assertEquals("hn:crown", ActionsLayout.gamemodeIcon("creative"));
-    assertEquals("hn:globe", ActionsLayout.gamemodeIcon("adventure"));
-    assertEquals("hn:eye", ActionsLayout.gamemodeIcon("spectator"));
-    assertEquals("hn:shuffle", ActionsLayout.gamemodeIcon("unknown"));
-    assertEquals("hn:heart", ActionsLayout.gamemodeIcon("creative", true, "survival"));
-    assertEquals("hn:crown", ActionsLayout.gamemodeIcon("creative", true, "creative"));
-    assertEquals("hn:crown", ActionsLayout.gamemodeIcon("creative", false, "survival"));
+    assertEquals("lucide:heart", ActionsLayout.gamemodeIcon("survival"));
+    assertEquals("lucide:crown", ActionsLayout.gamemodeIcon("creative"));
+    assertEquals("lucide:globe", ActionsLayout.gamemodeIcon("adventure"));
+    assertEquals("lucide:eye", ActionsLayout.gamemodeIcon("spectator"));
+    assertEquals("lucide:shuffle", ActionsLayout.gamemodeIcon("unknown"));
+    assertEquals("lucide:heart", ActionsLayout.gamemodeIcon("creative", true, "survival"));
+    assertEquals("lucide:crown", ActionsLayout.gamemodeIcon("creative", true, "creative"));
+    assertEquals("lucide:crown", ActionsLayout.gamemodeIcon("creative", false, "survival"));
   }
 
   @Test
@@ -56,7 +56,7 @@ class ActionsLayoutTest {
 
   @Test
   void flipsTheRenderDistanceIconWithShift() {
-    assertEquals("hn:expand", ActionsLayout.renderDistanceIcon(false));
-    assertEquals("hn:collapse", ActionsLayout.renderDistanceIcon(true));
+    assertEquals("lucide:expand", ActionsLayout.renderDistanceIcon(false));
+    assertEquals("lucide:shrink", ActionsLayout.renderDistanceIcon(true));
   }
 }

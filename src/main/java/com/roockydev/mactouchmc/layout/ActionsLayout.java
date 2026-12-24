@@ -289,21 +289,21 @@ public class ActionsLayout extends BaseLayout {
   /** Icon for a game mode, with a neutral fallback before the player is known. */
   static String gamemodeIcon(String mode) {
     if (mode == null) {
-      return "hn:shuffle";
+      return "lucide:shuffle";
     }
 
     return switch (mode) {
-      case "survival" -> "hn:heart";
-      case "creative" -> "hn:crown";
-      case "adventure" -> "hn:globe";
-      case "spectator" -> "hn:eye";
-      default -> "hn:shuffle";
+      case "survival" -> "lucide:heart";
+      case "creative" -> "lucide:crown";
+      case "adventure" -> "lucide:globe";
+      case "spectator" -> "lucide:eye";
+      default -> "lucide:shuffle";
     };
   }
 
   /** Icon that matches the current render-distance action. */
   static String renderDistanceIcon(boolean decrease) {
-    return decrease ? "hn:collapse" : "hn:expand";
+    return decrease ? "lucide:shrink" : "lucide:expand";
   }
 
   private TBButtonWidget iconButton(ActionButton action) {

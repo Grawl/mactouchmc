@@ -30,15 +30,15 @@ import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.Level;
 
-/** Single source of icons: the bundled HackerNoon pixel pack, Minecraft items and contrast helpers. */
+/** Single source of icons: the bundled Lucide Pixel pixel pack, Minecraft items and contrast helpers. */
 public final class IconCatalog {
-  public static final String HACKERNOON_PREFIX = "hn:";
+  public static final String LUCIDE_PREFIX = "lucide:";
   public static final String MINECRAFT_PREFIX = "minecraft:";
-  public static final String DEFAULT_ICON = "hn:eye";
+  public static final String DEFAULT_ICON = "lucide:eye";
   public static final Color DARK_FOREGROUND =
       new Color(18.0F / 255.0F, 18.0F / 255.0F, 22.0F / 255.0F);
-  private static final String HACKERNOON_INDEX = "/assets/mactouchmc/hn_icons.txt";
-  private static final String HACKERNOON_DIRECTORY = "textures/gui/icons/hn/";
+  private static final String LUCIDE_INDEX = "/assets/mactouchmc/lucide_icons.txt";
+  private static final String LUCIDE_DIRECTORY = "textures/gui/icons/lucide/";
   private static final int ICON_SOURCE_SIZE = 24;
   private static final int TOUCH_BAR_SCALE = 2;
   private static final int TOUCH_BAR_ICON_SIZE = ICON_SOURCE_SIZE * TOUCH_BAR_SCALE;
@@ -47,7 +47,7 @@ public final class IconCatalog {
   private static final java.util.regex.Pattern MINECRAFT_ID =
       java.util.regex.Pattern.compile("[a-z0-9_]+");
 
-  private static List<String> hackernoonNames;
+  private static List<String> lucideNames;
   private static List<String> minecraftNames;
   private static final Map<String, String> MINECRAFT_DISPLAY_NAMES = new HashMap<>();
   private static final Map<String, Image> images = new HashMap<>();
@@ -57,13 +57,13 @@ public final class IconCatalog {
 
   private IconCatalog() {}
 
-  /** Names of the bundled HackerNoon Pixel Icon Library, without the {@code hn:} prefix. */
-  public static List<String> hackernoonNames() {
-    if (hackernoonNames == null) {
-      hackernoonNames = loadNames(HACKERNOON_INDEX, "HackerNoon icon index");
+  /** Names of the bundled Lucide Pixel pack, without the {@code lucide:} prefix. */
+  public static List<String> lucideNames() {
+    if (lucideNames == null) {
+      lucideNames = loadNames(LUCIDE_INDEX, "Lucide Pixel icon index");
     }
 
-    return hackernoonNames;
+    return lucideNames;
   }
 
   /** Item ids of Minecraft items usable as button icons, without the {@code minecraft:} prefix. */
@@ -78,8 +78,8 @@ public final class IconCatalog {
   /** Every selectable icon key in the picker: bundled pixel icons plus Minecraft items. */
   public static List<String> allKeys() {
     List<String> keys = new ArrayList<>();
-    for (String name : hackernoonNames()) {
-      keys.add(HACKERNOON_PREFIX + name);
+    for (String name : lucideNames()) {
+      keys.add(LUCIDE_PREFIX + name);
     }
 
     for (String name : minecraftNames()) {
@@ -89,16 +89,16 @@ public final class IconCatalog {
     return keys;
   }
 
-  /** True for a bundled HackerNoon icon or a Minecraft item. */
+  /** True for a bundled Lucide Pixel icon or a Minecraft item. */
   public static boolean isIcon(String key) {
     if (key == null || key.isBlank()) {
       return false;
     }
 
     String candidate = key.trim();
-    if (candidate.regionMatches(true, 0, HACKERNOON_PREFIX, 0, HACKERNOON_PREFIX.length())) {
-      return hackernoonNames()
-          .contains(candidate.substring(HACKERNOON_PREFIX.length()).toLowerCase(Locale.ROOT));
+    if (candidate.regionMatches(true, 0, LUCIDE_PREFIX, 0, LUCIDE_PREFIX.length())) {
+      return lucideNames()
+          .contains(candidate.substring(LUCIDE_PREFIX.length()).toLowerCase(Locale.ROOT));
     }
 
     if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
@@ -113,10 +113,10 @@ public final class IconCatalog {
   public static String normalize(String key) {
     if (key != null) {
       String candidate = key.trim();
-      if (candidate.regionMatches(true, 0, HACKERNOON_PREFIX, 0, HACKERNOON_PREFIX.length())) {
-        String name = candidate.substring(HACKERNOON_PREFIX.length()).toLowerCase(Locale.ROOT);
-        if (hackernoonNames().contains(name)) {
-          return HACKERNOON_PREFIX + name;
+      if (candidate.regionMatches(true, 0, LUCIDE_PREFIX, 0, LUCIDE_PREFIX.length())) {
+        String name = candidate.substring(LUCIDE_PREFIX.length()).toLowerCase(Locale.ROOT);
+        if (lucideNames().contains(name)) {
+          return LUCIDE_PREFIX + name;
         }
       } else if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
         String name = candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT);
@@ -187,8 +187,7 @@ public final class IconCatalog {
     }
 
     return Identifier.of(
-        "mactouchmc",
-        HACKERNOON_DIRECTORY + normalized.substring(HACKERNOON_PREFIX.length()) + ".png");
+        "mactouchmc", LUCIDE_DIRECTORY + normalized.substring(LUCIDE_PREFIX.length()) + ".png");
   }
 
   /** Draws the source icon at {@code size}x{@code size} screen pixels; Minecraft items are scaled items. */
@@ -300,8 +299,8 @@ public final class IconCatalog {
 
   private static String iconPath(String normalized) {
     return "/assets/mactouchmc/"
-        + HACKERNOON_DIRECTORY
-        + normalized.substring(HACKERNOON_PREFIX.length())
+        + LUCIDE_DIRECTORY
+        + normalized.substring(LUCIDE_PREFIX.length())
         + ".png";
   }
 

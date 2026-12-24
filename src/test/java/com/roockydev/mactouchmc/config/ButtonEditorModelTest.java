@@ -8,24 +8,26 @@ import org.junit.jupiter.api.Test;
 
 class ButtonEditorModelTest {
   private static ButtonEditorModel model(String... definitions) {
-    return new ButtonEditorModel(List.of(definitions), "New Button", "hn:eye");
+    return new ButtonEditorModel(List.of(definitions), "New Button", "lucide:eye");
   }
 
   @Test
   void loadsDefinitionsAndSelectsTheFirst() {
-    ButtonEditorModel model = model("A,hn:gaming,FF0000,PRESS,4", "B,hn:home,00FF00,TOGGLE,7");
+    ButtonEditorModel model =
+        model("A,lucide:gamepad-2,FF0000,PRESS,4", "B,lucide:home,00FF00,TOGGLE,7");
     assertEquals(2, model.size());
     assertEquals(0, model.selectedIndex());
     assertEquals("A", model.selected().name);
     model.select(1);
     assertEquals("B", model.selected().name);
-    assertEquals("hn:home", model.selected().icon);
+    assertEquals("lucide:home", model.selected().icon);
     assertEquals(1, model.selectedIndex());
   }
 
   @Test
   void selectsByIndex() {
-    ButtonEditorModel model = model("A,hn:gaming,FF0000,PRESS,0", "B,hn:gaming,FFFFFF,PRESS,1");
+    ButtonEditorModel model =
+        model("A,lucide:gamepad-2,FF0000,PRESS,0", "B,lucide:gamepad-2,FFFFFF,PRESS,1");
     model.select(1);
     assertEquals(1, model.selectedIndex());
     assertEquals("B", model.button(1).name);
@@ -40,32 +42,34 @@ class ButtonEditorModelTest {
     model.addButton();
     assertEquals(1, model.size());
     assertEquals("New Button", model.selected().name);
-    assertEquals("hn:eye", model.selected().icon);
+    assertEquals("lucide:eye", model.selected().icon);
     assertEquals(-1, model.selected().keyId);
     assertEquals(0, model.suggestedKeyId());
   }
 
   @Test
   void updatesTheSelectedButton() {
-    ButtonEditorModel model = model("Old,hn:gaming,FF0000,PRESS,4");
-    model.updateSelected("Play", "hn:gaming", "#00ff00", TouchBarButtonConfig.ActionType.TOGGLE, 9);
-    assertEquals(List.of("Play,hn:gaming,00FF00,TOGGLE,9"), model.definitions());
+    ButtonEditorModel model = model("Old,lucide:gamepad-2,FF0000,PRESS,4");
+    model.updateSelected(
+        "Play", "lucide:gamepad-2", "#00ff00", TouchBarButtonConfig.ActionType.TOGGLE, 9);
+    assertEquals(List.of("Play,lucide:gamepad-2,00FF00,TOGGLE,9"), model.definitions());
   }
 
   @Test
   void fallsBackForBlankNameUnknownIconAndBadColor() {
-    ButtonEditorModel model = model("Old,hn:gaming,FF0000,PRESS,4");
-    model.updateSelected("  ", "hn:nope", "not-a-color", null, 4);
+    ButtonEditorModel model = model("Old,lucide:gamepad-2,FF0000,PRESS,4");
+    model.updateSelected("  ", "lucide:nope", "not-a-color", null, 4);
     TouchBarButtonConfig selected = model.selected();
     assertEquals("New Button", selected.name);
-    assertEquals("hn:eye", selected.icon);
+    assertEquals("lucide:eye", selected.icon);
     assertEquals("FFFFFF", selected.color);
     assertEquals(TouchBarButtonConfig.ActionType.PRESS, selected.type);
   }
 
   @Test
   void removesTheSelectedButton() {
-    ButtonEditorModel model = model("A,hn:gaming,FF0000,PRESS,0", "B,hn:gaming,FFFFFF,PRESS,1");
+    ButtonEditorModel model =
+        model("A,lucide:gamepad-2,FF0000,PRESS,0", "B,lucide:gamepad-2,FFFFFF,PRESS,1");
     model.select(1);
     model.removeSelected();
     assertEquals(1, model.size());
@@ -79,9 +83,9 @@ class ButtonEditorModelTest {
   void suggestsTheFirstFreeKeyId() {
     ButtonEditorModel model =
         model(
-            "A,hn:gaming,FF0000,PRESS,0",
-            "B,hn:gaming,FFFFFF,PRESS,1",
-            "C,hn:gaming,FFFFFF,PRESS,4");
+            "A,lucide:gamepad-2,FF0000,PRESS,0",
+            "B,lucide:gamepad-2,FFFFFF,PRESS,1",
+            "C,lucide:gamepad-2,FFFFFF,PRESS,4");
     model.addButton();
     assertEquals(2, model.suggestedKeyId());
     model.select(0);
@@ -90,9 +94,10 @@ class ButtonEditorModelTest {
 
   @Test
   void normalizesDuplicateKeysOnSave() {
-    ButtonEditorModel model = model("A,hn:gaming,FF0000,PRESS,5", "B,hn:gaming,FFFFFF,PRESS,5");
+    ButtonEditorModel model =
+        model("A,lucide:gamepad-2,FF0000,PRESS,5", "B,lucide:gamepad-2,FFFFFF,PRESS,5");
     assertEquals(
-        List.of("A,hn:gaming,FF0000,PRESS,5", "B,hn:gaming,FFFFFF,PRESS,0"),
+        List.of("A,lucide:gamepad-2,FF0000,PRESS,5", "B,lucide:gamepad-2,FFFFFF,PRESS,0"),
         model.normalizedDefinitions());
     model.applyNormalized();
     assertEquals(5, model.selected().keyId);

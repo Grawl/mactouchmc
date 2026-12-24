@@ -25,7 +25,7 @@ public class ModConfig {
 
   public ModConfig() {
     this.buttonDefinitions.add(
-        Lang.tr("mactouchmc.config.default_button_name") + ",hn:shuffle,FF0000,PRESS,0");
+        Lang.tr("mactouchmc.config.default_button_name") + ",lucide:shuffle,FF0000,PRESS,0");
   }
 
   private static File configFile() {

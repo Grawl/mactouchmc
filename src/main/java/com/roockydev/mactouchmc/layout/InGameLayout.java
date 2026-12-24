@@ -75,7 +75,7 @@ public class InGameLayout extends BaseLayout {
   private void initCustomButton() {
     TBButton builder =
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-            .setImage(IconCatalog.image("hn:gaming"))
+            .setImage(IconCatalog.image("lucide:gamepad-2"))
             .setImagePosition(ImagePosition.ONLY)
             .setPreferredWidth(SLOT_WIDTH);
     TBButtonWidget widget = new TBButtonWidget("custom_menu", builder);
@@ -91,7 +91,7 @@ public class InGameLayout extends BaseLayout {
     PopoverTouchBarItem popover = new PopoverTouchBarItem("more");
     popover.setCollapsedRepresentation(
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-            .setImage(IconCatalog.image("hn:ellipses-horizontal"))
+            .setImage(IconCatalog.image("lucide:sliders-horizontal"))
             .setImagePosition(ImagePosition.ONLY)
             .setPreferredWidth(SLOT_WIDTH)
             .build());
@@ -108,7 +108,7 @@ public class InGameLayout extends BaseLayout {
 
     TBButton builder =
         new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-            .setImage(IconCatalog.image("hn:bug"))
+            .setImage(IconCatalog.image("lucide:bug"))
             .setImagePosition(ImagePosition.ONLY)
             .setPreferredWidth(SLOT_WIDTH);
     TBButtonWidget widget = new TBButtonWidget("debug_menu", builder);
