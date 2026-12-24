@@ -9,8 +9,10 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 /** Form editor for custom Touch Bar buttons: button list, name, icon, colour, press/toggle and virtual key. */
 public class ButtonEditorScreen extends SettingsScreen {
@@ -34,6 +36,7 @@ public class ButtonEditorScreen extends SettingsScreen {
   private int draftIndex = -1;
   private String status;
 
+  private TextFieldWidget nameField;
   private TextFieldWidget colorField;
   private final List<ButtonWidget> listButtons = new ArrayList<>();
   private final List<ButtonWidget> keyButtons = new ArrayList<>();
@@ -193,13 +196,13 @@ public class ButtonEditorScreen extends SettingsScreen {
     if (hasSelection) {
       int controlX = left + CONTROL_X_OFFSET;
       int controlWidth = this.controlWidth();
-      TextFieldWidget nameField =
+      this.nameField =
           new TextFieldWidget(
               this.textRenderer, controlX, this.yName(), controlWidth, 20, Text.empty());
-      nameField.setMaxLength(48);
-      nameField.setText(this.draftName);
-      nameField.setChangedListener(value -> this.draftName = value);
-      this.addDrawableChild(nameField);
+      this.nameField.setMaxLength(48);
+      this.nameField.setText(this.draftName);
+      this.nameField.setChangedListener(value -> this.draftName = value);
+      this.addDrawableChild(this.nameField);
 
       ButtonWidget iconButton =
           ButtonWidget.builder(this.iconText(), button -> this.openIconPicker())
@@ -263,8 +266,21 @@ public class ButtonEditorScreen extends SettingsScreen {
         this.addDrawableChild(keyButton);
       }
     } else {
+      this.nameField = null;
       this.colorField = null;
     }
+  }
+
+  @Override
+  public boolean keyPressed(KeyInput input) {
+    if (this.nameField != null
+        && this.nameField.isFocused()
+        && (input.key() == GLFW.GLFW_KEY_ENTER || input.key() == GLFW.GLFW_KEY_KP_ENTER)) {
+      this.save(false);
+      return true;
+    }
+
+    return super.keyPressed(input);
   }
 
   private void syncDrafts() {
