@@ -275,9 +275,14 @@ public class MacTouchMC implements ClientModInitializer {
     Logger.log(Level.INFO, "Reload complete.");
   }
 
-  /** Opens the mod settings from the Touch Bar, returning to the current screen when they close. */
+  /** Opens the mod settings from the Touch Bar, or closes them like Esc when they are already open. */
   public void openSettings() {
-    if (mcClient == null || mcClient.currentScreen instanceof SettingsScreen) {
+    if (mcClient == null) {
+      return;
+    }
+
+    if (mcClient.currentScreen instanceof SettingsScreen screen) {
+      screen.close();
       return;
     }
 
