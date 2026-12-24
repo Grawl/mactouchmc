@@ -64,6 +64,9 @@ class ActionButtonTest {
           assertTrue(
               description.length() <= 80,
               locale + " description too long for " + action.id() + ": " + description.length());
+          assertFalse(
+              description.contains("F3+") || description.matches(".*\\(F\\d.*"),
+              locale + " description repeats the shortcut for " + action.id());
         }
       }
     }
@@ -87,7 +90,7 @@ class ActionButtonTest {
   @Test
   void splitsQuickAndDebugActions() {
     assertEquals(8, ActionButton.inGroup(ActionButton.Group.QUICK).size());
-    assertEquals(6, ActionButton.inGroup(ActionButton.Group.DEBUG).size());
+    assertEquals(14, ActionButton.inGroup(ActionButton.Group.DEBUG).size());
     assertEquals(
         ActionButton.values().length,
         ActionButton.inGroup(ActionButton.Group.QUICK).size()

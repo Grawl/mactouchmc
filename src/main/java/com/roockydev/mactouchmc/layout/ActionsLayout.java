@@ -57,14 +57,14 @@ public class ActionsLayout extends BaseLayout {
 
   private void initHud() {
     TBButtonWidget hudWidget = this.iconButton(ActionButton.HUD);
-    TBButton.setActive(hudWidget.getView(), this.mcc.options.hudHidden);
+    TBButton.setActive(hudWidget.getView(), !this.mcc.options.hudHidden);
     hudWidget
         .getView()
         .setAction(
             view -> {
               boolean hidden = !this.mcc.options.hudHidden;
               this.mcc.options.hudHidden = hidden;
-              TBButton.setActive(hudWidget.getView(), hidden);
+              TBButton.setActive(hudWidget.getView(), !hidden);
               this.mcc
                   .inGameHud
                   .getChatHud()

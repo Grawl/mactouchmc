@@ -34,7 +34,18 @@ public enum ActionButton {
       "pause_without_pause_menu",
       "pixel:menu",
       "mactouchmc.action.pause_without_pause_menu",
-      Group.DEBUG);
+      Group.DEBUG),
+  GAME_MODE_SWITCHER(
+      "game_mode_switcher", "hn:gaming", "mactouchmc.action.game_mode_switcher", Group.DEBUG),
+  DEBUG_OPTIONS("debug_options", "hn:cog", "mactouchmc.action.debug_options", Group.DEBUG),
+  DUMP_DYNAMIC_TEXTURES(
+      "dump_dynamic_textures", "hn:image", "mactouchmc.action.dump_dynamic_textures", Group.DEBUG),
+  PROFILING("profiling", "pixel:chart-line", "mactouchmc.action.profiling", Group.DEBUG),
+  VERSION_INFO("version_info", "hn:info-circle", "mactouchmc.action.version_info", Group.DEBUG),
+  PROFILING_CHART(
+      "profiling_chart", "pixel:chart", "mactouchmc.action.profiling_chart", Group.DEBUG),
+  FPS_CHARTS("fps_charts", "pixel:chart-bar-big", "mactouchmc.action.fps_charts", Group.DEBUG),
+  NETWORK_CHARTS("network_charts", "pixel:wifi", "mactouchmc.action.network_charts", Group.DEBUG);
 
   public enum Group {
     QUICK,

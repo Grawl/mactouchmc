@@ -47,7 +47,6 @@ public final class IconCatalog {
   private static final int TOUCH_BAR_ICON_SIZE = ICON_SOURCE_SIZE * TOUCH_BAR_SCALE;
   private static final int TOUCH_BAR_DPI = 144;
   private static final float DARK_FOREGROUND_THRESHOLD = 0.55F;
-  private static final String LEGACY_MDI_PREFIX = "mdi:";
   private static final java.util.regex.Pattern MINECRAFT_ID =
       java.util.regex.Pattern.compile("[a-z0-9_]+");
   private static final Map<String, String> LEGACY_ALIASES = buildLegacyAliases();
@@ -173,11 +172,6 @@ public final class IconCatalog {
           .contains(candidate.substring(HACKERNOON_PREFIX.length()).toLowerCase(Locale.ROOT));
     }
 
-    if (candidate.regionMatches(true, 0, LEGACY_MDI_PREFIX, 0, LEGACY_MDI_PREFIX.length())) {
-      String name = candidate.substring(LEGACY_MDI_PREFIX.length()).toLowerCase(Locale.ROOT);
-      return legacyMdiIcon(name) != null;
-    }
-
     if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
       return isMinecraftName(
           candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT));
@@ -206,13 +200,6 @@ public final class IconCatalog {
         if (hackernoonNames().contains(name)) {
           return HACKERNOON_PREFIX + name;
         }
-      } else if (candidate.regionMatches(
-          true, 0, LEGACY_MDI_PREFIX, 0, LEGACY_MDI_PREFIX.length())) {
-        String replacement =
-            legacyMdiIcon(candidate.substring(LEGACY_MDI_PREFIX.length()).toLowerCase(Locale.ROOT));
-        if (replacement != null) {
-          return replacement;
-        }
       } else if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
         String name = candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT);
         if (isMinecraftName(name)) {
@@ -227,19 +214,6 @@ public final class IconCatalog {
     }
 
     return DEFAULT_ICON;
-  }
-
-  /** Replaces an old {@code mdi:} key with a bundled pixel icon of the same name when one exists. */
-  private static String legacyMdiIcon(String name) {
-    if (hackernoonNames().contains(name)) {
-      return HACKERNOON_PREFIX + name;
-    }
-
-    if (pixelNames().contains(name)) {
-      return PIXEL_PREFIX + name;
-    }
-
-    return null;
   }
 
   /** Valid item id: checked against the item registry when it is available, and by id shape before that. */

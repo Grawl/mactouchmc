@@ -26,21 +26,21 @@ anthropic
 apple
 archive
 archive-solid
-arrow-alt circle down
-arrow-alt circle left
-arrow-alt circle right
-arrow-alt circle up
+arrow-alt-circle-down
 arrow-alt-circle-down-solid
+arrow-alt-circle-left
 arrow-alt-circle-left-solid
+arrow-alt-circle-right
 arrow-alt-circle-right-solid
+arrow-alt-circle-up
 arrow-alt-circle-up-solid
-arrow-circle down
-arrow-circle left
-arrow-circle right
-arrow-circle up
+arrow-circle-down
 arrow-circle-down-solid
+arrow-circle-left
 arrow-circle-left-solid
+arrow-circle-right
 arrow-circle-right-solid
+arrow-circle-up
 arrow-circle-up-solid
 arrow-down
 arrow-down-solid
@@ -206,11 +206,11 @@ download-solid
 edit
 edit-solid
 ellipses-horizontal
-ellipses-horizontal circle
+ellipses-horizontal-circle
 ellipses-horizontal-circle-solid
 ellipses-horizontal-solid
 ellipses-vertical
-ellipses-vertical circle
+ellipses-vertical-circle
 ellipses-vertical-circle-solid
 ellipses-vertical-solid
 envelope
@@ -247,7 +247,7 @@ figma
 file-import
 file-import-solid
 filter
-filter-alt circle
+filter-alt-circle
 filter-alt-circle-solid
 filter-solid
 finance
@@ -398,9 +398,9 @@ pencil-solid
 people-carry
 people-carry-solid
 perplexity
-phone-ringing high
-phone-ringing low
+phone-ringing-high
 phone-ringing-high-solid
+phone-ringing-low
 phone-ringing-low-solid
 pinterest
 plane

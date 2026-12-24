@@ -106,13 +106,12 @@ class IconCatalogTest {
     assertTrue(IconCatalog.isIcon("pixel:instagram-solid"));
     assertEquals("hn:instagram", IconCatalog.normalize("pixel:instagram-solid"));
     assertEquals("hn:instagram", IconCatalog.normalize("PIXEL:Instagram"));
-    assertEquals("hn:instagram", IconCatalog.normalize("mdi:instagram"));
     assertFalse(IconCatalog.pixelNames().contains("instagram-solid"));
     assertFalse(IconCatalog.allKeys().contains("pixel:instagram-solid"));
-    assertTrue(IconCatalog.isIcon("mdi:tag"));
-    assertEquals("hn:tag", IconCatalog.normalize("MDI:Tag"));
-    assertEquals("pixel:reload", IconCatalog.normalize("mdi:reload"));
-    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:nope"));
+    assertFalse(IconCatalog.isIcon("mdi:tag"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:tag"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("MDI:Tag"));
+    assertEquals(IconCatalog.DEFAULT_ICON, IconCatalog.normalize("mdi:instagram"));
   }
 
   @Test
@@ -133,9 +132,26 @@ class IconCatalogTest {
     assertEquals(
         Identifier.of("mactouchmc", "textures/gui/icons/hn/tag.png"),
         IconCatalog.texture("hn:tag"));
-    assertEquals(
-        Identifier.of("mactouchmc", "textures/gui/icons/hn/tag.png"),
-        IconCatalog.texture("mdi:tag"));
+  }
+
+  @Test
+  void everyBundledIconNameResolvesToABundledTexture() throws Exception {
+    for (String name : IconCatalog.pixelNames()) {
+      assertTextureExists(IconCatalog.PIXEL_PREFIX + name);
+    }
+    for (String name : IconCatalog.hackernoonNames()) {
+      assertTextureExists(IconCatalog.HACKERNOON_PREFIX + name);
+    }
+  }
+
+  private static void assertTextureExists(String key) throws Exception {
+    String name = key.substring(key.indexOf(':') + 1);
+    assertTrue(name.matches("[a-z0-9/._-]+"), "invalid icon name " + key);
+    Identifier texture = IconCatalog.texture(key);
+    try (var stream =
+        IconCatalog.class.getResourceAsStream("/assets/mactouchmc/" + texture.getPath())) {
+      assertNotNull(stream, "missing texture for " + key);
+    }
   }
 
   @Test
