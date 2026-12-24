@@ -8,6 +8,7 @@ import com.roockydev.mactouchmc.TBButton;
 import com.roockydev.mactouchmc.components.TBButtonWidget;
 import com.roockydev.mactouchmc.config.ActionButton;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
@@ -17,20 +18,29 @@ import net.minecraft.client.gui.screen.GameModeSwitcherScreen;
 import net.minecraft.command.DefaultPermissions;
 import net.minecraft.server.command.VersionCommand;
 
-/** F3 debug actions in the bug popover: chunks, hitboxes, boundaries, copy data, resources, pause and the remaining vanilla debug keys. */
+/** F3 debug actions in the Debug bar: chunks, hitboxes, boundaries, copy data, resources, pause and the remaining vanilla debug keys. */
 public class DebugLayout extends BaseLayout {
   private final MacTouchMC mod;
+  private static final int COMPACT_WIDTH = (int) CustomBarLayout.COMPACT_WIDTH;
+  private static final int BUTTON_WIDTH = ActionWidgets.BUTTON_WIDTH;
+  private static final int MAX_FULL_WIDTH_BUTTONS = 14;
   private final MinecraftClient mcc = MinecraftClient.getInstance();
+  private final List<ActionButton> actions;
+  private final int buttonWidth;
   private TBButtonWidget backWidget;
 
   public DebugLayout(MacTouchMC mod, boolean standalone) {
     super("debug");
     this.mod = mod;
-    this.initWidgets();
+    this.actions = ActionButton.enabled(ActionButton.Group.DEBUG);
+    int visibleWidgets = this.actions.size() + (standalone ? 1 : 0);
+    this.buttonWidth = visibleWidgets > MAX_FULL_WIDTH_BUTTONS ? COMPACT_WIDTH : BUTTON_WIDTH;
     if (standalone) {
       this.backWidget = BarWidgets.back(mod);
       this.addWidget(this.backWidget);
     }
+
+    this.initWidgets();
   }
 
   /** Shows the back cross dimmed while this bar is only a preview of a settings tab. */
@@ -41,7 +51,7 @@ public class DebugLayout extends BaseLayout {
   }
 
   private void initWidgets() {
-    for (ActionButton action : ActionButton.enabled(ActionButton.Group.DEBUG)) {
+    for (ActionButton action : this.actions) {
       switch (action) {
         case RELOAD_CHUNKS -> this.initReloadChunks();
         case SHOW_HITBOXES -> this.initHitboxes();
@@ -256,6 +266,6 @@ public class DebugLayout extends BaseLayout {
   }
 
   private TBButtonWidget iconButton(ActionButton action) {
-    return ActionWidgets.create(action);
+    return ActionWidgets.create(action, this.buttonWidth);
   }
 }

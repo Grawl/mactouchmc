@@ -48,7 +48,7 @@
 	"mactouchmc.action.auto_pause": "Авто-пауза (F3+P)",
 	"mactouchmc.action.auto_pause.description": "Ставит игру на паузу, когда окно теряет фокус.",
 	"mactouchmc.action.cycle_gamemode": "Режим игры",
-	"mactouchmc.action.cycle_gamemode.description": "Shift возвращает прошлый режим.",
+	"mactouchmc.action.cycle_gamemode.description": "Нажатие с Shift возвращает прошлый режим.",
 	"mactouchmc.action.reload_chunks": "Чанки (F3+A)",
 	"mactouchmc.action.reload_chunks.description": "Перезагружает чанки и ресурсы мира.",
 	"mactouchmc.action.show_hitboxes": "Хитбоксы (F3+B)",

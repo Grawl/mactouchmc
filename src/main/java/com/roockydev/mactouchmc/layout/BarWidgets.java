@@ -44,7 +44,7 @@ final class BarWidgets {
         new TBButtonWidget(
             "mod_settings",
             new TBButton(ButtonType.MOMENTARY_PUSH_IN)
-                .setImage(IconCatalog.image("pixel:gear"))
+                .setImage(IconCatalog.image("hn:cog"))
                 .setImagePosition(ImagePosition.ONLY)
                 .setPreferredWidth(TAB_WIDTH));
     widget.getView().setAction(view -> mod.openSettings());

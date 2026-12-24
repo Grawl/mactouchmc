@@ -26,11 +26,12 @@ public class ActionsLayout extends BaseLayout {
   public ActionsLayout(MacTouchMC mod, boolean standalone) {
     super("actions");
     this.mod = mod;
-    this.initWidgets();
     if (standalone) {
       this.backWidget = BarWidgets.back(mod);
       this.addWidget(this.backWidget);
     }
+
+    this.initWidgets();
   }
 
   /** Shows the back cross dimmed while this bar is only a preview of a settings tab. */
