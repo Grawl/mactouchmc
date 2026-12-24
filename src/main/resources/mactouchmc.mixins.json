@@ -3,8 +3,14 @@
   "package": "com.roockydev.mactouchmc.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "ItemRenderStateAccessor",
     "KeyMixin",
-    "KeyboardInvoker"
+    "KeyboardInvoker",
+    "LayerRenderStateAccessor",
+    "RenderLayerAccessor",
+    "RenderSetupAccessor",
+    "SpriteContentsAccessor",
+    "TextureSpecAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

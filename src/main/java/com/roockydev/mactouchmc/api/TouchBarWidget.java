@@ -4,9 +4,9 @@ import com.thizzer.jtouchbar.item.TouchBarItem;
 import net.minecraft.client.MinecraftClient;
 
 public interface TouchBarWidget {
-   String getID();
+  String getID();
 
-   TouchBarItem getTouchBarItem();
+  TouchBarItem getTouchBarItem();
 
-   void update(MinecraftClient var1);
+  void update(MinecraftClient var1);
 }

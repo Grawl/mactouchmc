@@ -8,6 +8,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 /** Exposes the private Keyboard.onKey so virtual Touch Bar keys go through the vanilla key pipeline. */
 @Mixin(Keyboard.class)
 public interface KeyboardInvoker {
-   @Invoker("onKey")
-   void invokeOnKey(long window, int action, KeyInput input);
+  @Invoker("onKey")
+  void invokeOnKey(long window, int action, KeyInput input);
 }

@@ -1,5 +1,6 @@
 plugins {
 	id 'fabric-loom' version '1.14.9'
+	id 'com.diffplug.spotless' version '7.0.2'
 }
 
 version = project.mod_version
@@ -10,8 +11,8 @@ base {
 }
 
 repositories {
+	mavenCentral()
 	maven { url = 'https://maven.terraformersmc.com/releases/'; content { includeGroup 'com.terraformersmc' } }
-	maven { url = 'https://maven.isxander.dev/releases'; content { includeGroup 'dev.isxander' } }
 	maven { url = 'https://maven.quiltmc.org/repository/release/' }
 }
 
@@ -21,8 +22,25 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
-	modImplementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
 	compileOnly files('libs/jtouchbar-1.0.0.jar')
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testImplementation files('libs/jtouchbar-1.0.0.jar')
+}
+
+test {
+	useJUnitPlatform()
+}
+
+spotless {
+	java {
+		target 'src/main/java/**/*.java', 'src/test/java/**/*.java'
+		// google-java-format wraps javadoc at 100 columns; the project keeps each javadoc paragraph on one line.
+		googleJavaFormat('1.25.2').skipJavadocFormatting()
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
 }
 
 processResources {

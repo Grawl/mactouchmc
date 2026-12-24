@@ -9,129 +9,103 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class TBButton {
-   private ButtonType buttonType;
-   private String title = "";
-   private Boolean enabled;
-   private Color color;
-   private Image image;
-   private Icons icon;
-   private int imagePosition = 0;
-   private TouchBarViewAction action;
+  /** Blue background for the selected hotbar slot and active toggles. */
+  public static final Color ACTIVE_COLOR = new Color(10.0F / 255.0F, 132.0F / 255.0F, 1.0F);
 
-   public TBButton(@NotNull ButtonType buttonType) {
-      this.buttonType = buttonType;
-   }
+  private ButtonType buttonType;
+  private String title = "";
+  private Color color;
+  private Image image;
+  private Color titleColor;
+  private int imagePosition = 0;
+  private int preferredWidth;
+  private boolean transparent;
+  private TouchBarViewAction action;
 
-   public TBButton setButtonType(@NotNull ButtonType buttonType) {
-      this.buttonType = buttonType;
-      return this;
-   }
+  public TBButton(@NotNull ButtonType buttonType) {
+    this.buttonType = buttonType;
+  }
 
-   @NotNull
-   public ButtonType getButtonType() {
-      return this.buttonType;
-   }
+  public TBButton setTitle(@Nullable String title) {
+    this.title = title;
+    return this;
+  }
 
-   public TBButton setTitle(@Nullable String title) {
-      this.title = title;
-      return this;
-   }
+  /** Colours the whole button with the active blue background when active, or returns it to the default dark button. */
+  public static void setActive(TouchBarButton view, boolean active) {
+    view.setBezelColor(active ? ACTIVE_COLOR : null);
+  }
 
-   @Nullable
-   public String getTitle() {
-      return this.title;
-   }
+  public TBButton setColor(@Nullable Color color) {
+    this.color = color;
+    return this;
+  }
 
-   public TBButton setEnabled(boolean enabled) {
-      this.enabled = enabled;
-      this.title = Lang.tr(enabled ? "mactouchmc.state.enabled" : "mactouchmc.state.disabled");
-      return this;
-   }
+  public TBButton setImage(@Nullable Image image) {
+    this.image = image;
+    return this;
+  }
 
-   public Boolean getEnabled() {
-      return this.enabled;
-   }
+  public TBButton setTitleColor(@Nullable Color titleColor) {
+    this.titleColor = titleColor;
+    return this;
+  }
 
-   public TBButton setColor(@Nullable Color color) {
-      this.color = color;
-      return this;
-   }
+  public TBButton setImagePosition(int imagePosition) {
+    this.imagePosition = imagePosition;
+    return this;
+  }
 
-   @Nullable
-   public Color getColor() {
-      return this.color;
-   }
+  public TBButton setPreferredWidth(int preferredWidth) {
+    this.preferredWidth = preferredWidth;
+    return this;
+  }
 
-   public TBButton setImage(@Nullable Image image) {
-      this.image = image;
-      return this;
-   }
+  public TBButton setTransparent(boolean transparent) {
+    this.transparent = transparent;
+    return this;
+  }
 
-   @Nullable
-   public Image getImage() {
-      return this.image;
-   }
+  public TBButton setAction(@Nullable TouchBarViewAction action) {
+    this.action = action;
+    return this;
+  }
 
-   public TBButton setIcon(@Nullable Icons icon) {
-      this.icon = icon;
-      if (icon == null) {
-         this.image = null;
-      } else if (this.enabled != null) {
-         this.image = icon.getIcon(this.enabled);
-      } else {
-         this.image = icon.getIcon();
-      }
+  public TouchBarButton build() {
+    TouchBarButton btn = new TouchBarButton();
+    if (this.title != null) {
+      btn.setTitle(this.title);
+    }
 
-      return this;
-   }
+    if (this.buttonType != null) {
+      btn.setType(this.buttonType);
+    }
 
-   @Nullable
-   public Icons getIcon() {
-      return this.icon;
-   }
+    if (this.color != null) {
+      btn.setBezelColor(this.color);
+    }
 
-   public TBButton setImagePosition(int imagePosition) {
-      this.imagePosition = imagePosition;
-      return this;
-   }
+    if (this.titleColor != null) {
+      btn.setTitleColor(this.titleColor);
+    }
 
-   public int getImagePosition() {
-      return this.imagePosition;
-   }
+    if (this.image != null) {
+      btn.setImage(this.image);
+    }
 
-   public TBButton setAction(@Nullable TouchBarViewAction action) {
-      this.action = action;
-      return this;
-   }
+    btn.setImagePosition(this.imagePosition);
+    if (this.preferredWidth > 0) {
+      btn.setPreferredWidth(this.preferredWidth);
+    }
 
-   @Nullable
-   public TouchBarViewAction getAction() {
-      return this.action;
-   }
+    if (this.transparent) {
+      btn.setTransparent(true);
+    }
 
-   public TouchBarButton build() {
-      TouchBarButton btn = new TouchBarButton();
-      if (this.title != null) {
-         btn.setTitle(this.title);
-      }
+    if (this.action != null) {
+      btn.setAction(this.action);
+    }
 
-      if (this.buttonType != null) {
-         btn.setType(this.buttonType);
-      }
-
-      if (this.color != null) {
-         btn.setBezelColor(this.color);
-      }
-
-      if (this.image != null) {
-         btn.setImage(this.image);
-      }
-
-      btn.setImagePosition(this.imagePosition);
-      if (this.action != null) {
-         btn.setAction(this.action);
-      }
-
-      return btn;
-   }
+    return btn;
+  }
 }

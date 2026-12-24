@@ -1,0 +1,497 @@
+package com.roockydev.mactouchmc;
+
+import com.thizzer.jtouchbar.common.Color;
+import com.thizzer.jtouchbar.common.Image;
+import java.awt.BasicStroke;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import javax.imageio.ImageIO;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import org.apache.logging.log4j.Level;
+
+/** Single source of icons: the bundled Lucide Pixel pixel pack, Minecraft items and contrast helpers. */
+public final class IconCatalog {
+  public static final String LUCIDE_PREFIX = "lucide:";
+  public static final String MINECRAFT_PREFIX = "minecraft:";
+  public static final String DEFAULT_ICON = "lucide:eye";
+  public static final Color DARK_FOREGROUND =
+      new Color(18.0F / 255.0F, 18.0F / 255.0F, 22.0F / 255.0F);
+  private static final String LUCIDE_INDEX = "/assets/mactouchmc/lucide_icons.txt";
+  private static final String LUCIDE_DIRECTORY = "textures/gui/icons/lucide/";
+  private static final int ICON_SOURCE_SIZE = 24;
+  private static final int TOUCH_BAR_SCALE = 2;
+  private static final int TOUCH_BAR_ICON_SIZE = ICON_SOURCE_SIZE * TOUCH_BAR_SCALE;
+  private static final int TOUCH_BAR_DPI = 144;
+  private static final float DARK_FOREGROUND_THRESHOLD = 0.55F;
+  private static final java.util.regex.Pattern MINECRAFT_ID =
+      java.util.regex.Pattern.compile("[a-z0-9_]+");
+
+  private static List<String> lucideNames;
+  private static List<String> minecraftNames;
+  private static final Map<String, String> MINECRAFT_DISPLAY_NAMES = new HashMap<>();
+  private static final Map<String, Image> images = new HashMap<>();
+  private static final Set<String> pendingMinecraftIcons = new HashSet<>();
+  private static Image popoverClose;
+  private static Image disabledPopoverClose;
+
+  private IconCatalog() {}
+
+  /** Names of the bundled Lucide Pixel pack, without the {@code lucide:} prefix. */
+  public static List<String> lucideNames() {
+    if (lucideNames == null) {
+      lucideNames = loadNames(LUCIDE_INDEX, "Lucide Pixel icon index");
+    }
+
+    return lucideNames;
+  }
+
+  /** Item ids of Minecraft items usable as button icons, without the {@code minecraft:} prefix. */
+  public static List<String> minecraftNames() {
+    if (minecraftNames == null || minecraftNames.isEmpty()) {
+      minecraftNames = loadMinecraftNames();
+    }
+
+    return minecraftNames;
+  }
+
+  /** Every selectable icon key in the picker: bundled pixel icons plus Minecraft items. */
+  public static List<String> allKeys() {
+    List<String> keys = new ArrayList<>();
+    for (String name : lucideNames()) {
+      keys.add(LUCIDE_PREFIX + name);
+    }
+
+    for (String name : minecraftNames()) {
+      keys.add(MINECRAFT_PREFIX + name);
+    }
+
+    return keys;
+  }
+
+  /** True for a bundled Lucide Pixel icon or a Minecraft item. */
+  public static boolean isIcon(String key) {
+    if (key == null || key.isBlank()) {
+      return false;
+    }
+
+    String candidate = key.trim();
+    if (candidate.regionMatches(true, 0, LUCIDE_PREFIX, 0, LUCIDE_PREFIX.length())) {
+      return lucideNames()
+          .contains(candidate.substring(LUCIDE_PREFIX.length()).toLowerCase(Locale.ROOT));
+    }
+
+    if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
+      return isMinecraftName(
+          candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT));
+    }
+
+    return false;
+  }
+
+  /** Returns a canonical key; unknown values fall back to the default icon. */
+  public static String normalize(String key) {
+    if (key != null) {
+      String candidate = key.trim();
+      if (candidate.regionMatches(true, 0, LUCIDE_PREFIX, 0, LUCIDE_PREFIX.length())) {
+        String name = candidate.substring(LUCIDE_PREFIX.length()).toLowerCase(Locale.ROOT);
+        if (lucideNames().contains(name)) {
+          return LUCIDE_PREFIX + name;
+        }
+      } else if (candidate.regionMatches(true, 0, MINECRAFT_PREFIX, 0, MINECRAFT_PREFIX.length())) {
+        String name = candidate.substring(MINECRAFT_PREFIX.length()).toLowerCase(Locale.ROOT);
+        if (isMinecraftName(name)) {
+          return MINECRAFT_PREFIX + name;
+        }
+      }
+    }
+
+    return DEFAULT_ICON;
+  }
+
+  /** Valid item id: checked against the item registry when it is available, and by id shape before that. */
+  private static boolean isMinecraftName(String name) {
+    if (!MINECRAFT_ID.matcher(name).matches()) {
+      return false;
+    }
+
+    List<String> names = minecraftNames();
+    return names.isEmpty() || names.contains(name);
+  }
+
+  /** Short label for the editor: the icon name without its prefix; Minecraft items show their localized name. */
+  public static String displayName(String key) {
+    String normalized = normalize(key);
+    if (normalized.startsWith(MINECRAFT_PREFIX)) {
+      String name = normalized.substring(MINECRAFT_PREFIX.length());
+      return MINECRAFT_DISPLAY_NAMES.computeIfAbsent(
+          name,
+          ignored -> {
+            ItemStack stack = minecraftStack(name);
+            return stack == null || stack.isEmpty()
+                ? name
+                : stack.getName().getString() + " (" + name + ")";
+          });
+    }
+
+    int separator = normalized.indexOf(':');
+    return separator < 0 ? normalized : normalized.substring(separator + 1);
+  }
+
+  /** Text searched by the icon picker: the key, the icon name and the localized Minecraft item name. */
+  public static String searchText(String key) {
+    String text = key + " " + displayName(key);
+    return text.toLowerCase(Locale.ROOT);
+  }
+
+  /** True when the picker query matches the canonical key or a Minecraft item's localized name. */
+  public static boolean matches(String key, String needle) {
+    if (needle.isEmpty()) {
+      return true;
+    }
+
+    String lowerKey = key.toLowerCase(Locale.ROOT);
+    if (lowerKey.contains(needle)) {
+      return true;
+    }
+
+    return key.startsWith(MINECRAFT_PREFIX)
+        && displayName(key).toLowerCase(Locale.ROOT).contains(needle);
+  }
+
+  /** Texture identifier of the source icon used by Minecraft screens; Minecraft items are drawn as stacks. */
+  public static Identifier texture(String key) {
+    String normalized = normalize(key);
+    if (normalized.startsWith(MINECRAFT_PREFIX)) {
+      normalized = DEFAULT_ICON;
+    }
+
+    return Identifier.of(
+        "mactouchmc", LUCIDE_DIRECTORY + normalized.substring(LUCIDE_PREFIX.length()) + ".png");
+  }
+
+  /** Draws the source icon at {@code size}x{@code size} screen pixels; Minecraft items are scaled items. */
+  public static void draw(DrawContext context, String key, int x, int y, int size) {
+    String normalized = normalize(key);
+    if (normalized.startsWith(MINECRAFT_PREFIX)) {
+      ItemStack stack = minecraftStack(normalized.substring(MINECRAFT_PREFIX.length()));
+      if (stack != null && !stack.isEmpty()) {
+        try {
+          float scale = size / 16.0F;
+          context.getMatrices().pushMatrix();
+          try {
+            context.getMatrices().translate(x, y);
+            context.getMatrices().scale(scale, scale);
+            context.drawItem(stack, 0, 0);
+          } finally {
+            context.getMatrices().popMatrix();
+          }
+
+          return;
+        } catch (RuntimeException | LinkageError error) {
+          Logger.log(Level.WARN, "Unable to draw Minecraft icon " + normalized, error);
+        }
+      }
+
+      normalized = DEFAULT_ICON;
+    }
+
+    context.drawTexture(
+        RenderPipelines.GUI_TEXTURED,
+        texture(normalized),
+        x,
+        y,
+        0.0F,
+        0.0F,
+        size,
+        size,
+        ICON_SOURCE_SIZE,
+        ICON_SOURCE_SIZE,
+        ICON_SOURCE_SIZE,
+        ICON_SOURCE_SIZE);
+  }
+
+  /** White Touch Bar image for a button icon, rendered as a crisp 2x image at 144 dpi. */
+  public static Image image(String key) {
+    return image(key, false);
+  }
+
+  /** Touch Bar image for a button icon; {@code dark} turns white pixels dark for light bezel colours. */
+  public static Image image(String key, boolean dark) {
+    String normalized = normalize(key);
+    if (normalized.startsWith(MINECRAFT_PREFIX)) {
+      Image itemImage = minecraftImage(normalized);
+      if (itemImage != null) {
+        return itemImage;
+      }
+
+      pendingMinecraftIcons.add(normalized);
+      return image(DEFAULT_ICON, dark);
+    }
+
+    String cacheKey = (dark ? "dark:" : "light:") + normalized;
+    Image cached = images.get(cacheKey);
+    if (cached != null) {
+      return cached;
+    }
+
+    try (InputStream stream = IconCatalog.class.getResourceAsStream(iconPath(normalized))) {
+      if (stream == null) {
+        Logger.log(Level.ERROR, "Missing icon image for " + normalized);
+        return new Image(new byte[0]);
+      }
+
+      byte[] source = stream.readAllBytes();
+      byte[] png = toTouchBarPng(source, dark);
+      Image image = new Image(new ByteArrayInputStream(png));
+      images.put(cacheKey, image);
+      return image;
+    } catch (IOException | RuntimeException error) {
+      Logger.log(Level.ERROR, "Unable to load icon " + normalized + ".", error);
+      return new Image(new byte[0]);
+    }
+  }
+
+  /** Drops cached images so a resource reload picks up new textures and item models. */
+  public static void clearCaches() {
+    images.clear();
+    pendingMinecraftIcons.clear();
+    MINECRAFT_DISPLAY_NAMES.clear();
+    popoverClose = null;
+    disabledPopoverClose = null;
+  }
+
+  /** Retries Minecraft item icons that could not be rendered yet; true when at least one became available. */
+  public static boolean retryPendingMinecraftIcons() {
+    if (pendingMinecraftIcons.isEmpty()) {
+      return false;
+    }
+
+    boolean rendered = false;
+    for (String key : new ArrayList<>(pendingMinecraftIcons)) {
+      if (minecraftImage(key) != null) {
+        rendered = true;
+      }
+    }
+
+    return rendered;
+  }
+
+  private static String iconPath(String normalized) {
+    return "/assets/mactouchmc/"
+        + LUCIDE_DIRECTORY
+        + normalized.substring(LUCIDE_PREFIX.length())
+        + ".png";
+  }
+
+  /** Renders a Minecraft item as a Touch Bar image, or returns null when item rendering is not available yet. */
+  private static Image minecraftImage(String normalized) {
+    String cacheKey = "item:" + normalized;
+    Image cached = images.get(cacheKey);
+    if (cached != null) {
+      return cached;
+    }
+
+    ItemStack stack = minecraftStack(normalized.substring(MINECRAFT_PREFIX.length()));
+    if (stack == null || stack.isEmpty()) {
+      return null;
+    }
+
+    try {
+      BufferedImage rendered = HotbarIconRenderer.render(stack, TOUCH_BAR_ICON_SIZE);
+      if (rendered == null) {
+        return null;
+      }
+
+      ByteArrayOutputStream output = new ByteArrayOutputStream();
+      ImageIO.write(rendered, "png", output);
+      Image image =
+          new Image(new ByteArrayInputStream(PngDpi.withDpi(output.toByteArray(), TOUCH_BAR_DPI)));
+      images.put(cacheKey, image);
+      pendingMinecraftIcons.remove(normalized);
+      return image;
+    } catch (IOException | RuntimeException | LinkageError error) {
+      Logger.log(Level.WARN, "Unable to render Minecraft icon " + normalized, error);
+      return null;
+    }
+  }
+
+  /** Item stack for a Minecraft icon id, or null while registries or item rendering are unavailable. */
+  private static ItemStack minecraftStack(String name) {
+    try {
+      Identifier id = Identifier.of("minecraft", name);
+      if (!Registries.ITEM.containsId(id)) {
+        return null;
+      }
+
+      return new ItemStack(Registries.ITEM.get(id));
+    } catch (RuntimeException | LinkageError error) {
+      return null;
+    }
+  }
+
+  /** Native-style circular cross for closing a bar, matching the popover close button. */
+  public static Image popoverCloseImage() {
+    return popoverCloseImage(false);
+  }
+
+  /** Circular cross image; the disabled variant is pale grey for previews where tapping the cross does nothing. */
+  public static Image popoverCloseImage(boolean disabled) {
+    Image cached = disabled ? disabledPopoverClose : popoverClose;
+    if (cached != null) {
+      return cached;
+    }
+
+    try {
+      Image image = new Image(new ByteArrayInputStream(popoverClosePng(disabled)));
+      if (disabled) {
+        disabledPopoverClose = image;
+      } else {
+        popoverClose = image;
+      }
+
+      return image;
+    } catch (IOException error) {
+      Logger.log(Level.ERROR, "Unable to build the popover close image.", error);
+      return new Image(new byte[0]);
+    }
+  }
+
+  /** PNG bytes of the circular close image: a dark circle with a white cross, or a pale grey disabled variant. */
+  static byte[] popoverClosePng(boolean disabled) throws IOException {
+    int size = ICON_SOURCE_SIZE * TOUCH_BAR_SCALE;
+    float circleInset = size * 0.0625F;
+    float crossInset = size * 0.3542F;
+    float crossEnd = size - crossInset;
+    BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D graphics = image.createGraphics();
+    graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+    graphics.setColor(
+        disabled
+            ? new java.awt.Color(0x8E, 0x8E, 0x93, 0x66)
+            : new java.awt.Color(0x5A, 0x5A, 0x5E));
+    graphics.fillOval(
+        Math.round(circleInset),
+        Math.round(circleInset),
+        Math.round(size - 2.0F * circleInset),
+        Math.round(size - 2.0F * circleInset));
+    graphics.setColor(disabled ? new java.awt.Color(0xC7, 0xC7, 0xCC, 0x99) : java.awt.Color.WHITE);
+    graphics.setStroke(
+        new BasicStroke(size * 0.09375F, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+    graphics.drawLine(
+        Math.round(crossInset), Math.round(crossInset), Math.round(crossEnd), Math.round(crossEnd));
+    graphics.drawLine(
+        Math.round(crossEnd), Math.round(crossInset), Math.round(crossInset), Math.round(crossEnd));
+    graphics.dispose();
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    ImageIO.write(image, "png", output);
+    return PngDpi.withDpi(output.toByteArray(), TOUCH_BAR_DPI);
+  }
+
+  /** True when a bright bezel colour needs dark text and dark icons. */
+  public static boolean needsDarkForeground(int rgb) {
+    float red = ((rgb >> 16) & 0xFF) / 255.0F;
+    float green = ((rgb >> 8) & 0xFF) / 255.0F;
+    float blue = (rgb & 0xFF) / 255.0F;
+    float luminance = 0.2126F * red + 0.7152F * green + 0.0722F * blue;
+    return luminance > DARK_FOREGROUND_THRESHOLD;
+  }
+
+  /** ARGB colour of the auto-contrast text for a bezel colour. */
+  public static int contrastArgb(int rgb) {
+    return needsDarkForeground(rgb) ? 0xFF121216 : 0xFFFFFFFF;
+  }
+
+  private static byte[] toTouchBarPng(byte[] source, boolean dark) throws IOException {
+    BufferedImage original = ImageIO.read(new ByteArrayInputStream(source));
+    if (original == null) {
+      return new byte[0];
+    }
+
+    int size = original.getWidth() * TOUCH_BAR_SCALE;
+    BufferedImage scaled = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D graphics = scaled.createGraphics();
+    graphics.setRenderingHint(
+        RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+    graphics.drawImage(original, 0, 0, size, size, null);
+    graphics.dispose();
+    if (dark) {
+      for (int y = 0; y < size; y++) {
+        for (int x = 0; x < size; x++) {
+          int pixel = scaled.getRGB(x, y);
+          int alpha = pixel >>> 24;
+          if (alpha > 0) {
+            scaled.setRGB(x, y, (alpha << 24) | 0x121216);
+          }
+        }
+      }
+    }
+
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    ImageIO.write(scaled, "png", output);
+    return PngDpi.withDpi(output.toByteArray(), TOUCH_BAR_DPI);
+  }
+
+  private static List<String> loadNames(String index, String label) {
+    InputStream stream = IconCatalog.class.getResourceAsStream(index);
+    if (stream == null) {
+      Logger.log(Level.ERROR, "Missing " + label + " " + index);
+      return Collections.emptyList();
+    }
+
+    List<String> names = new ArrayList<>();
+    try (BufferedReader reader =
+        new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+      String line;
+      while ((line = reader.readLine()) != null) {
+        String name = line.trim();
+        if (!name.isEmpty()) {
+          names.add(name);
+        }
+      }
+    } catch (IOException error) {
+      Logger.log(Level.ERROR, "Unable to read " + label + ".", error);
+    }
+
+    return Collections.unmodifiableList(names);
+  }
+
+  private static List<String> loadMinecraftNames() {
+    List<String> names = new ArrayList<>();
+    try {
+      for (Item item : Registries.ITEM) {
+        Identifier id = Registries.ITEM.getId(item);
+        if ("minecraft".equals(id.getNamespace())) {
+          names.add(id.getPath());
+        }
+      }
+
+      names.sort(String::compareTo);
+    } catch (RuntimeException | LinkageError error) {
+      Logger.log(Level.DEBUG, "Minecraft items are not available yet: " + error.getMessage());
+    }
+
+    return Collections.unmodifiableList(names);
+  }
+}
